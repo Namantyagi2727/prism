@@ -38,12 +38,15 @@ flowchart TD
 - The circuit breaker (closed/open/half-open, threshold 3 failures, 30s
   cooldown) sits inside the Router step — an open circuit for a provider
   skips straight to the next one in the chain without attempting the call.
+  After the cooldown (half-open), one test request goes through: if it works
+  the circuit closes, if it fails the cooldown starts again.
 - `prism_metadata` on every response reports `provider_used`, `cache_hit`,
   `fallback_triggered`, `cost_usd`, and `latency_ms` — this is what the
   admin dashboard's Overview/Performance/Safety tabs aggregate.
-- `cache.py` also defines a semantic (pgvector cosine-similarity) cache
-  tier, but it isn't currently called from the chat endpoint — only the
-  exact-match Redis cache shown above is live in the request path.
+- Prices live in `src/prism/core/prices.toml`, with where each provider's
+  came from and the day they were checked. Ollama is free. Any other model
+  that isn't listed gets `"cost_usd": null` and `"cost_note": "price unknown"`,
+  never $0.
 
 ## Infrastructure Topology
 
@@ -60,7 +63,7 @@ graph LR
 
     subgraph compose["docker-compose"]
         App["app<br/>FastAPI / Prism"]
-        Postgres[("postgres<br/>+ pgvector")]
+        Postgres[("postgres")]
         Redis[("redis")]
         Jaeger["jaeger<br/>trace UI"]
         Prometheus["prometheus<br/>metrics scrape"]
@@ -70,7 +73,7 @@ graph LR
     App -->|SQL, asyncpg| Postgres
     App -->|cache + rate limit| Redis
     App -->|OTLP spans| Jaeger
-    App -.->|chat + embeddings, HTTP| Ollama
+    App -.->|chat, HTTP| Ollama
     Prometheus -->|scrape /metrics/ every 15s| App
     Grafana -->|query| Prometheus
 ```
