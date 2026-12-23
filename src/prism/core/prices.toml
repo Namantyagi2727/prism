@@ -1,0 +1,53 @@
+# Every price Prism uses. US dollars per million tokens.
+#
+# Each provider lists where its prices came from and the day they were checked.
+# A model that isn't here has no known price: its cost is reported as unknown,
+# never as $0.
+#
+# input        tokens read at full price
+# output       tokens written by the model
+# cache_read   prompt tokens served from the provider's cache
+# cache_write  prompt tokens stored in the provider's cache (5-minute lifetime)
+
+[ollama]
+source = "Runs on your own machine, so there is no per-token charge."
+checked = 2026-12-22
+free = true
+
+[anthropic]
+source = "https://platform.claude.com/docs/en/about-claude/pricing"
+checked = 2026-12-22
+
+[anthropic.models]
+claude-fable-5-2 = { input = 8.00, output = 40.00, cache_read = 0.20, cache_write = 10.00 }
+claude-opus-5-6 = { input = 4.00, output = 20.00, cache_read = 0.20, cache_write = 5.00 }
+claude-opus-5-5 = { input = 4.00, output = 20.00, cache_read = 0.20, cache_write = 5.00 }
+claude-opus-5 = { input = 5.00, output = 25.00, cache_read = 0.50, cache_write = 6.25 }
+claude-sonnet-5-6 = { input = 2.00, output = 10.00, cache_read = 0.10, cache_write = 2.50 }
+claude-sonnet-5-5 = { input = 2.00, output = 10.00, cache_read = 0.10, cache_write = 2.50 }
+claude-sonnet-5 = { input = 2.00, output = 10.00, cache_read = 0.20, cache_write = 2.50 }
+claude-haiku-4-5 = { input = 1.00, output = 5.00, cache_read = 0.10, cache_write = 1.25 }
+claude-haiku-4-5-20251001 = { input = 1.00, output = 5.00, cache_read = 0.10, cache_write = 1.25 }
+
+# Haiku 5.5 costs five times more once the whole prompt, cached part included,
+# passes 100,000 tokens.
+[anthropic.models.claude-haiku-5-5]
+input = 0.10
+output = 0.50
+cache_read = 0.01
+cache_write = 0.125
+long_prompt = { above = 100000, input = 0.50, output = 2.50, cache_read = 0.05, cache_write = 0.625 }
+
+[openai]
+source = "https://developers.openai.com/api/docs/pricing"
+checked = 2026-12-22
+
+[openai.models]
+gpt-4o-mini = { input = 0.15, output = 0.60, cache_read = 0.075 }
+gpt-4o = { input = 2.50, output = 10.00, cache_read = 1.25 }
+"gpt-4.1" = { input = 2.00, output = 8.00, cache_read = 0.50 }
+"gpt-4.1-mini" = { input = 0.40, output = 1.60, cache_read = 0.10 }
+"gpt-5.1" = { input = 1.25, output = 10.00, cache_read = 0.125 }
+"gpt-5.2" = { input = 1.75, output = 14.00, cache_read = 0.175 }
+"gpt-5.4-mini" = { input = 0.75, output = 4.50, cache_read = 0.075 }
+"gpt-5.4-nano" = { input = 0.20, output = 1.25, cache_read = 0.02 }

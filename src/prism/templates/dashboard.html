@@ -144,7 +144,7 @@
   <section class="panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-active="true">
     <div class="tiles">
       <div class="tile"><div class="label">Total Requests</div><div class="value">{{ data.overview.total_requests }}</div></div>
-      <div class="tile"><div class="label">Total Cost</div><div class="value">${{ "%.6f"|format(data.overview.total_cost_usd) }}</div></div>
+      <div class="tile"><div class="label">Total Cost</div><div class="value">${{ "%.6f"|format(data.overview.total_cost_usd) }}</div>{% if data.overview.unpriced_requests %}<div class="label">plus {{ data.overview.unpriced_requests }} at an unknown price</div>{% endif %}</div>
       <div class="tile"><div class="label">Cache Hit Rate</div><div class="value">{{ "%.1f"|format(data.overview.cache_hit_rate * 100) }}%</div></div>
       <div class="tile"><div class="label">Error Rate</div><div class="value {{ 'danger' if data.overview.error_rate > 0 else '' }}">{{ "%.1f"|format(data.overview.error_rate * 100) }}%</div></div>
     </div>
@@ -178,7 +178,7 @@
           <tr>
             <td class="text">{{ team.team_name }}</td>
             <td>{{ team.request_count }}</td>
-            <td>${{ "%.6f"|format(team.total_cost_usd) }}</td>
+            <td>${{ "%.6f"|format(team.total_cost_usd) }}{% if team.unpriced_requests %} plus {{ team.unpriced_requests }} at an unknown price{% endif %}</td>
             <td>{% if team.budget_pct is not none %}{{ "%.1f"|format(team.budget_pct) }}%{% else %}no budget set{% endif %}</td>
           </tr>
           {% endfor %}
