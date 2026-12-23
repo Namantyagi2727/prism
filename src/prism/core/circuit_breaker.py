@@ -9,9 +9,19 @@ OPEN_DURATION_S = 30
 class _State:
     failures: int = 0
     opened_at: float | None = None
+    # When the half-open test request started, if one is running.
+    testing_since: float | None = None
 
 
 class CircuitBreaker:
+    """Stops calling a provider that keeps failing.
+
+    closed     every request goes through
+    open       after `failure_threshold` failures in a row, none do
+    half-open  after `open_duration_s`, one test request goes through. If it
+               works the circuit closes; if it fails the wait starts again.
+    """
+
     def __init__(
         self,
         failure_threshold: int = FAILURE_THRESHOLD,
@@ -22,24 +32,40 @@ class CircuitBreaker:
         self._states: dict[str, _State] = {}
 
     def _state(self, provider: str) -> _State:
-        if provider not in self._states:
-            self._states[provider] = _State()
-        return self._states[provider]
+        return self._states.setdefault(provider, _State())
 
     def is_open(self, provider: str) -> bool:
+        opened_at = self._state(provider).opened_at
+        return opened_at is not None and time.monotonic() - opened_at < self._duration
+
+    def allow(self, provider: str) -> bool:
+        """Whether to send this request. In half-open, claims the test slot.
+
+        A caller that gets True reports back with record_success or
+        record_failure. If it has the test slot and learned nothing, release.
+        """
         s = self._state(provider)
         if s.opened_at is None:
+            return True
+        if self.is_open(provider) or s.testing_since is not None:
             return False
-        if time.time() - s.opened_at >= self._duration:
-            s.opened_at = None
-            return False
+        s.testing_since = time.monotonic()
         return True
+
+    def is_testing(self, provider: str) -> bool:
+        """Right after `allow`, whether the request it let through is the test."""
+        return self._state(provider).testing_since is not None
+
+    def release(self, provider: str) -> None:
+        """Give the test slot back without a result, e.g. the caller hung up."""
+        self._state(provider).testing_since = None
 
     def record_failure(self, provider: str) -> None:
         s = self._state(provider)
         s.failures += 1
+        s.testing_since = None
         if s.failures >= self._threshold:
-            s.opened_at = time.time()
+            s.opened_at = time.monotonic()
 
     def record_success(self, provider: str) -> None:
         self._states[provider] = _State()

@@ -31,16 +31,11 @@ async def route(
     last_error: Exception | None = None
 
     for provider_name, real_model, _ in routes:
-        is_open = cb.is_open(provider_name)
-        circuit_breaker_open.labels(provider=provider_name).set(1.0 if is_open else 0.0)
-        if is_open:
-            fallback_triggered = True
-            continue
-
         provider = providers.get(provider_name)
-        if provider is None:
+        if provider is None or not cb.allow(provider_name):
             fallback_triggered = True
             continue
+        testing = cb.is_testing(provider_name)
 
         try:
             result = await provider.chat(
@@ -58,6 +53,10 @@ async def route(
             )
             last_error = exc
             fallback_triggered = True
+        except BaseException:  # cancelled, so nothing was learned
+            if testing:
+                cb.release(provider_name)
+            raise
 
     raise HTTPException(
         status_code=503,
