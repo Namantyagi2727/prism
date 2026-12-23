@@ -5,6 +5,7 @@ from decimal import Decimal
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from prism.api.dashboard import templates
 from prism.core.analytics import get_dashboard_data
 from prism.db.models import ApiKey, RequestLog, Team
 
@@ -82,6 +83,7 @@ async def test_get_dashboard_data_computes_all_fields_in_isolated_window(
     overview = data["overview"]
     assert overview["total_requests"] == 4
     assert overview["total_cost_usd"] == pytest.approx(0.02)
+    assert overview["unpriced_requests"] == 0  # the blocked one had nothing to price
     assert overview["cache_hit_rate"] == pytest.approx(1 / 4)
     assert overview["error_rate"] == pytest.approx(2 / 4)
     assert overview["hourly_volume"] == [
@@ -215,3 +217,41 @@ async def test_latency_percentiles_exclude_cache_and_blocked_requests(
 async def test_get_dashboard_data_defaults_to_last_24h(db: AsyncSession) -> None:
     data = await get_dashboard_data(db)
     assert data["overview"]["total_requests"] >= 0
+
+
+@pytest.mark.integration
+async def test_requests_with_no_known_price_are_counted_not_added_as_zero(
+    db: AsyncSession,
+) -> None:
+    anchor = datetime(2022, 1, 1, tzinfo=UTC)
+    team = Team(name=f"unpriced-{uuid.uuid4().hex[:8]}")
+    db.add(team)
+    await db.flush()
+    api_key = ApiKey(
+        team_id=team.id, key_hash=f"hash-{uuid.uuid4().hex}", key_prefix="prism_test"
+    )
+    db.add(api_key)
+    await db.flush()
+    for cost in (Decimal("0.01"), None):
+        db.add(
+            RequestLog(
+                api_key_id=api_key.id,
+                virtual_model="fast",
+                provider_used="openai",
+                cost_usd=cost,
+                status_code=200,
+                created_at=anchor,
+            )
+        )
+    await db.commit()
+
+    data = await get_dashboard_data(
+        db, since=anchor, until=anchor + timedelta(minutes=1)
+    )
+    assert data["overview"]["total_cost_usd"] == pytest.approx(0.01)
+    assert data["overview"]["unpriced_requests"] == 1
+
+    assert data["cost_by_team"][0]["unpriced_requests"] == 1
+
+    page = templates.get_template("dashboard.html").render(data=data)
+    assert page.count("plus 1 at an unknown price") == 2  # in total and for the team

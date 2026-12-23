@@ -1,5 +1,7 @@
 services:
   postgres:
+    # Plain Postgres 16 is enough for a new database. This image stays because
+    # older volumes hold a pgvector table that only it can open and drop.
     image: pgvector/pgvector:pg16
     environment:
       POSTGRES_USER: prism

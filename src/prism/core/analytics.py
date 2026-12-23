@@ -20,6 +20,9 @@ async def _get_overview(
             func.coalesce(
                 func.sum(case((RequestLog.status_code >= 400, 1), else_=0)), 0
             ).label("errors"),
+            func.count(RequestLog.id)
+            .filter(RequestLog.status_code == 200, RequestLog.cost_usd.is_(None))
+            .label("unpriced"),
         )
         .where(RequestLog.created_at >= since)
         .where(RequestLog.created_at < until)
@@ -29,6 +32,7 @@ async def _get_overview(
     return {
         "total_requests": total,
         "total_cost_usd": float(row.total_cost),
+        "unpriced_requests": row.unpriced,
         "cache_hit_rate": (row.cache_hits / total) if total else 0.0,
         "error_rate": (row.errors / total) if total else 0.0,
     }
@@ -75,6 +79,9 @@ async def _get_cost_by_team(
             Team.monthly_budget_usd,
             func.count(RequestLog.id).label("request_count"),
             func.coalesce(func.sum(RequestLog.cost_usd), 0).label("total_cost"),
+            func.count(RequestLog.id)
+            .filter(RequestLog.status_code == 200, RequestLog.cost_usd.is_(None))
+            .label("unpriced"),
         )
         .select_from(Team)
         .join(ApiKey, ApiKey.team_id == Team.id)
@@ -82,7 +89,7 @@ async def _get_cost_by_team(
         .where(RequestLog.created_at >= since)
         .where(RequestLog.created_at < until)
         .group_by(Team.id, Team.name, Team.monthly_budget_usd)
-        .order_by(func.sum(RequestLog.cost_usd).desc())
+        .order_by(func.coalesce(func.sum(RequestLog.cost_usd), 0).desc())
     )
     teams: list[dict[str, object]] = []
     for row in result.all():
@@ -94,6 +101,7 @@ async def _get_cost_by_team(
                 "team_name": row.name,
                 "request_count": row.request_count,
                 "total_cost_usd": total_cost,
+                "unpriced_requests": row.unpriced,
                 "monthly_budget_usd": budget,
                 "budget_pct": budget_pct,
             }

@@ -3,13 +3,13 @@
 A production-shaped proxy layer that sits between your applications and the
 LLM providers you actually use — self-hosted Ollama, OpenAI, Anthropic —
 and gives you the things ungoverned LLM access doesn't have: cost
-visibility, automatic failover, PII/prompt-injection guardrails, semantic
-and exact caching, and per-team usage tracking. Any client using the
+visibility, automatic failover, PII/prompt-injection guardrails, exact-match
+caching, and per-team usage tracking. Any client using the
 standard `openai` Python SDK works against Prism with a one-line
 `base_url` change — no other code changes.
 
 See [`docs/architecture.md`](docs/architecture.md) for the full diagrams
-reproduced below, plus a note on one thing that's built but not wired in.
+reproduced below.
 
 ## Why this exists
 
@@ -69,7 +69,7 @@ graph LR
 
     subgraph compose["docker-compose"]
         App["app<br/>FastAPI / Prism"]
-        Postgres[("postgres<br/>+ pgvector")]
+        Postgres[("postgres")]
         Redis[("redis")]
         Jaeger["jaeger<br/>trace UI"]
         Prometheus["prometheus<br/>metrics scrape"]
@@ -79,7 +79,7 @@ graph LR
     App -->|SQL, asyncpg| Postgres
     App -->|cache + rate limit| Redis
     App -->|OTLP spans| Jaeger
-    App -.->|chat + embeddings, HTTP| Ollama
+    App -.->|chat, HTTP| Ollama
     Prometheus -->|scrape /metrics/ every 15s| App
     Grafana -->|query| Prometheus
 ```
@@ -115,8 +115,7 @@ Phase 4.*
 |---|---|---|---|
 | Deployment target | Docker Compose, local only | Kubernetes (EKS) + Terraform | Deliberately scoped out — see [What I'd change](#what-id-change-at-real-scale). Local keeps the loop fast and the whole system demoable without cloud spend; the tradeoff is real and stated, not hidden. |
 | Self-hosted model | Ollama, not vLLM | vLLM | No GPU needed; runs via Metal on Apple Silicon with an OpenAI-compatible API out of the box. |
-| Vector store | pgvector on the existing Postgres | Standalone Pinecone/Weaviate | Avoids a 4th moving part. **Currently unused in the live request path** — `get_semantic`/`store_semantic` exist in `cache.py` but the chat endpoint only calls the exact-match Redis cache. Only exact-match caching is live today. |
-| Circuit breaker | Hand-rolled state machine (closed/open/half-open, 3-failure threshold, 30s cooldown) | `pybreaker` library | Built this one component from scratch deliberately, to demonstrate understanding of the pattern rather than just importing it. Everywhere else in the stack uses standard libraries. |
+| Circuit breaker | Hand-rolled state machine (closed/open/half-open, 3-failure threshold, 30s cooldown, then one test request) | `pybreaker` library | Built this one component from scratch deliberately, to demonstrate understanding of the pattern rather than just importing it. Everywhere else in the stack uses standard libraries. |
 | Prompt-injection detection | Regex/heuristic scorer | Fine-tuned classifier / LLM-as-judge | Honest about its limits, fast, no added inference cost. A named "v1" with a clear upgrade path, not a permanent choice. |
 | Admin UI | Custom server-rendered dashboard (Jinja2 + vanilla JS + inline SVG) | Streamlit | Ended up more built-out than the original "minimal, don't let it eat the timeline" plan — four tabs, real aggregation queries, hand-rolled charts — because it doubles as a demonstration of frontend fundamentals without a framework or build step. |
 
@@ -152,9 +151,9 @@ docker-compose up -d
 # migrations run via alembic; see docker-compose.yml for service wiring
 ```
 
-This brings up the app, Postgres (with pgvector), Redis, Jaeger, Prometheus,
+This brings up the app, Postgres, Redis, Jaeger, Prometheus,
 and Grafana. Ollama runs separately on the host (`ollama serve`, with
-`llama3.2:3b` and `nomic-embed-text` pulled) since it isn't containerized.
+`llama3.2:3b` pulled) since it isn't containerized.
 
 Cloud deployment (EKS, Terraform, RDS, ElastiCache) was scoped out of this
 build on purpose — see the deployment row in
@@ -181,8 +180,3 @@ goals than a teardown-able cloud environment would have added.
   DB-only rate limiting" behavior a production system would want. That's
   a real, known gap, not a hidden one — it's the next thing I'd build if
   this were going further.
-- **Semantic cache** is implemented (`cache.py`) but not wired into the
-  request path — only exact-match caching is live. Wiring it in (or
-  removing the dead code if it's not worth the embedding-call latency
-  tradeoff) is a real, scoped follow-up, not an oversight discovered
-  after the fact.

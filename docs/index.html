@@ -365,7 +365,7 @@ graph LR
     end
     subgraph compose["docker-compose"]
         App["app: FastAPI / Prism"]
-        Postgres[("postgres + pgvector")]
+        Postgres[("postgres")]
         Redis[("redis")]
         Jaeger["jaeger: trace UI"]
         Prometheus["prometheus: metrics scrape"]
@@ -374,7 +374,7 @@ graph LR
     App -->|SQL| Postgres
     App -->|cache + rate limit| Redis
     App -->|OTLP spans| Jaeger
-    App -.->|chat + embeddings| Ollama
+    App -.->|chat| Ollama
     Prometheus -->|scrape| App
     Grafana -->|query| Prometheus
       </pre>
@@ -446,11 +446,6 @@ graph LR
           <td>No GPU needed; runs via Metal on Apple Silicon with an OpenAI-compatible API out of the box.</td>
         </tr>
         <tr>
-          <td>Vector store</td>
-          <td>pgvector, not wired in</td>
-          <td>Semantic cache is implemented but not called from the live request path — only exact-match caching is live today, stated plainly rather than discovered later.</td>
-        </tr>
-        <tr>
           <td>Circuit breaker</td>
           <td>Hand-rolled state machine</td>
           <td>Built from scratch deliberately to demonstrate understanding of the pattern, not just import it. Standard libraries everywhere else.</td>
@@ -471,7 +466,7 @@ graph LR
 
   <footer>
     <div class="eyebrow">Built with</div>
-    <div class="stack">FastAPI · SQLAlchemy · Postgres + pgvector · Redis · Presidio · OpenTelemetry · Prometheus · Grafana · Docker Compose · GitHub Actions · Locust</div>
+    <div class="stack">FastAPI · SQLAlchemy · Postgres · Redis · Presidio · OpenTelemetry · Prometheus · Grafana · Docker Compose · GitHub Actions · Locust</div>
     <p>MIT licensed. <a href="https://github.com/Namantyagi2727/prism">github.com/Namantyagi2727/prism</a></p>
   </footer>
 

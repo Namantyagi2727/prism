@@ -30,7 +30,7 @@ def pytest_configure(config: pytest.Config) -> None:
 
     global _postgres, _redis
     _postgres = PostgresContainer(
-        "pgvector/pgvector:pg16", username="prism", password="prism", dbname="prism"
+        "postgres:16-alpine", username="prism", password="prism", dbname="prism"
     )
     _postgres.start()
     _redis = RedisContainer("redis:7-alpine")

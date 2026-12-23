@@ -137,7 +137,7 @@ async def chat_completions(
     )
 
     latency_ms = int((time.perf_counter() - start) * 1000)
-    cost: Decimal = calculate_cost(
+    cost = calculate_cost(
         provider_name,
         real_model,
         chat_result.prompt_tokens,
@@ -151,9 +151,10 @@ async def chat_completions(
     request_latency.labels(
         virtual_model=body.model, provider_used=provider_name
     ).observe(latency_ms / 1000)
-    cost_usd_total.labels(virtual_model=body.model, provider_used=provider_name).inc(
-        float(cost)
-    )
+    if cost is not None:
+        cost_usd_total.labels(
+            virtual_model=body.model, provider_used=provider_name
+        ).inc(float(cost))
 
     await set_exact(cache_key, json.dumps(chat_result.raw))
 
@@ -178,7 +179,11 @@ async def chat_completions(
             "provider_used": provider_name,
             "cache_hit": False,
             "fallback_triggered": fallback_triggered,
-            "cost_usd": float(cost),
+            **(
+                {"cost_usd": None, "cost_note": "price unknown"}
+                if cost is None
+                else {"cost_usd": float(cost)}
+            ),
             "latency_ms": latency_ms,
         },
     }
