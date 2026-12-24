@@ -41,6 +41,17 @@ async def database() -> AsyncIterator[asyncpg.Connection]:
     await admin.close()
 
 
+def test_migrations_build_what_the_models_describe() -> None:
+    # conftest already migrated an empty, plain Postgres 16.
+    check = subprocess.run(
+        [sys.executable, "-m", "alembic", "check"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert check.returncode == 0, check.stdout + check.stderr
+
+
 async def test_up_down_and_up_again(database: asyncpg.Connection) -> None:
     await database.execute(
         "INSERT INTO teams (id, name, monthly_budget_usd) VALUES "
