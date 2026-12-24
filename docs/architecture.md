@@ -5,8 +5,8 @@ how the pieces are deployed together.
 
 ## Request Flow
 
-Every call to `/v1/chat/completions` passes through the same pipeline. Two
-paths exit early — a guardrail block and an exact-cache hit — both skipping
+Every call to `/v1/chat/completions` passes through the same pipeline. A
+used-up budget, a guardrail block and an exact-cache hit all end early and skip
 the provider call (and its cost) entirely.
 
 ```mermaid
@@ -15,22 +15,25 @@ flowchart TD
 
     Auth["Auth<br/>hash key + Redis per-minute rate limit"] -->|invalid/revoked key| Reject401(["401 Unauthorized"])
     Auth -->|over rate limit| Reject429(["429 Rate Limited"])
-    Auth -->|ok| Guardrail
+    Auth -->|ok| Budget
 
-    Guardrail["Guardrail pre-check<br/>Presidio PII scan + injection heuristic"] -->|flagged| Block(["400 Blocked<br/>+ logged with reason"])
-    Guardrail -->|clean| CacheLookup
+    Budget{"Monthly budget left?"} -->|no| Reject429b(["429 Budget used up"])
+    Budget -->|yes| Guardrail
 
-    CacheLookup{"Exact cache hit?<br/>Redis, SHA-256(model+messages+temperature)"}
+    Guardrail["Guardrail pre-check<br/>replaces personal data, looks for prompt injection"] -->|refused| Block(["400 Blocked<br/>+ logged with reason"])
+    Guardrail -->|ok| CacheLookup
+
+    CacheLookup{"Exact cache hit?<br/>Redis, one team's own entries,<br/>SHA-256 of the whole request"}
     CacheLookup -->|yes| CacheHit(["200 Response<br/>cache_hit=true, cost=$0"])
     CacheLookup -->|no| Router
 
     Router["Router<br/>priority-ordered fallback chain + circuit breaker"] --> Provider
-    Provider["Provider call<br/>Ollama / OpenAI-mock / Anthropic-mock"]
+    Provider["Provider call<br/>Ollama / OpenAI-compatible / Claude"]
     Provider -->|success| CostLog
     Provider -->|failure, provider marked, try next in chain| Router
     Provider -->|all providers exhausted| Reject503(["503 All providers failed"])
 
-    CostLog["Cost calc (token count × price table)<br/>+ write request_log row"] --> CacheWrite
+    CostLog["Cost calc (token count × price table)<br/>+ write request_log row<br/>+ add to the team's spend"] --> CacheWrite
     CacheWrite["Cache write<br/>Redis exact, 1h TTL"] --> Response(["200 Response<br/>+ prism_metadata block"])
 ```
 
@@ -38,15 +41,31 @@ flowchart TD
 - The circuit breaker (closed/open/half-open, threshold 3 failures, 30s
   cooldown) sits inside the Router step — an open circuit for a provider
   skips straight to the next one in the chain without attempting the call.
-  After the cooldown (half-open), one test request goes through: if it works
-  the circuit closes, if it fails the cooldown starts again.
-- `prism_metadata` on every response reports `provider_used`, `cache_hit`,
-  `fallback_triggered`, `cost_usd`, and `latency_ms` — this is what the
-  admin dashboard's Overview/Performance/Safety tabs aggregate.
-- Prices live in `src/prism/core/prices.toml`, with where each provider's
-  came from and the day they were checked. Ollama is free. Any other model
-  that isn't listed gets `"cost_usd": null` and `"cost_note": "price unknown"`,
-  never $0.
+  An outage counts, and so does a stream that never starts. A rate limit, a
+  refused request and a long reply don't, because one app could cause those for
+  everyone.
+- `prism_metadata` on every successful reply reports `provider_used`, `model`,
+  `cache_hit`, `fallback_triggered`, `redacted`, `cost_usd` and `latency_ms`.
+  In a stream, the first chunk says who is answering and the last one adds the
+  cost. The dashboard reads the same facts from `request_log`.
+- A stream can fail over until its first chunk arrives. After that a failure is
+  sent to the app as an error, never passed off as a short reply.
+- A provider that can't honour a field in the request is skipped. If none can,
+  the app gets a 400 that names the field.
+- Requests already running when a budget runs out are allowed to finish, so a
+  team can end up slightly over.
+- If the app hangs up on a stream, a free model is stopped at once. A paid reply
+  is read for up to 15 more seconds, because providers only say what it cost at
+  the very end. If that isn't enough, the logged cost is an estimate and marked
+  as one. It includes Claude's own running estimate of how much it has thought.
+- If the app hangs up on a request that isn't streamed, the model finishes the
+  reply anyway, and the full cost is logged.
+- A paid request that times out is logged with an estimate of what reading the
+  prompt cost.
+- A team with a budget can't ask for a non-standard `service_tier`, whose price
+  Prism doesn't know.
+- Redis is optional. Without it there is no cache, and each Prism process counts
+  rate limits by itself.
 
 ## Infrastructure Topology
 
@@ -74,6 +93,7 @@ graph LR
     App -->|cache + rate limit| Redis
     App -->|OTLP spans| Jaeger
     App -.->|chat, HTTP| Ollama
+    App -.->|chat, HTTPS| Cloud["Claude API,<br/>OpenAI-compatible APIs"]
     Prometheus -->|scrape /metrics/ every 15s| App
     Grafana -->|query| Prometheus
 ```
