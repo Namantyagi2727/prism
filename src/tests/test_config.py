@@ -25,5 +25,11 @@ def test_sqlalchemy_url_format() -> None:
     assert "localhost" in url
 
 
+def test_a_password_can_have_any_characters() -> None:
+    odd = Settings(_env_file=None, postgres_password="p@ss/w:rd%")
+    for url in (odd.database_url, odd.sqlalchemy_url):
+        assert "p%40ss%2Fw%3Ard%25@" in url
+
+
 def test_redis_url_default() -> None:
     assert Settings.model_fields["redis_url"].default == "redis://localhost:6379"

@@ -19,7 +19,8 @@ class CircuitBreaker:
     closed     every request goes through
     open       after `failure_threshold` failures in a row, none do
     half-open  after `open_duration_s`, one test request goes through. If it
-               works the circuit closes; if it fails the wait starts again.
+               works the circuit closes; if it fails the wait starts again. If
+               it's still out after another `open_duration_s`, the next may try.
     """
 
     def __init__(
@@ -41,15 +42,18 @@ class CircuitBreaker:
     def allow(self, provider: str) -> bool:
         """Whether to send this request. In half-open, claims the test slot.
 
-        A caller that gets True reports back with record_success or
+        The caller reports back with record_start, record_success or
         record_failure. If it has the test slot and learned nothing, release.
         """
         s = self._state(provider)
         if s.opened_at is None:
             return True
-        if self.is_open(provider) or s.testing_since is not None:
+        now = time.monotonic()
+        if self.is_open(provider) or (
+            s.testing_since is not None and now - s.testing_since < self._duration
+        ):
             return False
-        s.testing_since = time.monotonic()
+        s.testing_since = now
         return True
 
     def is_testing(self, provider: str) -> bool:
@@ -67,8 +71,19 @@ class CircuitBreaker:
         if s.failures >= self._threshold:
             s.opened_at = time.monotonic()
 
+    def record_start(self, provider: str) -> None:
+        """A stream began, so stop holding others back. But one more failure
+        opens the circuit again, until a whole reply has come through."""
+        s = self._state(provider)
+        if s.opened_at is not None:
+            self._states[provider] = _State(failures=self._threshold - 1)
+
     def record_success(self, provider: str) -> None:
         self._states[provider] = _State()
+
+    def reset(self) -> None:
+        """Forget everything, as if freshly started."""
+        self._states.clear()
 
 
 circuit_breaker = CircuitBreaker()

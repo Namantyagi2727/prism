@@ -172,14 +172,14 @@
       {% if data.cost_by_team %}
       <svg class="chart" data-chart="bar" data-series="cost_by_team" data-x="team_name" data-y="total_cost_usd" data-y-format="currency"></svg>
       <table>
-        <thead><tr><th>Team</th><th>Requests</th><th>Cost</th><th>Budget Used</th></tr></thead>
+        <thead><tr><th>Team</th><th>Requests</th><th>Cost</th><th>Share of Monthly Budget</th></tr></thead>
         <tbody>
           {% for team in data.cost_by_team %}
           <tr>
             <td class="text">{{ team.team_name }}</td>
             <td>{{ team.request_count }}</td>
             <td>${{ "%.6f"|format(team.total_cost_usd) }}{% if team.unpriced_requests %} plus {{ team.unpriced_requests }} at an unknown price{% endif %}</td>
-            <td>{% if team.budget_pct is not none %}{{ "%.1f"|format(team.budget_pct) }}%{% else %}no budget set{% endif %}</td>
+            <td>{% if team.budget_pct is not none %}{{ "%.1f"|format(team.budget_pct) }}%{% elif team.monthly_budget_usd is none %}no limit{% else %}stopped at $0{% endif %}</td>
           </tr>
           {% endfor %}
         </tbody>

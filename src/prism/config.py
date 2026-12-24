@@ -1,4 +1,9 @@
+from urllib.parse import quote
+
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+OPENAI_URL = "https://api.openai.com/v1"
 
 
 class Settings(BaseSettings):
@@ -17,25 +22,31 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
 
     ollama_base_url: str = "http://localhost:11434"
-    ollama_default_model: str = "llama3.2:3b"
-    ollama_timeout_s: float = 60.0
 
-    admin_secret: str = "change-me-in-production"
+    # Or another service in the same format, with its models in model_routes.
+    openai_base_url: str = OPENAI_URL
+    openai_api_key: SecretStr = SecretStr("")
+
+    anthropic_base_url: str = "https://api.anthropic.com"
+    anthropic_api_key: SecretStr = SecretStr("")
+
+    admin_secret: str = ""  # the admin pages stay closed without a good one
     otel_endpoint: str = ""
 
     @property
     def database_url(self) -> str:
+        user, password = (
+            quote(self.postgres_user, ""),
+            quote(self.postgres_password, ""),
+        )
         return (
-            f"postgresql://{self.postgres_user}:{self.postgres_password}"
+            f"postgresql://{user}:{password}"
             f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
         )
 
     @property
     def sqlalchemy_url(self) -> str:
-        return (
-            f"postgresql+asyncpg://{self.postgres_user}:{self.postgres_password}"
-            f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
-        )
+        return self.database_url.replace("postgresql://", "postgresql+asyncpg://", 1)
 
 
 settings = Settings()

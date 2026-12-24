@@ -1,9 +1,10 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
+from typing import Any
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, Numeric, String
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, Numeric, String
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
 
@@ -19,8 +20,9 @@ class Team(Base):
         UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
     )
     name: Mapped[str] = mapped_column(String, nullable=False)
-    monthly_budget_usd: Mapped[Decimal] = mapped_column(
-        Numeric(10, 2), nullable=False, default=Decimal("50.00")
+    # None means no limit. 0 stops every request.
+    monthly_budget_usd: Mapped[Decimal | None] = mapped_column(
+        Numeric(12, 4), nullable=True
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
@@ -41,6 +43,10 @@ class ApiKey(Base):
     key_hash: Mapped[str] = mapped_column(String, nullable=False, unique=True)
     key_prefix: Mapped[str] = mapped_column(String, nullable=False)
     rate_limit_rpm: Mapped[int] = mapped_column(Integer, nullable=False, default=60)
+    # One of prism.core.guardrails.GuardrailMode
+    guardrail_mode: Mapped[str] = mapped_column(
+        String, nullable=False, default="redact"
+    )
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
@@ -55,6 +61,18 @@ class ApiKey(Base):
     )
 
 
+class TeamSpend(Base):
+    """A running total, so checking a budget doesn't mean adding up the log."""
+
+    __tablename__ = "team_spend"
+
+    team_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("teams.id"), primary_key=True
+    )
+    month: Mapped[date] = mapped_column(Date, primary_key=True)  # its first day
+    spent_usd: Mapped[Decimal] = mapped_column(Numeric(16, 10), nullable=False)
+
+
 class ModelRoute(Base):
     __tablename__ = "model_routes"
 
@@ -65,7 +83,7 @@ class ModelRoute(Base):
     priority: Mapped[int] = mapped_column(Integer, nullable=False)
     provider: Mapped[str] = mapped_column(String, nullable=False)
     real_model: Mapped[str] = mapped_column(String, nullable=False)
-    timeout_ms: Mapped[int] = mapped_column(Integer, nullable=False, default=20000)
+    timeout_ms: Mapped[int] = mapped_column(Integer, nullable=False, default=60000)
 
 
 class RequestLog(Base):
@@ -78,17 +96,29 @@ class RequestLog(Base):
         UUID(as_uuid=True), ForeignKey("api_keys.id"), nullable=False
     )
     virtual_model: Mapped[str] = mapped_column(String, nullable=False)
+    # A provider, or "cache", "blocked" (guardrails) or "none" (nobody answered).
     provider_used: Mapped[str] = mapped_column(String, nullable=False)
+    real_model: Mapped[str | None] = mapped_column(String, nullable=True)
     fallback_triggered: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False
     )
     cache_hit: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     prompt_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
     completion_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    cost_usd: Mapped[Decimal | None] = mapped_column(Numeric(10, 6), nullable=True)
+    cache_read_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    cache_write_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Counted by Prism because the stream ended before the provider's own count.
+    usage_estimated: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False
+    )
+    # Empty when the price isn't known. Never 0 for that.
+    cost_usd: Mapped[Decimal | None] = mapped_column(Numeric(16, 10), nullable=True)
+    streamed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     latency_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
     status_code: Mapped[int | None] = mapped_column(Integer, nullable=True)
     guardrail_flag: Mapped[str | None] = mapped_column(String, nullable=True)
+    error: Mapped[str | None] = mapped_column(String, nullable=True)
+    attempts: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )

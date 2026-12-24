@@ -1,3 +1,5 @@
+# Every port is open to this computer only. The databases and Grafana have well
+# known passwords, so don't open them to a network as they are.
 services:
   postgres:
     # Plain Postgres 16 is enough for a new database. This image stays because
@@ -48,10 +50,16 @@ services:
       - "127.0.0.1:8000:8000"
     env_file:
       - .env
+    # Prism may still be reading a reply to find out what it cost.
+    stop_grace_period: 30s
     environment:
       POSTGRES_HOST: postgres
       REDIS_URL: redis://redis:6379
       OTEL_ENDPOINT: http://jaeger:4318/v1/traces
+      # Ollama runs on the host, where localhost means something else in here.
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # Linux needs this spelled out
     depends_on:
       postgres:
         condition: service_healthy

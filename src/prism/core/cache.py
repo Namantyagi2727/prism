@@ -1,25 +1,33 @@
+"""Answers an identical request again without calling a provider."""
+
 import hashlib
 import json
+from collections.abc import Mapping
+from typing import Any
 
-from prism.core.redis_client import redis_client
+from prism.core import redis_client as store
+
+_TTL_S = 3600
 
 
 def exact_cache_key(
+    team_id: str,
     model: str,
-    messages: list[dict[str, str]],
-    temperature: float,
+    messages: list[dict[str, Any]],
+    params: Mapping[str, Any],
 ) -> str:
-    payload = json.dumps(
-        {"model": model, "messages": messages, "temperature": temperature},
-        sort_keys=True,
-    )
+    """Covers everything that can change the reply. Teams never share entries."""
+    payload = json.dumps([team_id, model, messages, params], sort_keys=True)
     return hashlib.sha256(payload.encode()).hexdigest()
 
 
-async def get_exact(key: str) -> str | None:
-    value = await redis_client.get(f"cache:exact:{key}")
-    return str(value) if value is not None else None
+async def get_exact(key: str) -> dict[str, Any] | None:
+    value = await store.try_redis(lambda: store.redis_client.get(f"cache:exact:{key}"))
+    return None if value is None else dict(json.loads(value))
 
 
-async def set_exact(key: str, response: str, ttl_s: int = 3600) -> None:
-    await redis_client.set(f"cache:exact:{key}", response, ex=ttl_s)
+async def set_exact(key: str, entry: dict[str, Any]) -> None:
+    value = json.dumps(entry)
+    await store.try_redis(
+        lambda: store.redis_client.set(f"cache:exact:{key}", value, ex=_TTL_S)
+    )

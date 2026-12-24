@@ -83,9 +83,9 @@ async def test_get_dashboard_data_computes_all_fields_in_isolated_window(
     overview = data["overview"]
     assert overview["total_requests"] == 4
     assert overview["total_cost_usd"] == pytest.approx(0.02)
-    assert overview["unpriced_requests"] == 0  # the blocked one had nothing to price
+    assert overview["unpriced_requests"] == 0
     assert overview["cache_hit_rate"] == pytest.approx(1 / 4)
-    assert overview["error_rate"] == pytest.approx(2 / 4)
+    assert overview["error_rate"] == pytest.approx(1 / 4)  # the 500, not the block
     assert overview["hourly_volume"] == [
         {"hour": anchor.replace(minute=0, second=0).isoformat(), "count": 4}
     ]

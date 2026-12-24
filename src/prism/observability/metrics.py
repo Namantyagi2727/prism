@@ -15,7 +15,7 @@ request_latency = Histogram(
 
 cost_usd_total = Counter(
     "prism_cost_usd_total",
-    "Total cost billed to providers in USD",
+    "Estimated cost of provider calls in USD",
     ["virtual_model", "provider_used"],
 )
 
@@ -35,6 +35,18 @@ guardrail_blocks_total = Counter(
     "prism_guardrail_blocks_total",
     "Requests blocked by guardrail checks",
     ["reason"],
+)
+
+guardrail_redactions_total = Counter(
+    "prism_guardrail_redactions_total",
+    "Requests that had personal data replaced before leaving Prism",
+    ["kind"],
+)
+
+unpriced_requests_total = Counter(
+    "prism_unpriced_requests_total",
+    "Answered requests whose cost isn't known",
+    ["virtual_model", "provider_used"],
 )
 
 circuit_breaker_open = Gauge(

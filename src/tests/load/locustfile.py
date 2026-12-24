@@ -1,3 +1,4 @@
+import os
 import random
 import uuid
 
@@ -5,7 +6,7 @@ import httpx
 from locust import HttpUser, between, events, task
 from locust.env import Environment
 
-ADMIN_SECRET = "change-me-in-production"
+ADMIN_SECRET = os.environ.get("ADMIN_SECRET", "")
 
 SAFE_PROMPTS = [
     "What is the capital of France?",
@@ -40,7 +41,7 @@ def on_test_start(environment: Environment, **kwargs: object) -> None:
 
     key_resp = client.post(
         "/admin/keys",
-        json={"team_id": team_id, "rate_limit_rpm": 100000},
+        json={"team_id": team_id, "rate_limit_rpm": 100000, "guardrail_mode": "block"},
         headers=admin_headers,
     )
     key_resp.raise_for_status()

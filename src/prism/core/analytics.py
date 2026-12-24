@@ -3,7 +3,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import ColumnElement, case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from prism.api.chat import _guardrail_label
+from prism.core.guardrails import guardrail_label
 from prism.db.models import ApiKey, RequestLog, Team
 
 
@@ -18,7 +18,7 @@ async def _get_overview(
                 func.sum(case((RequestLog.cache_hit.is_(True), 1), else_=0)), 0
             ).label("cache_hits"),
             func.coalesce(
-                func.sum(case((RequestLog.status_code >= 400, 1), else_=0)), 0
+                func.sum(case((RequestLog.status_code >= 500, 1), else_=0)), 0
             ).label("errors"),
             func.count(RequestLog.id)
             .filter(RequestLog.status_code == 200, RequestLog.cost_usd.is_(None))
@@ -34,6 +34,7 @@ async def _get_overview(
         "total_cost_usd": float(row.total_cost),
         "unpriced_requests": row.unpriced,
         "cache_hit_rate": (row.cache_hits / total) if total else 0.0,
+        # Failures only. A safety block or a used-up budget is Prism working.
         "error_rate": (row.errors / total) if total else 0.0,
     }
 
@@ -93,9 +94,10 @@ async def _get_cost_by_team(
     )
     teams: list[dict[str, object]] = []
     for row in result.all():
-        budget = float(row.monthly_budget_usd)
+        limit = row.monthly_budget_usd
+        budget = None if limit is None else float(limit)
         total_cost = float(row.total_cost)
-        budget_pct = (total_cost / budget * 100) if budget > 0 else None
+        budget_pct = (total_cost / budget * 100) if budget else None
         teams.append(
             {
                 "team_name": row.name,
@@ -143,7 +145,7 @@ async def _get_latency_percentiles(
     db: AsyncSession, since: datetime, until: datetime
 ) -> dict[str, object]:
     # Scoped to requests that actually reached a provider — cache hits and
-    # guardrail blocks never call one, so pooling their near-zero latency
+    # refused requests never call one, so pooling their near-zero latency
     # in with real provider round-trips would understate p50/p95 and make
     # the percentiles misleading rather than measuring gateway overhead.
     result = await db.execute(
@@ -155,7 +157,7 @@ async def _get_latency_percentiles(
         .where(RequestLog.created_at >= since)
         .where(RequestLog.created_at < until)
         .where(RequestLog.latency_ms.is_not(None))
-        .where(RequestLog.provider_used.notin_(["cache", "blocked"]))
+        .where(RequestLog.provider_used.notin_(["cache", "blocked", "none"]))
     )
     row = result.one()
     return {
@@ -232,7 +234,7 @@ async def _get_blocks_by_reason(
     )
     buckets: dict[str, int] = {}
     for row in result.all():
-        label = _guardrail_label(row.guardrail_flag)
+        label = guardrail_label(row.guardrail_flag)
         buckets[label] = buckets.get(label, 0) + row.n
     return [
         {"reason": reason, "count": count}

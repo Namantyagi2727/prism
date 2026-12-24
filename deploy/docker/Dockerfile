@@ -9,6 +9,9 @@ COPY src ./src
 
 RUN uv pip install --system --no-cache .
 
+RUN useradd --system --create-home prism
+USER prism
+
 EXPOSE 8000
 
 CMD ["uvicorn", "prism.main:app", "--host", "0.0.0.0", "--port", "8000"]

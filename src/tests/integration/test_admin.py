@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from prism.db.models import ApiKey, Team
 from prism.main import app
 
-ADMIN_HEADERS = {"Authorization": "Bearer change-me-in-production"}
+ADMIN_HEADERS = {"Authorization": "Bearer only-for-the-tests"}
 
 
 @pytest.mark.integration
