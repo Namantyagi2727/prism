@@ -14,6 +14,16 @@ source = "Runs on your own machine, so there is no per-token charge."
 checked = 2026-12-22
 free = true
 
+[mock-openai]
+source = "Canned replies for tests and load tests."
+checked = 2026-12-22
+free = true
+
+[mock-anthropic]
+source = "Canned replies for tests and load tests."
+checked = 2026-12-22
+free = true
+
 [anthropic]
 source = "https://platform.claude.com/docs/en/about-claude/pricing"
 checked = 2026-12-22
