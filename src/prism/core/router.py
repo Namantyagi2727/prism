@@ -3,7 +3,7 @@
 import asyncio
 import logging
 import time
-from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
+from collections.abc import AsyncIterator, Awaitable, Callable, Mapping, Set
 from dataclasses import dataclass
 from typing import Any
 
@@ -75,9 +75,16 @@ class Answer[T]:
 
 class RoutingFailed(Exception):
     def __init__(
-        self, status: int, attempts: list[Attempt], field: str | None = None
+        self,
+        status: int,
+        attempts: list[Attempt],
+        field: str | None = None,
+        said_no: Set[tuple[str, str]] = frozenset(),
     ) -> None:
         self.status = status
+        # The providers and models that were called and refused the request. One
+        # that Prism skipped never saw it, so it isn't here.
+        self.said_no = said_no
         self.attempts = attempts
         self.field = field
         reasons = "; ".join(f"{a.provider} {a.outcome}" for a in attempts)
@@ -147,6 +154,7 @@ async def _first_answer[T](
     attempts: list[Attempt] = []
     refused_field: str | None = None
     refused = unavailable = False
+    said_no: set[tuple[str, str]] = set()
 
     for r in routes:
         started = time.perf_counter()
@@ -192,7 +200,9 @@ async def _first_answer[T](
                 cb.record_success(r.provider)  # it's up, it just said no
             elif testing:
                 cb.release(r.provider)
-            refused = refused or exc.rejected
+            if exc.rejected:
+                refused = True
+                said_no.add((r.provider, r.model))
             unavailable = unavailable or not exc.rejected
             note(str(exc), exc.abandoned)
         except Exception:
@@ -215,7 +225,8 @@ async def _first_answer[T](
 
     # The app can fix a refused request. It can't fix a provider being down.
     status = 400 if refused and not unavailable else 503
-    raise RoutingFailed(status, attempts, refused_field if status == 400 else None)
+    field = refused_field if status == 400 else None
+    raise RoutingFailed(status, attempts, field, said_no)
 
 
 async def _relay(

@@ -23,6 +23,67 @@ With `--live` it calls the real Claude API. **All 16 checks passed on 2026-12-24
 with Claude Haiku 5.5 and Opus 5.6, for about three cents. The provider for other
 OpenAI-format APIs is covered by unit tests only.
 
+## Resume: coming back to a long chat
+
+Providers cache a chat's history for a while, so the next message is cheap. When
+the cache expires, the next message pays for the whole history again. On Claude
+Opus 5.6 a chat with 200,000 tokens of history costs about $0.04 to continue
+while it's cached, and about $1.00 after five quiet minutes, by the
+[published prices](https://platform.claude.com/docs/en/about-claude/pricing) and
+without the reply.
+
+With Resume on, Prism notices that a long chat has gone cold. A cheap model
+summarises the old part once, the recent messages stay word for word, and the
+shorter chat is sent from then on. The app keeps sending its full history and
+changes nothing.
+
+It's off by default. Turn it on for a key:
+
+```bash
+curl -X PATCH localhost:8000/admin/keys/<key id> -H "Authorization: Bearer $ADMIN_SECRET" \
+  -H "Content-Type: application/json" -d '{"resume_mode": "on_return"}'
+```
+
+| `resume_mode` | When the summary is written | The catch |
+|---|---|---|
+| `off` | Never | |
+| `on_return` | When a cold chat gets a new message | That message waits for the summary. After 30 seconds Prism stops waiting and sends the whole chat, at full price |
+| `ahead` | As soon as a long chat goes cold | No wait, but it's paid for even if nobody comes back |
+
+Every reply says in `prism_metadata.resume` whether a summary was used. If one was,
+it gives the tokens and cost before and after. If not, it says why, except when the
+answer came from Prism's own cache. The "before" is an estimate, since the full chat
+wasn't sent.
+Send the header `X-Prism-Resume: off` to skip it for one request.
+
+**When it doesn't help**
+
+- **The chat is still cached.** Ordinary prompt caching is already cheap, and
+  changing the chat would throw that away. Prism leaves it alone.
+- **Gaps of an hour or so, if you can plan for them.** Claude also sells a one-hour
+  cache, at a higher price to write. If people usually return within the hour, the
+  next message costs less than with Resume, and nothing is lost. Renewing that cache
+  with a small request every 55 minutes keeps the next message cheaper for longer, by
+  the list prices about two hours for a chat of 200,000 tokens and more for a shorter
+  one. Prism doesn't offer either yet.
+- **Short chats, cheap models and local models.** There's too little to save. If a
+  local model comes first for a request, Prism sends it everything, even when Claude
+  ends up answering.
+- **Chats with images or files in the old part.** A summary would lose them, so
+  they are sent whole.
+- **When every detail matters.** A summary loses things. The user's own short
+  messages are kept word for word next to it, the newest 4,000 tokens or so. That
+  helps, but not everything survives.
+
+The summary model reads the old part of the chat. By default that's Claude Haiku
+5.5, whichever provider the chat itself uses, so check that you're happy for it
+to see the text. `RESUME_SUMMARY_MODEL` changes it, and a local Ollama model works
+if its context is large enough. Summaries are stored in Postgres for 30 days after
+a chat was last used.
+
+Claude Code can [shorten its own long chats while they sit idle](https://code.claude.com/docs/en/prompt-caching).
+Resume brings a similar idea to any app that goes through Prism.
+
 ## Why this exists
 
 Teams that call LLM providers directly from their apps can run into the same
@@ -184,6 +245,7 @@ can reach it, which is Docker's own address, usually `OLLAMA_HOST=172.17.0.1`.
 Everything is reachable from this computer only. Postgres and Grafana use
 well-known passwords. Redis, Prometheus, Jaeger and Prism's own `/metrics` and
 `/docs` have no login at all. Change that before opening any port to a network.
+With Resume on, the database also holds summaries of chats.
 
 Then make a team and a key, using the `ADMIN_SECRET` from your `.env`:
 

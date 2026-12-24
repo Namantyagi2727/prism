@@ -1,13 +1,13 @@
 import asyncio
 import json
 import time
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from dataclasses import asdict, dataclass, field
 from decimal import Decimal
 from typing import Any
 
 import anyio
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Header
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.types import Receive, Scope, Send
 
 from prism.api.errors import ApiError, error_body
+from prism.core import chats
 from prism.core.accounting import (
     STANDARD_TIERS,
     cost_of,
@@ -35,6 +36,7 @@ from prism.core.router import (
     route,
 )
 from prism.core.streaming import ReplyBuilder, reply_to_chunks
+from prism.core.tokens import count
 from prism.db.models import ApiKey, ModelRoute, RequestLog
 from prism.db.session import get_db
 from prism.observability.metrics import (
@@ -57,6 +59,7 @@ router = APIRouter(tags=["gateway"])
 _CACHEABLE = {"stop", "tool_calls", "length"}
 # Claude's reasons that arrive as "length" but mean the reply went wrong.
 _NOT_CACHEABLE = {"schema_enforcement_failed", "pause_turn"}
+_WENT_ELSEWHERE = "the shorter chat failed, so another model got all of it"
 _HUNG_UP = 499  # what nginx logs when a client leaves before the reply is done
 # How long to keep reading a paid reply after the app has left. Providers say
 # what it cost at the very end, and leaving early mustn't be a way to hide that.
@@ -97,6 +100,8 @@ class _Call:
     # Paid attempts that timed out may still be charged, so they're estimated.
     timed_out: bool = False
     lost: Decimal = Decimal(0)
+    visit: chats.Visit | None = None  # if the key has Resume on
+    resume: dict[str, Any] | None = None  # what Resume did, once it's known
     started: float = field(default_factory=time.perf_counter)
 
     @property
@@ -131,6 +136,9 @@ class _Call:
             if cost is None:
                 unpriced_requests_total.labels(self.label, provider).inc()
             cost_usd_total.labels(self.label, provider).inc(float(spent))
+        if self.visit and model is not None and not cached:
+            route = Route(provider, model)
+            self.resume = chats.describe(self.visit, route, usage, cost)
         flag = blocked
         if self.redacted and not blocked:
             flag = f"Redacted: {', '.join(self.redacted)}"
@@ -154,10 +162,15 @@ class _Call:
             error=_storable(error) if error else None,
             attempts=[{**asdict(a), "outcome": _storable(a.outcome)} for a in attempts]
             or None,
+            resume=self.resume,
         )
         # The money is spent, so this has to be saved even if the app hangs up now.
         with anyio.CancelScope(shield=True):
             await record(log, self.api_key.team_id, spent)
+            if self.visit and self.resume and model is not None and usage:
+                await chats.remember(
+                    self.visit, Route(provider, model), usage, estimated
+                )
 
     def metadata(self, provider: str, model: str, **more: Any) -> dict[str, Any]:
         return {
@@ -179,10 +192,18 @@ class _Call:
 
     def totals(self, cost: Decimal | None, usage: Usage | None) -> dict[str, Any]:
         """The part of the metadata that's only known at the end."""
+        # A summary has a log line of its own, but this request is why it was paid.
+        summary = self.visit.summary_cost if self.visit else Decimal(0)
+        if summary is None:
+            cost = None
         totals: dict[str, Any] = {
-            "cost_usd": None if cost is None else float(cost + self.lost),
+            "cost_usd": None
+            if cost is None
+            else float(cost + self.lost + (summary or 0)),
             "latency_ms": self.latency_ms,
         }
+        if self.resume:
+            totals["resume"] = self.resume
         if cost is None:
             totals["cost_note"] = "price unknown" if usage else "token count unknown"
         elif self.timed_out:
@@ -199,6 +220,7 @@ async def chat_completions(
     body: ChatRequest,
     api_key: ApiKey = Depends(validate_api_key),
     db: AsyncSession = Depends(get_db),
+    x_prism_resume: str | None = Header(None),
 ) -> Response:
     given = body.model_dump(exclude_unset=True)
     messages: list[dict[str, Any]] = given.pop("messages")
@@ -262,6 +284,15 @@ async def chat_completions(
     for kind in checked.redacted:
         guardrail_redactions_total.labels(kind).inc()
 
+    everything = messages
+    if api_key.resume_mode != "off":
+        call.visit = await chats.recognise(
+            api_key, body.model, messages, params, routes, skip=x_prism_resume == "off"
+        )
+        messages = call.visit.sent if call.visit else messages
+
+    # Made from what's really sent, so an answer to a shortened chat never goes to
+    # someone who sent all of it.
     cache_key = exact_cache_key(str(api_key.team_id), body.model, messages, params)
     if entry := await get_exact(cache_key):
         await call.finish(200, "cache", model=entry["model"], cost=Decimal(0))
@@ -269,16 +300,34 @@ async def chat_completions(
             **call.metadata("cache", entry["model"], cached_from=entry["provider"]),
             **call.totals(Decimal(0), None),
         }
+        if call.visit:
+            metadata["resume"] = {"applied": call.visit.in_use is not None}
         if not body.stream:
             return JSONResponse({**entry["reply"], "prism_metadata": metadata})
         chunks = _replay(entry["reply"], metadata, _wants_usage(options))
         return StreamingResponse(chunks, media_type="text/event-stream")
 
+    if call.visit:
+        await chats.resume_if_cold(call.visit)
+        messages = call.visit.sent
+
+    ask: Callable[..., Awaitable[Answer[Any]]] = open_stream if body.stream else route
     try:
-        if body.stream:
-            stream = await open_stream(routes, PROVIDERS, messages, params)
-        else:
-            answer = await route(routes, PROVIDERS, messages, params)
+        try:
+            answer = await ask(routes, PROVIDERS, messages, params)
+        except RoutingFailed as exc:
+            # Sending more won't help with a provider that's down or was skipped.
+            if not exc.said_no or messages is everything or not call.visit:
+                raise
+            _count_timed_out(call, exc.attempts, messages, params)
+            messages = everything
+            answer = await ask(routes, PROVIDERS, messages, params)
+            if (answer.route.provider, answer.route.model) in exc.said_no:
+                await chats.refuse(call.visit)
+            else:
+                # Nobody has shown that the summary was the problem, so keep it.
+                call.visit.skip, call.visit.in_use = True, None
+                call.visit.why = _WENT_ELSEWHERE
     except RoutingFailed as exc:
         lost = _count_timed_out(call, exc.attempts, messages, params)
         last = lost[-1][0] if lost else None
@@ -295,11 +344,11 @@ async def chat_completions(
         what = what or "All providers failed"
         raise ApiError(exc.status, f"{what}: {exc}", param=exc.field) from exc
 
-    attempts = stream.attempts if body.stream else answer.attempts
-    _count_timed_out(call, attempts, messages, params)
+    _count_timed_out(call, answer.attempts, messages, params)
+    cache_key = exact_cache_key(str(api_key.team_id), body.model, messages, params)
     if body.stream:
         wants_usage = _wants_usage(options)
-        events = _relay(call, stream, messages, params, cache_key, wants_usage)
+        events = _relay(call, answer, messages, params, cache_key, wants_usage)
         # Started here so that it always gets to log, even if the app is gone.
         return _EventStream(await anext(events), events)
 
@@ -343,7 +392,7 @@ def _count_timed_out(
     abandoned = [a for a in attempts if a.abandoned and not is_free(a.provider)]
     if not abandoned:
         return []
-    prompt = _prompt_tokens(messages, params)
+    prompt = count(messages, params)
     lost = [
         (a, cost_of(Route(a.provider, a.model), Usage(prompt, written)))
         for a in abandoned
@@ -351,7 +400,7 @@ def _count_timed_out(
         for written in [0 if call.streamed else _written_unseen(a, params)]
     ]
     call.timed_out = True
-    call.lost = sum((cost or Decimal(0) for _, cost in lost), Decimal(0))
+    call.lost += sum((cost or Decimal(0) for _, cost in lost), Decimal(0))
     return lost
 
 
@@ -583,18 +632,6 @@ async def _relay(
                         await finish_early(_HUNG_UP, why, counted)
 
 
-def _prompt_tokens(messages: list[dict[str, Any]], params: dict[str, Any]) -> int:
-    text = sum(
-        len(json.dumps(params[k])) for k in ("tools", "response_format") if k in params
-    )
-    for message in messages:
-        content = message.get("content") or ""
-        parts = [{"text": content}] if isinstance(content, str) else content
-        text += sum(len(str(p.get("text") or "")) for p in parts)
-        text += len(json.dumps(message.get("tool_calls") or ""))
-    return text // 4
-
-
 def _estimate(
     built: ReplyBuilder, messages: list[dict[str, Any]], params: dict[str, Any]
 ) -> Usage:
@@ -602,7 +639,7 @@ def _estimate(
     written = built.characters // 4 + built.thinking_tokens
     said = usage_from_openai(built.usage)
     if said is None:
-        return Usage(_prompt_tokens(messages, params), written)
+        return Usage(count(messages, params), written)
     return Usage(
         said.prompt_tokens,
         max(said.completion_tokens, written),

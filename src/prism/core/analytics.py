@@ -6,22 +6,30 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from prism.core.guardrails import guardrail_label
 from prism.db.models import ApiKey, RequestLog, Team
 
+# Summaries Resume writes by itself cost money, but no app asked for them.
+_ASKED_FOR = RequestLog.purpose == "chat"
+
 
 async def _get_overview(
     db: AsyncSession, since: datetime, until: datetime
 ) -> dict[str, object]:
     result = await db.execute(
         select(
-            func.count(RequestLog.id).label("total"),
+            func.count(RequestLog.id).filter(_ASKED_FOR).label("total"),
             func.coalesce(func.sum(RequestLog.cost_usd), 0).label("total_cost"),
             func.coalesce(
                 func.sum(case((RequestLog.cache_hit.is_(True), 1), else_=0)), 0
             ).label("cache_hits"),
             func.coalesce(
-                func.sum(case((RequestLog.status_code >= 500, 1), else_=0)), 0
+                func.sum(case((RequestLog.status_code >= 500, 1), else_=0)).filter(
+                    _ASKED_FOR
+                ),
+                0,
             ).label("errors"),
             func.count(RequestLog.id)
-            .filter(RequestLog.status_code == 200, RequestLog.cost_usd.is_(None))
+            .filter(
+                RequestLog.status_code == 200, RequestLog.cost_usd.is_(None), _ASKED_FOR
+            )
             .label("unpriced"),
         )
         .where(RequestLog.created_at >= since)
@@ -50,6 +58,7 @@ async def _get_hourly_bucketed_count(
         select(bucket, func.count(RequestLog.id).label("n"))
         .where(RequestLog.created_at >= since)
         .where(RequestLog.created_at < until)
+        .where(_ASKED_FOR)
     )
     if extra_where is not None:
         stmt = stmt.where(extra_where)
@@ -65,6 +74,7 @@ async def _get_provider_mix(
         select(RequestLog.provider_used, func.count(RequestLog.id).label("n"))
         .where(RequestLog.created_at >= since)
         .where(RequestLog.created_at < until)
+        .where(_ASKED_FOR)
         .group_by(RequestLog.provider_used)
         .order_by(func.count(RequestLog.id).desc())
     )
@@ -78,10 +88,12 @@ async def _get_cost_by_team(
         select(
             Team.name,
             Team.monthly_budget_usd,
-            func.count(RequestLog.id).label("request_count"),
+            func.count(RequestLog.id).filter(_ASKED_FOR).label("request_count"),
             func.coalesce(func.sum(RequestLog.cost_usd), 0).label("total_cost"),
             func.count(RequestLog.id)
-            .filter(RequestLog.status_code == 200, RequestLog.cost_usd.is_(None))
+            .filter(
+                RequestLog.status_code == 200, RequestLog.cost_usd.is_(None), _ASKED_FOR
+            )
             .label("unpriced"),
         )
         .select_from(Team)
@@ -120,6 +132,7 @@ async def _get_cache_savings(
         )
         .where(RequestLog.created_at >= since)
         .where(RequestLog.created_at < until)
+        .where(_ASKED_FOR)
         .where(RequestLog.cache_hit.is_(False))
         .where(RequestLog.cost_usd.is_not(None))
         .group_by(RequestLog.virtual_model)
@@ -132,6 +145,7 @@ async def _get_cache_savings(
         select(RequestLog.virtual_model, func.count(RequestLog.id).label("hits"))
         .where(RequestLog.created_at >= since)
         .where(RequestLog.created_at < until)
+        .where(_ASKED_FOR)
         .where(RequestLog.cache_hit.is_(True))
         .group_by(RequestLog.virtual_model)
     )
@@ -156,6 +170,7 @@ async def _get_latency_percentiles(
         )
         .where(RequestLog.created_at >= since)
         .where(RequestLog.created_at < until)
+        .where(_ASKED_FOR)
         .where(RequestLog.latency_ms.is_not(None))
         .where(RequestLog.provider_used.notin_(["cache", "blocked", "none"]))
     )
@@ -180,6 +195,7 @@ async def _get_latency_by_provider(
         )
         .where(RequestLog.created_at >= since)
         .where(RequestLog.created_at < until)
+        .where(_ASKED_FOR)
         .where(RequestLog.latency_ms.is_not(None))
         .group_by(RequestLog.provider_used)
         .order_by(func.avg(RequestLog.latency_ms).desc())
@@ -210,6 +226,7 @@ async def _get_fallback_rate_hourly(
         )
         .where(RequestLog.created_at >= since)
         .where(RequestLog.created_at < until)
+        .where(_ASKED_FOR)
         .group_by(bucket)
         .order_by(bucket)
     )
@@ -229,6 +246,7 @@ async def _get_blocks_by_reason(
         select(RequestLog.guardrail_flag, func.count(RequestLog.id).label("n"))
         .where(RequestLog.created_at >= since)
         .where(RequestLog.created_at < until)
+        .where(_ASKED_FOR)
         .where(RequestLog.provider_used == "blocked")
         .group_by(RequestLog.guardrail_flag)
     )
@@ -252,6 +270,7 @@ async def _get_block_rate(db: AsyncSession, since: datetime, until: datetime) ->
         )
         .where(RequestLog.created_at >= since)
         .where(RequestLog.created_at < until)
+        .where(_ASKED_FOR)
     )
     row = result.one()
     total = row.total or 0

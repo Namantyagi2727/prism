@@ -77,6 +77,68 @@ flowchart TD
 - Redis is optional. Without it there is no cache, and each Prism process counts
   rate limits by itself.
 
+## Resume
+
+For keys that turn it on, Resume handles a long chat that comes back after the
+provider has dropped it from its prompt cache. The code is in
+`src/prism/core/chats.py` (when), `resume.py` (where to cut, what it costs) and
+`summary.py` (the summary).
+
+```mermaid
+flowchart TD
+    In(["A request from a key with Resume on<br/>(personal data already replaced)"]) --> Known{"Seen this chat before?"}
+    Known -->|no| Whole(["Send the whole chat"])
+    Known -->|yes| Free{"Does a free model come first,<br/>or does the header say off?"}
+    Free -->|yes| Whole
+    Free -->|no| Swap["Apply the summary already in use, if there is one"]
+    Swap --> Cold{"Longer away than the<br/>provider keeps its cache?"}
+    Cold -->|no| Send(["Send it unchanged"])
+    Cold -->|yes| Worth{"Long, and at least 30% cheaper,<br/>summary included?"}
+    Worth -->|no| Send
+    Worth -->|yes| Write["Cheap model summarises the old part"]
+    Write -->|"failed, or slower than the limit"| Send
+    Write -->|done| Short(["Send the summary and the recent messages,<br/>and keep doing so"])
+    Short -->|provider refuses it| Whole
+```
+
+- **Recognising a chat.** Apps send the whole history every time, so Prism
+  fingerprints each beginning of it: team, model and every message, in order.
+  Only an exact match counts. If an earlier message changes, the old summary no
+  longer fits and isn't used.
+- **Warm or cold.** The lifetimes are in `prices.toml` with their sources: 5
+  minutes for Claude. OpenAI's older models can keep a chat for up to 24 hours,
+  so Prism waits that long. It adds a minute to be safe. If a provider reports a
+  cache read after a longer break, that chat gets the longer time, but only if the
+  read covers most of the chat's last prompt. Any chat can keep a shared system
+  prompt or shared tools cached. Such a read also renews the earlier versions of the chat, so editing the last message of a
+  warm chat doesn't make it look cold. Only the provider that answered last counts,
+  and only if it comes first again.
+- **What is sent.** The app's system messages, one user message with the summary
+  and the user's own short messages quoted, then the recent messages word for
+  word. The summary is never a system message, because it's made from chat text
+  and shouldn't gain the app's authority. A tool call is never separated from its
+  result.
+- **Keeping it stable.** The summary is stored and the same bytes are sent every
+  time after that, so the provider's cache can warm up again.
+- **When it goes wrong.** If the summary fails, the app's own messages are sent. If
+  the summary model read the chat but couldn't do it, that chat isn't tried again
+  with the same model. Outages, refused requests and timeouts are tried again the
+  next time it comes back cold. A summary that arrives too late is kept for
+  the next time the chat goes cold. If a provider refuses the shorter chat,
+  everything is sent once more. That chat isn't shortened again if the same model
+  then takes all of it. An outage changes nothing: the app gets the error it would
+  get without Resume, and the summary stays in use.
+- **What is stored.** Fingerprints, counts and times for each request, and the
+  summary with its quotes. The summary holds chat content, with personal data
+  already replaced unless the key turned that off. Both are deleted 30 days after
+  the chat was last used, by a check that runs every hour. Turning Resume off or
+  revoking the key doesn't delete them sooner.
+- **What it costs.** A summary has its own line in `request_log`, with
+  `purpose = 'summary'`, and counts towards the team's budget.
+- **More than one Prism process.** Two could write the same summary at the same
+  time and pay for it twice. Summaries prepared ahead are planned in memory, so a
+  restart forgets the plan and the chat is summarised when it returns.
+
 ## Infrastructure Topology
 
 Everything except Ollama runs in `docker-compose`. Ollama runs on the host
