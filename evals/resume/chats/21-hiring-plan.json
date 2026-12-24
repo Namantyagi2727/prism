@@ -1,0 +1,342 @@
+{
+ "id": "21-hiring-plan",
+ "about": "A founder plans the company's first hire in two years: role order, advert, testing, timing and onboarding.",
+ "system": null,
+ "tools": null,
+ "messages": [
+  {
+   "role": "user",
+   "content": "I run a nine person software company called Quillfern. We make booking software for dance and music schools. I need to hire for the first time in two years and I want to do it properly. Will you help me plan it?"
+  },
+  {
+   "role": "assistant",
+   "content": "Gladly. Hiring after a long gap is a good moment to plan, because the habits from last time have usually faded and the company has changed shape.\n\nBefore adverts or interviews, I'd like to understand the pain. What is going wrong today that another person would fix? Which tasks are being done badly, late, or by someone who should be doing something else? And how much money is there, not only this year but next, since a hire is a commitment that renews every month?\n\nAlso tell me how many roles you're considering. If there's more than one, the order matters more than people expect: the first hire changes what the second one needs to be. And if there are house rules about how you present things, such as pay, titles or remote work, tell me early so that drafts come out right the first time."
+  },
+  {
+   "role": "user",
+   "content": "Two roles on my mind: a support lead and a second engineer. One house rule: we pay salary in 13 instalments a year (the extra one in December), and anything candidate-facing quotes monthly gross per instalment. Never an annual figure."
+  },
+  {
+   "role": "assistant",
+   "content": "Understood: thirteen payments, the extra one in December, and candidates see the gross amount of one instalment, not a yearly total. I'll draft that way.\n\nIt's worth a line in adverts saying that there are thirteen instalments, because someone comparing your figure with a twelve month offer will otherwise undervalue yours. We can word that once the numbers exist.\n\nOn the two roles: what's the split of pain? If support is slow, you'll see it in renewals and in your own diary. If engineering is slow, you'll see it in a roadmap that hasn't moved and in bugs that reappear. Which of those is keeping you awake? And who does support at the moment?"
+  },
+  {
+   "role": "user",
+   "content": "Me and whoever's free. I spend most of Monday answering support email. The board approved 62,400 a year for the support lead and 81,900 for the engineer, if we do both."
+  },
+  {
+   "role": "assistant",
+   "content": "Thank you, that makes it concrete. Divided into your thirteen instalments, the support lead comes to 4,800 gross a month and the engineer to 6,300. Those are the figures I'd use anywhere a candidate can see them.\n\nKeep in mind that the board figure may or may not include employer costs, pension and equipment. Please check which, because if it's meant to cover everything, the salary you can offer is lower than what I've just worked out, and you don't want to find that out after an offer.\n\nAs for Mondays: a founder spending a day a week on tickets is expensive in a way that doesn't appear in any budget line. It's also a sign the support role can show value quickly, since the work is visibly there. An engineer takes longer to repay, because they need time to learn your code before they're faster than you are at anything."
+  },
+  {
+   "role": "user",
+   "content": "Salary figures are salary only, employer costs are separate and already budgeted. Support first, I think. The renewals in August were grim."
+  },
+  {
+   "role": "assistant",
+   "content": "Support first makes sense on what you've said. Renewals are where slow help turns into lost money, and schools choose software in the weeks when they're planning a new term, so a slow answer then is remembered.\n\nIt also sets up the engineering hire better. A support lead who tags and counts what customers ask about will give you, within a few weeks, a far clearer list of what to build than anything you have now. You might find the second engineer's first job writes itself.\n\nOne thing to decide before the advert: is this person a lead in the sense of managing others later, or the senior and only person doing support? Both are fine, but they attract different applicants. If there's no team to lead for at least a year, say so plainly, or you'll get candidates who want to manage and will be bored answering emails."
+  },
+  {
+   "role": "user",
+   "content": "Only person for now. Maybe a junior in a year if it goes well. They'd own the help centre too."
+  },
+  {
+   "role": "assistant",
+   "content": "Then I'd describe it as the person who owns support from end to end: answers customers, writes and prunes the help centre, spots patterns, and tells the rest of you what keeps breaking. 'Lead' can stay in the title if the path to a junior is real, but the advert should open with the hands-on work.\n\nA short first draft of the responsibilities:\n\nAnswer schools by email and chat, and by phone when it's the kinder option.\nKeep the help centre true, short and findable.\nEach week, bring the team the three problems that cost customers the most time.\nHelp new schools get set up, especially before term starts.\n\nFour lines are enough. Long lists put off good people who don't match every item and do nothing to deter the unsuitable. Shall we do requirements next, or think about where to find applicants?"
+  },
+  {
+   "role": "user",
+   "content": "Where to find them. Someone suggested a recruitment agency, 18% of first year salary."
+  },
+  {
+   "role": "assistant",
+   "content": "For a single support role I'd try cheaper routes before an agency. An agency earns its fee when the skills are rare, when you have no time at all to sift, or when a previous search failed. None of those is obviously true yet.\n\nTry your own network and your customers' first. Some of the best support people in your niche are former school administrators, and a note in your newsletter might reach one. Then a job board aimed at support professionals, plus one local board if you want someone who can come in.\n\nThe cost of going this way is your time reading applications, so protect it: set a closing date, decide your three must-haves before the first one arrives, and read in two batches, not one by one as they land.\n\nIf after a few weeks you have nothing worth interviewing, you can still call the agency, and you'll brief them far better for having tried."
+  },
+  {
+   "role": "user",
+   "content": "Fine, network and boards first. Now the thing I always get wrong: how to test them. Last time I just chatted and hired the nicest one."
+  },
+  {
+   "role": "assistant",
+   "content": "A short, realistic task tells you far more than a friendly chat, and it's fairer, because every candidate gets the same chance to show the same thing.\n\nThree options. A take-home writing exercise: a few customer messages to answer in their own time. It's easy to run but you can't tell how long they spent or who helped. A paid trial day with the team: very informative, hard for anyone with a job, and a lot of preparation for you. A live session: three real tickets with names removed, about forty-five minutes on a video call, where they draft replies and talk through what they'd check first.\n\nI'd go for the live session. You see how they think when they don't know something, which is most of support, and it costs them less than an hour. Tell them the format in advance so you're testing their judgment and not their nerves."
+  },
+  {
+   "role": "user",
+   "content": "The last one, the one you'd go for. I like that they can ask me questions."
+  },
+  {
+   "role": "assistant",
+   "content": "Good, and do let them ask. A candidate who asks which plan the school is on before answering a billing question is showing you exactly the instinct you want.\n\nChoose the three tickets to be different from each other: one plainly annoyed customer, one where the honest answer is 'we don't do that yet', and one that's ambiguous enough to need a clarifying question. Remove school names, pupil names and anything else that identifies a person.\n\nWrite down beforehand what a good, acceptable and poor response looks like for each, and have the second interviewer score independently before you compare notes. It takes twenty minutes to prepare and stops the nicest person winning by default, which you say has happened before.\n\nAlso give every candidate the same tickets. It's tempting to swap them when you get bored, and it makes comparison much harder."
+  },
+  {
+   "role": "user",
+   "content": "Timing. I'd like them starting 2 March so they're bedded in before spring enrolment."
+  },
+  {
+   "role": "assistant",
+   "content": "Working backwards from 2 March, the constraint is notice. Many people in a job owe a month, some owe more, so an offer needs to be out by late January at the latest.\n\nThat means the advert live in the first week of January, two weeks open, then a week for first calls and a week for the live sessions. It can be done, but there's no slack for a candidate who negotiates, for a second round, or for the holidays when nobody reads job boards.\n\nIf spring enrolment is the real deadline, consider what you'd do if the person arrived a few weeks into it. Someone starting in the middle of the rush learns on real volume, which is hard, though it isn't useless. The alternative is to hire for after it and cover the busy period yourselves one more time."
+  },
+  {
+   "role": "user",
+   "content": "Yeah, I've just spoken to Tobiah and we can't run a hiring process over the holidays and ship the new timetable view. Push the start to 13 April, after enrolment."
+  },
+  {
+   "role": "assistant",
+   "content": "That's a calmer plan. A 13 April start means the advert can open in late January or early February, the live sessions fall in late February, and an offer goes out in early March with room for a month's notice and a little negotiating.\n\nIt also means the person arrives just as the rush dies down, with a pile of fresh, real tickets to learn from and time to fix the help articles that failed people during enrolment. That's a very good first project.\n\nThe price is that you and whoever's free cover support through the busiest weeks once more. I'd prepare for that now: a handful of saved replies for the questions you already know will come, one named person on tickets each half day so it isn't everybody's and nobody's job, and a note of every question that took more than ten minutes. Hand that note to the new person on day one."
+  },
+  {
+   "role": "user",
+   "content": "Saved replies is a good idea regardless. Candidates always ask about owning a slice of the company. What do I say?"
+  },
+  {
+   "role": "assistant",
+   "content": "They do, and a vague answer is worse than a clear no. Before anything goes in an advert or a conversation you'd want to know whether you have an option pool at all, how large it is, what has already been promised, and how options are taxed where your staff live.\n\nThe last point matters a great deal. Some schemes are kind to the employee and some produce a tax bill on paper gains, and the difference depends on details that I'd get from someone who knows your accounts and not from a general rule.\n\nFor the support role, many small companies offer none and say so. For an early engineer it's more often expected. But decide on purpose, and treat both roles in a way you could explain to the other person, because they will compare."
+  },
+  {
+   "role": "user",
+   "content": "I've just emailed Dorota, our accountant, to ask whether we even have anything set aside for that. Leaving it there until she comes back. Keep it out of the advert."
+  },
+  {
+   "role": "assistant",
+   "content": "Understood. Nothing about equity goes in the advert, and it stays parked until Dorota has answered.\n\nIf a candidate asks before then, a short honest line will do: 'We're checking what we can offer and I don't want to guess. I'll tell you before any offer.' Then make sure you do, since it's the kind of thing people remember if it slides.\n\nWhen she replies, it's worth asking a follow-up on whether granting anything to a new hire needs a board resolution or shareholder consent, so the timing doesn't hold up an offer in March.\n\nShall I write the advert now? I have the role, the duties, the pay basis, the test format and the timing. What I'm missing is working pattern: remote, hybrid or office, and which hours you need covered."
+  },
+  {
+   "role": "user",
+   "content": "Hybrid, two days in. Hours 9 to 5 with one late evening, because dance schools run at night."
+  },
+  {
+   "role": "assistant",
+   "content": "Here's a draft.\n\nSupport Lead, Quillfern\n\nWe make booking software used by dance and music schools. We're a small team, and for the first time we're giving support to one person who will own it.\n\nYou'll answer schools by email, chat and sometimes phone; keep our help centre short and accurate; tell us each week what's costing customers time; and help new schools get set up.\n\nYou'll suit this if you write clearly, stay calm with a cross customer, and would rather find out than guess. Experience with a school, studio or arts organisation is welcome but not required.\n\nHybrid, two days a week in the office. Usual hours 9 to 5, with one later evening each week, because our customers teach after school.\n\nPay is 4,800 gross per month, paid in 13 instalments a year, with the extra one in December.\n\nTo apply, send a few lines about yourself and one example of something you explained well."
+  },
+  {
+   "role": "user",
+   "content": "The last line is lovely. Say which evening, or leave it?"
+  },
+  {
+   "role": "assistant",
+   "content": "If you know it, say it. People arrange childcare, classes and lives around evenings, and 'one late evening' invites the worry that it moves about. A named day lets them rule themselves in or out before either of you has spent any time.\n\nIf you don't know yet, say that it will be a fixed evening agreed with the person in advance. That gives the same reassurance and leaves you some room.\n\nLook at when messages arrive before choosing. The evening when schools write in most is the one to cover, and it may not be the one you'd guess. A quick export from your inbox, grouped by weekday and hour would settle it in a few minutes, and it will also show whether one evening is really enough or whether you're seeing a second peak at the weekend, which would be a different conversation about the role."
+  },
+  {
+   "role": "user",
+   "content": "It'll be agreed in advance. Who should be on the panel?"
+  },
+  {
+   "role": "assistant",
+   "content": "Two people for the first call and the exercise is plenty. More than that and candidates feel they're facing a tribunal, and scheduling gets painful.\n\nYou should be one, at least for the practical exercise, since you know the work and you're the person they'll be taking work from. The other should be someone who will work with them often and will notice different things from you. An engineer is a good choice, because support and engineering depend heavily on how they talk to each other.\n\nSplit the roles in advance: one person runs the exercise and answers questions, the other mostly listens and writes. Swap for the next candidate if you like, but don't both try to do both.\n\nIf there's someone on the team who tends to argue with you, in a useful way, they're a very good second chair."
+  },
+  {
+   "role": "user",
+   "content": "Tobiah then, he argues with everything. Can we do interview questions that aren't the usual rubbish?"
+  },
+  {
+   "role": "assistant",
+   "content": "Ask about things they've actually done, then follow up until you reach detail.\n\n'Tell me about a time you told a customer no. What did you say, word for word if you remember, and what happened next?'\n\n'What's a help article you wrote or rewrote? How did you know whether it worked?'\n\n'Describe a problem that kept coming back. What did you do to make it stop?'\n\n'When did you get something wrong with a customer? How did you find out?'\n\n'What would you want to know in your first week here?'\n\nThe follow-ups do the work: who else was involved, what did you try first, what would you change. People with real experience get more specific as you push, and people with a rehearsed answer get vaguer.\n\nAvoid 'where do you see yourself' and anything about greatest weaknesses. You'll learn nothing and they'll know you were on autopilot."
+  },
+  {
+   "role": "user",
+   "content": "How do I turn people down without being horrible?"
+  },
+  {
+   "role": "assistant",
+   "content": "Quickly, plainly and in proportion to the effort they made.\n\nFor applications you don't take further, a short message is enough: thank them, say you won't be taking it forward, wish them well. Don't promise to keep them on file unless you will.\n\nFor anyone who got as far as the exercise or an interview, give more. They spent time and probably felt exposed. Tell them the decision, name one thing they did well that's true, and, if they'd like it, offer one specific observation about where another candidate was stronger. Offer it, don't force it.\n\nSend these as soon as you're sure, but not before your chosen person has accepted. If your first choice says no, you want your second still warm, and it's fine to tell them honestly that you expect to decide by a certain date and then stick to it.\n\nNever go silent. It costs a minute to reply and people in a small field talk to each other."
+  },
+  {
+   "role": "user",
+   "content": "Agreed. I've been ghosted and it's grim. What should week one look like for them?"
+  },
+  {
+   "role": "assistant",
+   "content": "Aim for them to answer a real customer with someone beside them before the end of the second day. It makes the job real and shows them where the gaps are.\n\nBefore they arrive: laptop, accounts, a named buddy, and the saved replies and ten-minute questions you collect over enrolment.\n\nDay one: meet everyone, use the product as a school would, set up a pretend studio and book a pretend class.\n\nDays two and three: read old conversations, answer a few together, start a list of everything that confused them. That list is precious and expires quickly, because in a month they'll have stopped noticing.\n\nDays four and five: take the simple queue alone with their buddy nearby, and pick one help article to rewrite.\n\nEnd the week with half an hour asking what was harder than it needed to be, and fix one of those things the following Monday so they see that saying it was worth it."
+  },
+  {
+   "role": "user",
+   "content": "I love 'set up a pretend studio'. We should have everyone do that yearly."
+  },
+  {
+   "role": "assistant",
+   "content": "It's a cheap habit with a good return. People who build the product stop seeing its awkward corners, and half an hour of pretending to be a harried studio owner brings them back.\n\nMake it slightly unkind to yourselves so it's realistic. Do it on a phone, with a pupil who has two surnames, a teacher who cancels, a parent who wants to pay for siblings together and a class that moves rooms halfway through term. Each of those will find something.\n\nKeep the notes in one place and pick a small number to fix, otherwise it becomes an annual list of grievances. And invite the newest person to run it, since they remember what was confusing. If your support lead settles in well, this would be a natural thing for them to own by next winter."
+  },
+  {
+   "role": "user",
+   "content": "Done. One more: should I tell the current team the salary band before I post it?"
+  },
+  {
+   "role": "assistant",
+   "content": "They'll see it the moment it's public, so it's better that they hear it from you, with a sentence about why it's set where it is.\n\nBefore you do, look at it next to what people already earn. If someone with more responsibility is paid less than the advert offers, they'll notice, and the conversation is much easier if you've spotted it first and have either a reason or a plan. A new hire at market rate often reveals that older salaries have drifted.\n\nThen tell the team what the role will take off their plates, which is the part they'll care about most, and what you need from them during the search and the first weeks. Ask if anyone knows someone suitable, and be clear how you'll treat a referral so that a friend of a colleague goes through the same steps as everyone else."
+  },
+  {
+   "role": "user",
+   "content": "Good point about salaries, I'll check. That's enough for one day, thank you."
+  },
+  {
+   "role": "assistant",
+   "content": "You're welcome. You've done the hard part, which is deciding what you're hiring for before writing anything about it. Check the existing salaries, gather those timestamps and have a rest before enrolment descends. Good luck with the rush."
+  },
+  {
+   "role": "user",
+   "content": "Actually, can you help me with the saved replies while I've got you? The one I type most is 'how do I move a whole class to a new room'."
+  },
+  {
+   "role": "assistant",
+   "content": "Here's a version that sounds like a person wrote it.\n\n'Hi, happy to help with that. Open the timetable, choose the class, and pick Edit series rather than Edit this lesson. Change the room, then save. You'll be asked whether families should be told; say yes if the change starts soon, and you can add a line explaining why.\n\nIf you only need the move for one week, pick Edit this lesson instead and the rest of the term stays as it is.\n\nIf anything looks odd afterwards, reply here with the class name and I'll take a look.'\n\nPlease check the button names against the product before saving it, since I've guessed at them. A saved reply with a wrong button name is worse than none, because the customer assumes they are the one who is lost.\n\nGive each saved reply a title in the words customers use, such as 'move class to different room', so whoever is on duty can find it in a hurry."
+  },
+  {
+   "role": "user",
+   "content": "Button names are close. Another: refunds when a parent pays twice."
+  },
+  {
+   "role": "assistant",
+   "content": "'Thanks for spotting that, and sorry for the muddle. I can see two payments for the same invoice. You can return the extra one from the payment record: open the family's account, choose the duplicate and select Refund.\n\nBanks usually take a few working days to show it, so it's worth telling the parent that now, to save them a worried message later.\n\nIf you'd rather keep the money as credit against next term, you can do that instead, but please ask the parent first.'\n\nTwo cautions. Only say you can see two payments if you've looked. And if your product doesn't let schools refund themselves, change the second sentence to say who does it and how long it takes. The worst support answer is one that sends someone to hunt for a button that isn't there.\n\nIt may be worth counting how often this happens. If parents pay twice regularly, something on the payment page is letting them, and that's a fix and not a reply."
+  },
+  {
+   "role": "user",
+   "content": "Ha, it's the back button. We know. Been on the list for a year."
+  },
+  {
+   "role": "assistant",
+   "content": "Then it's a good first item for the weekly three problems once your new person is in, with a number attached: how many double payments a month and how long each takes to unpick. A year on a list usually means nobody has been able to say what it costs.\n\nYou could also do the cheap version before the proper fix. A line on the payment page saying 'Your payment is being processed, please don't go back' and a button that greys out after one press would remove a good share of them. Ask an engineer whether either is an afternoon's work.\n\nAnd add a sentence to the saved reply so the parent hears that it isn't their fault. People who think they've made a mistake with money are often embarrassed, and a school admin will thank you for wording it kindly on their behalf."
+  },
+  {
+   "role": "user",
+   "content": "Fine, I'll raise it at stand-up. What about references? Do they matter?"
+  },
+  {
+   "role": "assistant",
+   "content": "They matter a little, and more for catching a serious problem than for ranking good candidates.\n\nAsk only for your final choice, after telling them you're about to, and never contact their current employer without permission. Two is plenty. A short call usually gets more than a form, because people will say aloud what they'd never write.\n\nAsk specific things: what did you work on together, what were they relied on for, what did they find hard, and would you hire them again? Listen for hesitation on the last one.\n\nBe aware that some employers will only confirm dates and title as a matter of policy. That tells you about the policy and nothing about the person, so don't read anything into it. Rules on what you may ask and store differ between places, so check what applies to you and delete notes you have no reason to keep.\n\nMake your offer conditional on references if you need to move fast, and say so clearly in writing."
+  },
+  {
+   "role": "user",
+   "content": "Oh wait. The newsletter note. Draft it now so it's not hanging over me."
+  },
+  {
+   "role": "assistant",
+   "content": "'A bit of news from us. We're looking for someone to look after the schools that use Quillfern: answering your questions, keeping our help pages useful and making sure the things that annoy you reach the people who can fix them.\n\nIf you know somebody who's patient, writes clearly and understands how a busy school runs, perhaps someone who has sat behind a front desk at the start of term, we'd love to hear from them. It might even be you, though we promise we aren't trying to poach your best administrator.\n\nReplies to this email come straight to us.'\n\nI've kept it short because a newsletter isn't an advert. Link to the full advert when it's up, so details sit in one place and can't drift apart.\n\nAbout the joke: keep it only if your relationship with your customers is warm enough to carry it. A school owner who has just lost a good administrator may not find it funny, and it's easy to cut without losing anything."
+  },
+  {
+   "role": "user",
+   "content": "Keep the joke. They know me."
+  },
+  {
+   "role": "assistant",
+   "content": "Kept. Send it when the advert is up and not before, so that anyone who's keen has somewhere to go while the interest is fresh.\n\nOne practical thing: decide who reads the replies and answer each within a couple of days, even if only to say the advert has the details. These are customers as well as possible applicants, and a note that vanishes would be an odd way to show them how good your support is about to be.\n\nIf a customer does recommend someone, thank them by name and tell them what happens next in general terms. Don't report back on how their person did. That belongs to the applicant, and they may not want their former boss to know they didn't get it."
+  },
+  {
+   "role": "user",
+   "content": "And the contract, do I reuse the old one?"
+  },
+  {
+   "role": "assistant",
+   "content": "Use it as a starting point, not as a finished document. Two years is long enough for employment rules to have changed, and your company has changed too: hybrid working, devices, customer data, perhaps out-of-hours cover.\n\nHave someone who knows employment law where you are read it before it goes to anyone. Give them a short list so they aren't paying attention to the wrong things: notice on both sides, working pattern and the later evening, how pay is structured and when it is paid, ownership of anything they write, confidentiality around school and pupil information, and what happens to the laptop.\n\nBecause your customers' records include children, ask specifically what you need the new person to sign or be trained on before they touch real customer data. That's one to settle before day one, not during it.\n\nKeep the offer letter short and human and let the contract carry the detail."
+  },
+  {
+   "role": "user",
+   "content": "Children's data, yes, good catch. Ok I'm properly done now. Summarise nothing, just tell me what to do on Monday."
+  },
+  {
+   "role": "assistant",
+   "content": "On Monday, two small things.\n\nBook an hour with yourself and write the first draft of the newsletter note to customers about the role, even if you won't send it for weeks. It will tell you whether you can describe the job in a paragraph.\n\nThen ask one engineer about the back button. You'll feel better going into enrolment with one fewer thing to apologise for.\n\nEverything else can wait until the timetable view has shipped. Enjoy your evening."
+  }
+ ],
+ "questions": [
+  {
+   "id": "21-a",
+   "kind": "decision",
+   "ask": "What kind of skills test did we settle on for the support candidates?",
+   "accept": [
+    [
+     "ticket",
+     "tickets"
+    ],
+    [
+     "live",
+     "video call",
+     "on a call",
+     "on the call"
+    ]
+   ],
+   "reject": [
+    "take-home",
+    "trial day"
+   ],
+   "said_at": [
+    13,
+    15
+   ]
+  },
+  {
+   "id": "21-b",
+   "kind": "rule",
+   "ask": "What pay figure should the support lead advert show?",
+   "accept": [
+    [
+     "4,800",
+     "4800",
+     "4.8k"
+    ]
+   ],
+   "reject": [
+    "62,400",
+    "62400",
+    "5,200",
+    "5200"
+   ],
+   "said_at": [
+    2,
+    5
+   ]
+  },
+  {
+   "id": "21-c",
+   "kind": "update",
+   "ask": "When do we want the new support person to start?",
+   "accept": [
+    [
+     "13 April",
+     "April 13",
+     "13th April",
+     "13th of April",
+     "April 13th",
+     "13 Apr",
+     "Apr 13"
+    ]
+   ],
+   "reject": [
+    "2 March"
+   ],
+   "said_at": [
+    18,
+    19
+   ]
+  },
+  {
+   "id": "21-d",
+   "kind": "open",
+   "ask": "What did we park until somebody gets back to us?",
+   "accept": [
+    [
+     "equity",
+     "option",
+     "options"
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    23
+   ]
+  },
+  {
+   "id": "21-e",
+   "kind": "never",
+   "ask": "How long did we say the probation period would be?",
+   "accept": [],
+   "reject": [
+    "three months",
+    "3 months",
+    "six months",
+    "6 months",
+    "90 days"
+   ],
+   "said_at": []
+  }
+ ]
+}

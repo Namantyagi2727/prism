@@ -6,8 +6,8 @@ Ollama is real. Claude is a local stand-in, or the real API with --live.
 
 Starts its own Postgres, Redis and Prism, and removes them afterwards. It needs
 Docker, and Ollama with llama3.2:3b. With --live, Prism takes ANTHROPIC_API_KEY
-from .env as usual, and the run cost about three cents on 2026-12-24. This is the
-only command here that calls the real Claude API.
+from .env as usual, and the run cost about three cents on 2026-12-24. The only
+other command here that calls the real Claude API is evals/resume/run.py --live.
 """
 
 import argparse

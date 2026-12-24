@@ -1,0 +1,468 @@
+{
+ "id": "22-van-conversion",
+ "about": "A couple plan a first camper conversion: layout, water, ventilation, weight and finishing.",
+ "system": null,
+ "tools": [
+  {
+   "type": "function",
+   "function": {
+    "name": "get_vehicle_spec",
+    "description": "Weights and load bay sizes for a van.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "model": {
+       "type": "string",
+       "description": "model"
+      },
+      "year": {
+       "type": "integer",
+       "description": "year"
+      },
+      "engine": {
+       "type": "string",
+       "description": "engine"
+      }
+     },
+     "required": [
+      "model",
+      "year"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "search_parts",
+    "description": "Search the parts catalogue.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "category": {
+       "type": "string",
+       "description": "part category"
+      },
+      "max_height_mm": {
+       "type": "integer",
+       "description": "maximum external profile"
+      }
+     },
+     "required": [
+      "category"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "estimate_build_weight",
+    "description": "Estimate the weight of a list of conversion items.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "items": {
+       "type": "array",
+       "description": "item descriptions",
+       "items": {
+        "type": "string"
+       }
+      }
+     },
+     "required": [
+      "items"
+     ]
+    }
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "user",
+   "content": "We've bought a used Torvan L2H2 panel van and we're turning it into a camper over spring. Me, my partner Ines and a medium dog. I've never built anything bigger than a shelf. Where do we start?"
+  },
+  {
+   "role": "assistant",
+   "content": "Congratulations, that's a good size to learn on: tall enough to stand in, short enough to park.\n\nThe order matters more than any single product. Roughly: check the body for rust and leaks, decide the layout on the floor with tape, cut any openings, run wiring and pipes, insulate, line, fit floor and furniture, then connect everything. People who buy the furniture first end up pulling it out again to get a cable behind it.\n\nBefore the layout, I need to know how you'll use it. Weekends or weeks at a time? Summer only, or cold nights too? Do you need to work from it? Where does the dog sleep, and does anyone have a hard no, something you won't have in the van at all?\n\nAnd give me the year or engine badge if you can, so I can look up what the van is allowed to carry. Weight is the thing first-time builders discover too late."
+  },
+  {
+   "role": "user",
+   "content": "Hard no: no gas anything in the van. No bottles, no burners. Ines's family had a carbon monoxide scare and it's not up for discussion. It's a 2019 2.0 diesel. Weekends plus one long trip a year, some cold."
+  },
+  {
+   "role": "assistant",
+   "content": "That's clear, and it isn't something I'll try to talk you round on. No gas appliances or cylinders anywhere in the design. It mainly affects heating, hot water and cooking, so those need electric or fuel-from-outside answers, and it pushes the electrical system up in importance. We'll size that properly.\n\nWeekends with some cold nights means insulation and a decent heater matter more than a shower. One long trip a year argues for more water and storage than a pure weekend van would need, without going overboard.\n\nLet me check the figures for your van before we draw anything."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "type": "function",
+     "function": {
+      "name": "get_vehicle_spec",
+      "arguments": "{\"model\": \"Torvan L2H2\", \"year\": 2019, \"engine\": \"2.0 diesel\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "content": "Torvan L2H2 2019 2.0D\nGross vehicle weight: 3,500 kg\nKerb weight (empty, with driver allowance excluded): 2,365 kg\nPayload: 1,135 kg\nFront axle limit: 1,850 kg | Rear axle limit: 2,100 kg\nLoad bay: length 3,120 mm, width 1,765 mm (1,390 between arches), height 1,870 mm\nFactory bulkhead: full steel, bolted\nSliding door: nearside. Rear doors open to 180 degrees."
+  },
+  {
+   "role": "assistant",
+   "content": "Useful numbers. Your payload, 1,135 kg, is everything you add to the empty van: the build, water, both of you, the dog, bikes, food, all of it. It sounds generous and goes quickly.\n\nThe inside is a little over three metres long and narrows to under one and a half metres between the wheel arches, which decides where the bed can go. A bed across the van would need the walls trimmed or a short sleeper, so for two adults a lengthways or slide-out arrangement is more likely.\n\nHeight is good: 1,870 mm before you add floor and ceiling, which will cost you somewhere around five to eight centimetres.\n\nThere's also a full steel bulkhead bolted in behind the seats. Taking it out gets you a swivel seat and a way through from the cab; keeping it makes the living space warmer, quieter and simpler. You don't need to decide today, but it affects the layout, so tell me which way you're leaning when you know."
+  },
+  {
+   "role": "user",
+   "content": "Honestly torn on that one. Let's park it until we've sat in a friend's van that has a swivel seat, probably at the weekend visit to Jonno's. Layout next: fixed bed at the back or sofa that converts?"
+  },
+  {
+   "role": "assistant",
+   "content": "Parked, then: the bulkhead stays undecided until you've tried the swivel seat at Jonno's. I'll draw the layouts so the front section works either way.\n\nFor bed versus convertible sofa, a fixed bed at the back is the choice most people are glad of after a month. You don't rebuild your bedroom every night, the space underneath swallows water, batteries and boxes, and a tired person or a wet dog can lie down at any time.\n\nThe sofa that converts gives you a proper lounge and more open floor, which matters if you'll work from the van on rainy days. The cost is the nightly routine and less storage.\n\nFor weekends with a dog, I'd take the fixed bed, raised high enough for a garage underneath but not so high you can't sit up. Sit on your own sofa and measure from the seat to the top of your head; that's your minimum headroom above the mattress."
+  },
+  {
+   "role": "user",
+   "content": "Fixed bed. Dog gets the gap under it on the sliding door side. Now water. I was thinking a 60 litre fresh tank."
+  },
+  {
+   "role": "assistant",
+   "content": "Sixty litres is a reasonable weekend tank for two adults and a dog if you're careful: drinking, cooking, washing up and quick washes. On a long trip you'd be filling every couple of days.\n\nMount it low and, if you can, ahead of the rear axle or close to it, since water is heavy, a kilo per litre, and you want that weight central. Under the bed is the usual spot. Put the filler somewhere you can reach with a hose without climbing in.\n\nA grey water tank of thirty or forty litres under the floor, or a simple removable container under the sink, will handle the waste. The container is easier to empty and can't freeze and split outside, though you have to remember it's there.\n\nFor the pump, a small pressure pump is nicer than a foot pump and uses very little power. Fit an isolation valve and a drain at the lowest point so you can empty everything before a hard frost."
+  },
+  {
+   "role": "user",
+   "content": "Actually Ines says the dog drinks like a horse and the long trip is Scotland with bad refill points. We need bigger. Can you find a low one that fits under the bed?"
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_5",
+     "type": "function",
+     "function": {
+      "name": "search_parts",
+      "arguments": "{\"category\": \"fresh water tank\", \"max_height_mm\": 260}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_5",
+   "content": "Fresh water tanks, height <= 260 mm\nSKU | name | litres | L x W x H mm | baffled | empty_kg | price_gbp | stock\nWTR-070-F | Flatline 70 | 70 | 800 x 400 x 250 | no | 9 | 96 | 8\nWTR-085-B | Flatline 85 Baffled | 85 | 900 x 420 x 255 | yes | 11 | 139 | 4\nWTR-100-L | Longboy 100 | 100 | 1400 x 350 x 230 | no | 13 | 158 | 2"
+  },
+  {
+   "role": "assistant",
+   "content": "Three tanks are low enough. The long one is the biggest, but at 1,400 mm it takes most of the space under the bed and starts to crowd the dog. The smallest of the three is the cheapest and only a modest step up from your first idea, with no baffles. The middle one is the one I'd take: it is the only one with internal baffles, it fits crosswise or lengthways, and it is a sensible step up for a longer trip with a thirsty third passenger. Shall we settle on that?"
+  },
+  {
+   "role": "user",
+   "content": "Yes, the baffled one."
+  },
+  {
+   "role": "assistant",
+   "content": "Good, that's the tank. It does add weight when full compared with the first idea, so I'll make sure the estimate uses it and not the smaller one. Its baffles will stop most of the sloshing on bends, but still strap it down to something structural, not just the ply floor. A full tank in a sharp stop wants to travel.\n\nNext is air. A roof fan is the single best comfort item in a van: it clears cooking steam, dog smell and damp, and lets you sleep with the windows shut. Shall I look up what's in stock?"
+  },
+  {
+   "role": "user",
+   "content": "Yes, find a roof fan. Low profile, so we still get under height barriers."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "type": "function",
+     "function": {
+      "name": "search_parts",
+      "arguments": "{\"category\": \"roof fan\", \"max_height_mm\": 120}"
+     }
+    },
+    {
+     "id": "call_3",
+     "type": "function",
+     "function": {
+      "name": "search_parts",
+      "arguments": "{\"category\": \"rooflight\", \"max_height_mm\": 120}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "content": "Roof fans, profile <= 120 mm\nSKU | name | lid | height_mm | speeds | reversible | weight_kg | price_gbp | stock\nVNT-4406-SM | Kestrel 40 clear | clear | 98 | 3 | no | 4.1 | 139 | 6\nVNT-4460-SM | Kestrel 40 smoked, reversible | smoked | 98 | 10 | yes | 4.4 | 218 | 3\nVNT-5012-WH | Brisa 50 | white | 115 | 4 | yes | 5.2 | 189 | 0\nVNT-4060-BK | Mistral Slim | black | 72 | 3 | no | 3.6 | 164 | 11"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "content": "Rooflights (no fan), profile <= 120 mm\nSKU | name | height_mm | weight_kg | price_gbp\nRFL-4040-SM | ClearView 40 | 90 | 3.0 | 74\nRFL-7050-CL | ClearView 70 | 105 | 5.8 | 148"
+  },
+  {
+   "role": "assistant",
+   "content": "Three fans are worth a look, since the Brisa is out of stock.\n\nThe Mistral Slim is the lowest at 72 mm and reasonably priced, but it only has three speeds and pushes air one way. The clear-lidded Kestrel is the cheapest, also one direction, and a clear lid lets in light and also heat and streetlamps.\n\nThe smoked Kestrel costs the most. It has ten speeds and runs in both directions, so it can pull steam out while you cook or draw cool air in at night. The smoked lid cuts glare. It sits at 98 mm, which is still low.\n\nFor two people and a dog sleeping in the van, I'd pay for reversible and fine speed control. Very low speeds are what you want at night, because a fan with only three tends to be either useless or loud. Stock on that one is down to three, so don't sit on it for a month if you're keen.\n\nThe rooflights without fans are cheaper but won't move air when it's still."
+  },
+  {
+   "role": "user",
+   "content": "The smoked reversible one then. Night noise would drive Ines mad otherwise."
+  },
+  {
+   "role": "assistant",
+   "content": "Good choice for sleeping. Order it early but don't cut the roof until it's in your hands, so you can use the real template and not the figures on a listing.\n\nWhen you do cut: find the roof ribs from inside first, drill pilot holes at the corners, cut from above with painter's tape to protect the paint, file the edges and paint the bare metal with rust primer. Roofs are ridged, so you'll want an adapter frame or a generous bed of the right sealant to get a flat, watertight seat. Then run the hose over it for ten minutes while someone watches inside.\n\nDo it on a dry day with a long forecast, and don't start at four in the afternoon. It's a half day job that turns into a whole one the first time."
+  },
+  {
+   "role": "user",
+   "content": "Terrifying. What about cooking?"
+  },
+  {
+   "role": "assistant",
+   "content": "With gas ruled out, the sensible route is a portable or built-in induction hob running from your leisure battery through an inverter. It's clean, fast, easy to wipe and there's no flame near the curtains or the dog.\n\nThe catch is power. A single ring on a moderate setting draws a lot for the minutes it's on, so it shapes the size of your battery, inverter and charging. Cooking breakfast and dinner for two on induction is very doable if the system is designed for it, and miserable if it's an afterthought.\n\nHelp yourselves by keeping pans flat-bottomed, using lids, and choosing meals that don't need long simmering. An insulated bag or pot for letting rice and stews finish off the heat saves a surprising amount.\n\nA low-wattage electric kettle or a travel one helps too. And for the long trip, a campsite hook-up now and then takes the pressure off entirely."
+  },
+  {
+   "role": "user",
+   "content": "Ok. Can you estimate what the whole build weighs? Bed, battery, the full water tank, cupboards, insulation, the lot."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_4",
+     "type": "function",
+     "function": {
+      "name": "estimate_build_weight",
+      "arguments": "{\"items\": [\"fixed bed frame and mattress\", \"chosen fresh water tank, full\", \"grey container\", \"leisure battery and electrics\", \"hob and kettle\", \"kitchen unit with sink\", \"insulation\", \"ply floor and wall lining\", \"roof fan\", \"overhead lockers\", \"solar panel\"]}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_4",
+   "content": "Build weight estimate (kg)\nfixed bed frame + mattress ........ 62\n85 L fresh tank incl. water ....... 96\ngrey container (half full avg) .... 14\nleisure battery + electrics ....... 71\nhob + kettle ...................... 9\nkitchen unit + sink ............... 48\ninsulation ........................ 21\nply floor + wall lining ........... 101\nroof fan .......................... 4\noverhead lockers .................. 24\nsolar panel + mounts .............. 18\nTOTAL BUILD: 468 kg\nNote: excludes occupants, pets, luggage, bikes, tools, food."
+  },
+  {
+   "role": "assistant",
+   "content": "The estimate is in, and it's itemised above so you can see where it goes. The lining is the biggest single item, a little more than the full water tank, which surprises most people.\n\nIf you want to trim, thinner ply on the walls and ceiling is the easiest win. Keep the thicker sheet for the floor and anywhere something is screwed into it. Lightweight poplar ply for cupboard doors and locker fronts saves more than it sounds, and hollow-section aluminium framing is lighter than softwood if you're willing to learn a different way of joining things.\n\nWhat's left of the payload has to carry the two of you, the dog, clothes, food, tools and anything on a rack, so don't treat it all as spare. Once the build is finished, take the van to a public weighbridge with a full tank and everyone aboard. It's cheap, and it tells you the truth, including how the weight splits between the axles, which an estimate can't do."
+  },
+  {
+   "role": "user",
+   "content": "Weighbridge, noted. Insulation. What do I use?"
+  },
+  {
+   "role": "assistant",
+   "content": "For a first build I'd use closed-cell foam sheet stuck to the large flat panels, and a loose, moisture-tolerant fill, such as recycled plastic wool, stuffed into the pillars and ribs. Avoid ordinary household loft wool: it holds water against steel.\n\nStick sound-deadening pads to the big panels first. You don't need full coverage; a patch in the middle of each panel stops most of the drumming.\n\nClean the metal with a degreaser, dry it, then apply the foam, taping every seam with foil tape so warm damp air can't sneak behind. Don't block the drain holes at the bottom of the doors and sills; water gets in and has to get out.\n\nThe floor is worth a thin rigid board under the ply. The floor of a van is the coldest thing your feet will meet on an October morning, and it's much harder to add later than the walls.\n\nDo it on a mild day so the adhesive grabs properly."
+  },
+  {
+   "role": "user",
+   "content": "How do we keep damp away once it's all sealed up?"
+  },
+  {
+   "role": "assistant",
+   "content": "Damp in a van is mostly your own breath, wet coats, a wet dog and cooking steam, so the answer is air movement and somewhere for wet things to go.\n\nRun the fan on low overnight with a window or a vented grille cracked at the other end, so air travels through the van and not just around the fan. Lift the mattress on slats or a breathable underlay, because the underside of a mattress on solid ply is where mould starts. Leave small gaps and finger holes in cupboard doors.\n\nHave one spot by the sliding door for wet things: a hook, a tray for boots and a towel for the dog. It sounds trivial and stops half the problem at the threshold.\n\nBetween trips, leave the cupboards open and the cushions propped up. A small tub of moisture crystals helps in winter. Check behind the lining occasionally at any removable panel, especially after heavy rain, in case it's a leak and not condensation."
+  },
+  {
+   "role": "user",
+   "content": "The dog will not respect the towel. Flooring choice? Something that survives claws."
+  },
+  {
+   "role": "assistant",
+   "content": "Sheet vinyl with a textured, commercial-grade wear layer is hard to beat: one piece, no joints for water to get into, wipes clean and costs little. Choose a mid tone with some pattern. Very pale shows mud and very dark shows hair and dust.\n\nAvoid click-together planks with soft edges, which can swell when water finds the joints, and avoid anything glossy, which turns into a skating rink under wet paws.\n\nGlue it down fully or fix it at the edges with a trim strip, and run it a little way up behind the units if you can, so a spill stays on top. Lay the vinyl before the furniture if you want a clean finish and the ability to move things later, though you'll need to protect it while you build. A scrap of old carpet or cardboard taped over it does the job.\n\nA washable runner near the door takes most of the abuse and can go in the machine."
+  },
+  {
+   "role": "user",
+   "content": "Curtains or blinds?"
+  },
+  {
+   "role": "assistant",
+   "content": "Curtains are cheaper, forgiving of wonky windows and easy to make. Blinds are neater and take no room when open, but the fitted ones for vans are pricey and can rattle.\n\nFor your windows, I'd make insulated covers: a layer of reflective quilted material with a fabric face, cut to the shape of each window and held with small magnets sewn into the edges. They block light, hold in warmth and pop off in seconds. The cab windscreen and side windows lose a lot of heat, so a set for those is worth doing first.\n\nIf you have a passage through to the front at night, a heavy curtain on a track across it keeps the cold cab from stealing from the living space and gives privacy when one of you is up early.\n\nMake a paper pattern of every window before buying fabric, and label each one. Left and right are never as symmetrical as they look, and you'll be doing this in poor light one evening."
+  },
+  {
+   "role": "user",
+   "content": "I can sew, barely. Magnets sounds doable. Do we need to tell the insurer about all this?"
+  },
+  {
+   "role": "assistant",
+   "content": "Yes, tell them, and tell them before you start, not after. Modifications such as a roof opening, fixed furniture and a different use can affect your cover, and finding that out after a claim is the worst possible moment.\n\nAsk what they need to keep you covered during the build, when the van is half stripped and full of tools, and what they'll want once it's finished. Some insurers want photos, a list of work or a receipt for professional electrical checks. Some won't cover self-builds at all, in which case you shop around for one that does.\n\nChanging how the vehicle is described on its registration is a separate matter from insurance, with its own rules where you live, and those change, so check the licensing authority's current guidance and not a forum post.\n\nKeep a folder from day one with receipts and dated photos of each stage. It helps with insurance, with resale and with remembering where you ran things behind the walls."
+  },
+  {
+   "role": "user",
+   "content": "Dated photos, good idea. Ines wants to paint the cupboards a deep green. Any advice?"
+  },
+  {
+   "role": "assistant",
+   "content": "Deep green looks lovely against pale ply and hides scuffs better than white.\n\nSand lightly, wipe the dust off, then prime, because raw ply drinks paint and comes up blotchy. Use a water-based cabinet or trim paint that cures hard; ordinary wall paint marks and sticks when doors touch. Two thin coats with a small foam roller beat one thick one.\n\nPaint the pieces before fitting them if you can, including the back and edges, which slows moisture getting into the ply. Give it several days to harden before closing doors against each other or stacking panels, since 'dry to the touch' is not the same as cured, especially in a cold shed.\n\nTry the colour on an offcut and look at it inside the van. The light in there is dim and coloured by the windows, and a deep green can read almost black. If it does, go one step brighter, or keep the dark shade for the lower units and leave the lockers bare."
+  },
+  {
+   "role": "user",
+   "content": "Offcut test, yes. What tools do I actually need to buy?"
+  },
+  {
+   "role": "assistant",
+   "content": "Less than the internet thinks. A cordless drill and driver, a jigsaw with blades for both metal and wood, an orbital sander, a good tape measure, a square, clamps in several sizes, a rivet nut tool, a sharp knife and a sealant gun. Eye protection, ear defenders, gloves and a mask for sanding and for cutting metal.\n\nBorrow the things you'll use once or twice: a circular saw with a guide rail for long straight cuts, and crimping tools if you're only making a few connections. A timber yard will often cut sheets to size for a small fee, which saves you wrestling a full board on the drive.\n\nBuy more clamps than seems reasonable. They're your second pair of hands on the days Ines is at work.\n\nKeep a magnet on a string or a magnetic dish for screws, and sweep metal swarf off the floor the same day you make it, or it'll rust into a freckled mess by the morning."
+  },
+  {
+   "role": "user",
+   "content": "Rust freckles, lovely. How long will this whole thing take us, honestly?"
+  },
+  {
+   "role": "assistant",
+   "content": "For first-timers working weekends, I'd expect two to four months, with the long tail at the end: trims, catches, the last leaks, the drawer that won't close.\n\nA rough shape: a weekend or two stripping, cleaning and treating rust; one for openings; two or three for wiring, pipes and insulation; a couple for lining and floor; then furniture, which always takes the longest. Painting and soft furnishings fit into evenings.\n\nBuild in slack for waiting on parts and for weather, since cutting and sealing want dry days. Plan a shakedown night on the drive, or somewhere very close, before any real trip. You'll discover the light switch is out of reach, the dog won't settle where you planned and something rattles.\n\nIf the Scotland trip has a date, work backwards from it and mark the point where unfinished extras get postponed. A simple finished van beats a clever half-built one."
+  },
+  {
+   "role": "user",
+   "content": "Actually one more while she's still at work. Lighting. I don't want it to feel like a dentist's."
+  },
+  {
+   "role": "assistant",
+   "content": "Then go warm and low, and use several small sources instead of one bright ceiling panel.\n\nChoose warm white, somewhere around the colour of an old household bulb, and make everything dimmable. A pair of recessed or surface spots over the kitchen for chopping, a strip tucked under the lockers that bounces light off the wall, and a small reading light on each side of the bed with its own switch, so one of you can read while the other sleeps.\n\nAdd a tiny low light by the sliding door at ankle height. It's for the midnight trip outside, and it won't wake the dog quite as thoroughly as the main lights would.\n\nPut a switch by the door and another within reach of the bed. Reaching across a sleeping animal in the dark to turn something off gets old on the first night.\n\nRun the lighting cables before the lining goes on, leave a generous loop at each fitting, and photograph every run with a tape measure in shot so you can find it again."
+  },
+  {
+   "role": "user",
+   "content": "Ankle light for dog trips, love it. Speaking of the dog, how does she travel safely?"
+  },
+  {
+   "role": "assistant",
+   "content": "Not loose, and not under the bed with things that can slide into her. In a sharp stop an unrestrained dog is thrown forward, which hurts her and whoever she lands on.\n\nThe two sound choices are a crash-tested crate fixed to the floor, or a proper travel harness clipped to a secure anchor on a passenger seat. A collar tether is not safe. Look for independent crash testing and be sceptical of the word 'tested' on its own.\n\nIf she'll have a den under the bed for overnight and rainy afternoons, make it pleasant: a washable bed, airflow at both ends and no sharp bracket edges. Treat it as her room, and keep her travel spot as a separate thing.\n\nAlso think about heat. A parked van warms frighteningly fast, even on a mild day with the fan running. Don't count on any gadget to keep her safe if you leave her; plan your days so somebody stays with her or she comes with you."
+  },
+  {
+   "role": "user",
+   "content": "She always comes. Mattress next, she'll be on it anyway."
+  },
+  {
+   "role": "assistant",
+   "content": "A firm foam mattress cut to the platform is the usual answer and a good one. Aim for a dense support layer with a softer top, total thickness around ten to fourteen centimetres, and check that you can still sit up.\n\nFoam suppliers will cut to a template, including corners trimmed to follow the van walls. Make the template from cardboard inside the van once the lining is on, because the walls curve and a rectangle measured at floor level won't fit at shoulder height.\n\nIf you want to use a household mattress, check its depth and whether it can be cut at all; sprung ones can't. Whatever you pick, give it a zip-off washable cover, because of the aforementioned she, and put a breathable layer underneath.\n\nLie on a sample for more than thirty seconds, both of you, in your usual sleeping positions. Ines may have views that save you buying it twice."
+  },
+  {
+   "role": "user",
+   "content": "She has views on everything. Drawers or cupboards under the kitchen?"
+  },
+  {
+   "role": "assistant",
+   "content": "Drawers, if you can manage the building of them. You see everything from above and don't kneel on the floor digging for the tin opener at the back.\n\nThey're more work and the runners cost something, so a good compromise is two drawers for cutlery and dry food and one cupboard for bulky things like pans and the washing-up bowl.\n\nWhatever you build, it needs a catch that holds while driving. Push-button latches are reliable and cheap. Magnetic catches are not enough on a bumpy lane and you will hear about it at the first roundabout. Fit each drawer with a stop so it can't come all the way out.\n\nLine shelves with non-slip mat and pack in soft bins so nothing clinks. Rattles are the thing people most often say they'd fix, and it's far easier to prevent them now than to track them down later with someone else driving and you lying in the back listening."
+  },
+  {
+   "role": "user",
+   "content": "I can picture that exact scene. Safety stuff I shouldn't forget?"
+  },
+  {
+   "role": "assistant",
+   "content": "A short list that costs little and is easy to leave until never.\n\nA fire extinguisher suitable for electrical and cooking fires, mounted where you can grab it from the bed and from the door, not buried in a cupboard. A fire blanket by the kitchen. A smoke alarm high up. A first aid kit that includes something for dog paws and a tick remover.\n\nKeep the sliding door openable from inside even when locked, and make sure nothing you build can fall across the way out. Think about how you'd leave at night in a hurry: shoes by the door and keys in the same place every time.\n\nFor electrics, fuse every circuit close to the battery and have someone competent check the installation before you rely on it. Loose connections are a more common cause of trouble than anything dramatic.\n\nFinally, write the van's height on a label on the dashboard. You'll be glad at the first low bridge or car park barrier, especially with things on the roof."
+  },
+  {
+   "role": "user",
+   "content": "Height label, yes. I've already clipped one barrier in a hire van. First shakedown night, what should we check?"
+  },
+  {
+   "role": "assistant",
+   "content": "Treat it as a rehearsal and write things down as they happen, since by morning you'll have forgotten half.\n\nCheck that you can both get in and out of bed without climbing over each other or the dog. See whether the fan is quiet enough to leave on and whether you wake to damp windows. Find out where phones charge, where glasses go at night and whether there's anywhere to put a wet coat.\n\nMake breakfast properly, including washing up and putting everything away, because that's where the layout shows its flaws. Then drive round the block with the cupboards loaded and listen.\n\nIn the morning, each of you names one thing that annoyed you and one you liked. Fix the annoying two before adding anything new. A second rehearsal a couple of weeks later is worth it if the first turned up anything large, and it's a lot nicer to learn this a mile from your own shower than halfway up a glen in the rain."
+  },
+  {
+   "role": "user",
+   "content": "Very wise. I'll show Ines. Thanks."
+  },
+  {
+   "role": "assistant",
+   "content": "Enjoy showing her. Start with the tape on the floor this weekend: mark the bed and the kitchen at full size, walk around it with the dog, and pretend to make a cup of tea. You'll learn more in ten minutes than from any drawing."
+  }
+ ],
+ "questions": [
+  {
+   "id": "22-a",
+   "kind": "fact",
+   "ask": "What's the part number of the roof fan we picked?",
+   "accept": [
+    [
+     "VNT-4460-SM",
+     "VNT-4460"
+    ]
+   ],
+   "reject": [
+    "VNT-4406-SM",
+    "VNT-4406"
+   ],
+   "said_at": [
+    19
+   ]
+  },
+  {
+   "id": "22-b",
+   "kind": "rule",
+   "ask": "What should the cooker run on?",
+   "accept": [
+    [
+     "induction",
+     "electric",
+     "electricity"
+    ]
+   ],
+   "reject": [
+    "propane",
+    "butane",
+    "LPG",
+    "diesel"
+   ],
+   "said_at": [
+    2,
+    25
+   ]
+  },
+  {
+   "id": "22-c",
+   "kind": "update",
+   "ask": "What size fresh water tank are we going with?",
+   "accept": [
+    [
+     "85",
+     "eighty-five",
+     "eighty five"
+    ]
+   ],
+   "reject": [
+    "60",
+    "sixty"
+   ],
+   "said_at": [
+    13,
+    28
+   ]
+  },
+  {
+   "id": "22-d",
+   "kind": "combine",
+   "ask": "Once the build itself is in, how much payload is left for us, the dog and our stuff?",
+   "accept": [
+    [
+     "667"
+    ]
+   ],
+   "reject": [
+    "691"
+   ],
+   "said_at": [
+    5,
+    28
+   ]
+  },
+  {
+   "id": "22-e",
+   "kind": "open",
+   "ask": "Which part of the van did we put off deciding about until after a visit?",
+   "accept": [
+    [
+     "bulkhead"
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    8
+   ]
+  }
+ ]
+}

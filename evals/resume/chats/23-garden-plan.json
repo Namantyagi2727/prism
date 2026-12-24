@@ -1,0 +1,333 @@
+{
+ "id": "23-garden-plan",
+ "about": "Someone turns a gravelled back garden into a small food garden with raised beds and rainwater.",
+ "system": null,
+ "tools": null,
+ "messages": [
+  {
+   "role": "user",
+   "content": "We've got a small back garden that's been gravel and regret for three years. I want to grow food this year. Can you help me plan it properly?"
+  },
+  {
+   "role": "assistant",
+   "content": "With pleasure. Gravel and regret is a very workable starting point, since at least nothing enormous is in the way.\n\nTo plan well I need the shape of the space: rough dimensions, which way it faces, where the shade falls at midday and in the evening, and where water comes from. Then what you like to eat, because the classic first year mistake is growing six courgette plants for a household that tolerates courgette.\n\nAlso how much time you have. Twenty minutes most evenings supports quite a lot. A couple of hours at weekends only means choosing forgiving crops and solving the watering before anything goes in.\n\nAnd tell me anything about how you like advice given, or constraints from landlords, children or animals, so I don't plan around the wrong assumptions."
+  },
+  {
+   "role": "user",
+   "content": "One thing about advice first. We moved inland and every calendar tip I grew up with is wrong here. So for any sowing or planting out, give me timing as weeks before or after the last frost, never as months or dates."
+  },
+  {
+   "role": "assistant",
+   "content": "Very sensible. Frost is what the plants respond to, and a calendar doesn't know your valley. I'll give all sowing and planting timings as weeks before or after your last frost, with no months or dates.\n\nIt's worth starting a small notebook: each spring, mark the morning of the last frost you see. After a few years you'll have a better guide than any packet. Until then, watch the forecast and keep some old sheets or fleece to hand for surprise cold nights.\n\nNow the space. How big is it, which way does it face, and is there anywhere already getting a lot of sun? If you're not sure about the light, stand out there at nine, one and five on a clear day and sketch the shadows. It takes no effort and decides most of the layout."
+  },
+  {
+   "role": "user",
+   "content": "About 7 by 5 metres, faces south-west. The back fence gets sun nearly all day, the strip by the house is shaded. There's a water butt on the shed downpipe."
+  },
+  {
+   "role": "assistant",
+   "content": "South-west with a sunny back fence is very good. That fence is your warmest real estate, ideal for tomatoes, beans and anything that likes to climb. The shady strip by the house will still grow salad leaves, chard, mint and parsley, and salad often prefers a bit of shade in summer because it's slower to bolt.\n\nThe water butt is a great asset, and you'll want to think about whether one is enough. A full butt goes surprisingly quickly in a dry spell. You can link a second one later if the downpipe fills the first often.\n\nOn the gravel: do you want to build raised beds on top of it, or lift it and dig? Raised beds on gravel are quicker and drain well. Digging means finding out what's underneath, which after three years of gravel may be compacted rubble. Have you looked?"
+  },
+  {
+   "role": "user",
+   "content": "Looked. Rubble. Raised beds. I did a soil test on the bit I could reach and got pH 7.8 by the back fence. The front bed by the house was 6.9."
+  },
+  {
+   "role": "assistant",
+   "content": "Then raised beds are clearly the way, and you'll be filling them with bought mix, which means the native soil matters mostly where roots reach down through the bottom.\n\nThe back fence reading is on the alkaline side, possibly from lime in old mortar or the rubble itself. Most vegetables cope, brassicas rather like it, but blueberries would sulk badly, so put any of those in their own pot with acidic compost. The reading by the house is close to neutral and nothing to worry about.\n\nHome test kits are rough, so don't chase a number. If plants by the fence go yellow between the veins later, that's the sign to look again.\n\nUnder the beds, lay cardboard only if there are weeds to smother; skip plastic sheet, which traps water. Loosen the top of the rubble with a fork if you can, so water has somewhere to go."
+  },
+  {
+   "role": "user",
+   "content": "I've got timber for two beds: one 2.4 m by 1.0 m, the other 1.8 m by 1.0 m, both 30 cm deep. Plus an old trough about 90 cm long for herbs."
+  },
+  {
+   "role": "assistant",
+   "content": "Those are good sizes. A metre wide is about the limit for reaching the middle from both sides, so keep a path all round each bed, at least sixty centimetres, wide enough to kneel.\n\nI'd put the longer bed along the sunny back fence, pulled forward a little so you can get behind it and so the fence can be painted or repaired. The shorter one goes in the middle where it still gets good afternoon light. The trough by the kitchen door is perfect for herbs, since you'll actually use what you can grab in your slippers.\n\nLine the inside of the timber with something breathable if you want it to last, and fix corner posts so the sides don't bow when filled. Wet soil pushes harder than you'd think, especially on a two metre side, so a brace halfway along the longer one is worth the two minutes."
+  },
+  {
+   "role": "user",
+   "content": "Watering. I travel for work some weeks. What are my options that aren't me standing there with a can?"
+  },
+  {
+   "role": "assistant",
+   "content": "There are three sensible ones, and each has a catch. A sprinkler on a timer is easy and wasteful, wets the leaves, and encourages disease on tomatoes. A drip kit on the mains with a timer is the most reliable when you're away, but it's the fiddliest to set up, needs a pressure reducer, and may be restricted in a dry summer. Soaker hoses fed from the water butt are cheap, use rainwater and put it at the roots, but gravity pressure is low, so they need the butt raised on blocks and the runs kept short. And someone or something has to open the tap.\n\nIf your weeks away are long and frequent, the mains drip kit is safest. If they're short, the soaker hoses plus a thick mulch and a friend can manage. Which is closer to your life?"
+  },
+  {
+   "role": "user",
+   "content": "Short, three days tops, and my flatmate can turn a tap. The last one you described, then. I'd rather use what falls free."
+  },
+  {
+   "role": "assistant",
+   "content": "Soaker hoses it is. Raise the butt on two courses of blocks, on a flat solid base, because a full one is very heavy and a tilting butt is a real hazard. Every bit of height helps the flow.\n\nRun one hose per bed with its own small valve so you can water them separately, and lay the hose in gentle loops about twenty-five centimetres apart under the mulch. Test it on bare soil before planting and check that the far end gets wet too. If it doesn't, shorten the run or feed it from both ends.\n\nLeave your flatmate a two line note with the tap, how long, and how often, and a 'push your finger in the soil' check so they don't drown everything out of kindness. Morning or evening both work, since the water goes straight into the soil."
+  },
+  {
+   "role": "user",
+   "content": "What about fruit? I want a small tree in the corner, but the neighbour's side is right there."
+  },
+  {
+   "role": "assistant",
+   "content": "I'd make it a plum. One on a dwarfing rootstock can suit a corner, but think about its adult spread, which is often around two and a half to three metres. In a corner that puts some of the crown over the fence, along with fruit, wasps and leaves.\n\nChoose a self-fertile variety so you don't need a second tree, and consider training it flat as a fan against the fence, which keeps it compact and makes picking and netting easy. A fan takes a few winters of patient pruning and rewards you for it.\n\nBefore you buy, have a friendly word with the neighbour. Branches over a boundary are a common source of quiet resentment, and someone who was asked first tends to be a lot happier than someone who simply finds a tree one morning. It may also affect where their own planting goes."
+  },
+  {
+   "role": "user",
+   "content": "I've put a note through Mrs Adebayo-Finch's door about it. Not buying anything for that corner until she answers."
+  },
+  {
+   "role": "assistant",
+   "content": "Good, that's the right order. The plum waits, and nothing gets bought until Mrs Adebayo-Finch has replied, and the corner stays free for now.\n\nWhile you wait, you could grow something temporary there that you won't mind moving, such as a big pot of chard or a wigwam of peas in a tub. It keeps the corner useful and doesn't commit you.\n\nIf she says yes, bare-root trees are usually cheaper and establish well when planted in the dormant season. If she says no or has reservations, a gooseberry or a redcurrant cordon would give you fruit at a fraction of the size and no overhang at all."
+  },
+  {
+   "role": "user",
+   "content": "Now crops. We eat a lot of tomatoes, beans, salad, spring onions. When do I start tomatoes?"
+  },
+  {
+   "role": "assistant",
+   "content": "Sow tomatoes indoors about six to eight weeks before your last frost, on a warm bright windowsill, and move them into bigger pots once they have their first true leaves. Plant them outside two weeks after the last frost, once the nights have settled, after a week of hardening off by putting them out in the day and bringing them in at night.\n\nPut them along the sunny back fence. Pick a bush type if you don't want to fuss with side shoots, or a cordon type if you're happy to tie in and pinch out, which gives a longer picking season in less floor space. Three or four plants is plenty for two people who love them, and you'll still give some away.\n\nDon't sow too early. A leggy tomato on a dim sill in late winter is a sad thing and will be overtaken by a later, sturdier one."
+  },
+  {
+   "role": "user",
+   "content": "And beans?"
+  },
+  {
+   "role": "assistant",
+   "content": "French beans are the easiest. Sow them straight into the bed one week after the last frost, when the soil has warmed, or start them in pots indoors a couple of weeks ahead of that if slugs are a problem. Climbing types use the fence and keep producing if you pick often; dwarf types give a quicker flush and need no support.\n\nSow a second short row three or four weeks after the first so you aren't eating beans for every meal in one fortnight and none the next.\n\nRunner beans are vigorous and pretty but big, and they want a lot of water, which matters when your supply is a butt. I'd stick to climbing French beans this first year. Give them something to grab from the start, since they look for support earlier than you expect."
+  },
+  {
+   "role": "user",
+   "content": "Slugs. I hate them already and I haven't even planted anything."
+  },
+  {
+   "role": "assistant",
+   "content": "There's no single cure, so stack a few modest things.\n\nGo out after dark with a torch in the first damp weeks and pick them off. It's unglamorous and very effective. Keep the area round the beds tidy, since slugs hide under boards, pots and long grass by the fence.\n\nWater in the morning where you can, so the surface is drier at night. Protect young plants with collars cut from plastic bottles until they're big enough to take a nibble. Grow your salad in the trough or in pots on a table, which is harder for them to reach.\n\nEncourage the things that eat them. A shallow dish of water, a log pile in the shady corner and a gap at the bottom of the fence for hedgehogs all help. Copper tape works on pots for some people and not others, so try it on one before buying a roll."
+  },
+  {
+   "role": "user",
+   "content": "I like the hedgehog gap idea. Mulch: straw or bark?"
+  },
+  {
+   "role": "assistant",
+   "content": "Straw for the vegetable beds, bark for paths and around anything woody.\n\nStraw keeps moisture in, keeps fruit clean, rots down within a season and can be dug in or composted afterwards. It can harbour slugs, so keep it pulled back from tiny seedlings until they're sturdy. Buy it from somewhere that can tell you it wasn't sprayed with a weedkiller that lingers, since that can damage beans and tomatoes.\n\nBark lasts much longer and looks tidy, but in a vegetable bed you're forever raking it aside to sow, and it ties up some nitrogen at the surface as it breaks down. On your paths over the gravel it'd be lovely, though you could simply keep the gravel there, which drains well and is already paid for by three years of regret."
+  },
+  {
+   "role": "user",
+   "content": "Keep the gravel paths. Compost: should I make my own?"
+  },
+  {
+   "role": "assistant",
+   "content": "Yes, if you have a corner for a bin. It takes your peelings, coffee grounds and spent plants and gives back something your beds will want every year, since the level drops as the organic matter breaks down.\n\nAim for a mix of greens, such as kitchen scraps and fresh weeds, and browns, such as torn cardboard, dry leaves and that straw. Too many greens and it turns to smelly slime; too many browns and nothing happens. Turning it now and then speeds it up.\n\nKeep out meat, cooked food and anything diseased. Put the bin on bare ground if you can find a patch without rubble, so worms can get in. Don't expect usable compost in the first season. It's next year's present to yourself, and you can feed this year's beds with a little bought fertiliser."
+  },
+  {
+   "role": "user",
+   "content": "We have a tiny kitchen, where do I keep scraps until I take them out?"
+  },
+  {
+   "role": "assistant",
+   "content": "A small lidded caddy by the sink or under it, a litre or two, emptied every couple of days. Choose one with a wide mouth so you can scrape a board into it without aiming, and one that goes in the dishwasher or at least scrubs easily.\n\nIf smell bothers you, keep it in the freezer door in a tub. It's odourless there, and the freezing and thawing helps things break down faster once they're in the bin. You do need to remember it isn't leftovers.\n\nLine it with a sheet of newspaper so nothing sticks to the bottom. And make the trip to the bin part of something you already do, such as taking the recycling out, or the caddy will sit there getting philosophical."
+  },
+  {
+   "role": "user",
+   "content": "Philosophical scraps. Lovely. What about salad and spring onions?"
+  },
+  {
+   "role": "assistant",
+   "content": "Both suit the shady strip and the trough, and both are best sown little and often.\n\nFor cut-and-come-again leaves, sow a short row every fortnight or so, and keep a bit of fleece handy for cold nights. Snip the outer leaves and leave the middle to regrow.\n\nSpring onions can go in the same way, in a thin band, and they need almost no thinning. Tuck them between slower crops so no space sits idle. In the hottest stretch, salad will run to seed quickly, so choose a slow-bolting type for then and keep it damp and shaded behind the taller plants.\n\nOne packet of each will last you more than a season. Note the date of sowing on a lolly stick, because you won't remember, and it helps you learn the rhythm of your own plot."
+  },
+  {
+   "role": "user",
+   "content": "I'll use lolly sticks. Any tools worth buying?"
+  },
+  {
+   "role": "assistant",
+   "content": "A hand trowel, a hand fork, decent secateurs, a watering can with a fine rose for seedlings and a kneeling mat. That covers nearly everything for two raised beds.\n\nBorrow a saw and drill for building if you don't own them. A wheelbarrow or two strong tubs will be needed once, to move the fill through the house or round the side, so ask around before buying one that will then live in your way forever.\n\nSpend on the secateurs and the trowel; cheap ones bend or go blunt and make every job annoying. Keep them in a lidded box by the back door with the lolly sticks, twine and seed packets. If everything is within reach, you'll do little jobs when you step out with a cup of tea, and little jobs are most of gardening."
+  },
+  {
+   "role": "user",
+   "content": "Actually I'm not done, I'm too excited. What goes in the herb trough?"
+  },
+  {
+   "role": "assistant",
+   "content": "Put together the things that like the same treatment. Thyme, oregano, chives and a small sage are happy in free-draining compost and don't mind being neglected for a few days. Parsley and chives will take a bit more moisture and a bit less sun.\n\nKeep mint out of it. It spreads by runners and will quietly take over everything, so give it a pot of its own, ideally with a saucer. Basil is better on a warm indoor sill or beside the tomatoes, since it sulks at the first chill. Coriander bolts fast, so sow a pinch now and then instead of expecting one plant to last.\n\nMake sure the trough has drainage holes, stand it on two bricks so they don't block, and put a handful of grit through the compost. Four or five plants is enough for that length. Crowding looks lush for a while and then everyone competes and the woody ones lose.\n\nPick from them often. Regular snipping keeps herbs bushy, which is the rare garden job that is also dinner."
+  },
+  {
+   "role": "user",
+   "content": "Basil by the tomatoes, noted. My flatmate asks if there's any room for somewhere to sit."
+  },
+  {
+   "role": "assistant",
+   "content": "There should be, and you'll thank them. A garden with nowhere to sit tends to become a list of chores you view from the window.\n\nFind the spot that's pleasant when you're actually home. If you're out all day, that means wherever the evening light lands, which you'll learn from your shadow sketch. It doesn't need to be big: two folding chairs and a crate for mugs will do.\n\nLeave the gravel there and level it, or lay a few paving slabs so chair legs don't sink. Keep it out of the working path so nobody has to stand up every time you carry compost past.\n\nA pot of something scented within reach, lavender or a lemon verbena, makes it feel deliberate. And put a hook on the fence for a lantern. It costs very little and it's the difference between a yard with timber in it and a garden you invite someone into."
+  },
+  {
+   "role": "user",
+   "content": "A lantern, yes. Can we attract bees too?"
+  },
+  {
+   "role": "assistant",
+   "content": "Yes, and it helps your crops, since beans and tomatoes set better with visitors about.\n\nThe simple rule is to have something in flower across as much of the growing season as you can, with open, single blooms that insects can get into. Borage is wonderful and seeds itself generously, so plant it only where you don't mind it returning. Calendula, nasturtiums and poached egg plants are cheap, forgiving and pretty. Let a few of your herbs flower as well; chives and oregano are bee magnets.\n\nOffer water: a shallow saucer with pebbles to land on, topped up when you're out there anyway. Avoid spraying anything on open flowers, including homemade soap mixes.\n\nThe nasturtiums are a bonus because the leaves and flowers are edible and peppery, and they'll trail over the edge of a bed to soften it. Give them poor soil if you have a spare pot; too much richness gives you leaves and few flowers."
+  },
+  {
+   "role": "user",
+   "content": "What about the fence, should I paint it before the beds go in?"
+  },
+  {
+   "role": "assistant",
+   "content": "Much easier before than after, so yes if you're going to at all.\n\nFirst check who the fence belongs to, because painting one that isn't yours is an awkward thing to explain. If it's yours or you have agreement, brush off loose dirt, replace any rotten slats and choose a water-based fence treatment that says it's safe around plants once dry. Let it dry thoroughly before anything grows against it.\n\nA dark colour, a deep grey or a soft black, makes green leaves stand out beautifully and recedes visually, which makes a small space feel bigger. Pale colours bounce light into shade, which is worth considering for the side by the house.\n\nWhile you're there, fix horizontal wires or a panel of trellis for climbers, standing a few centimetres off the boards so stems can twine behind. Use vine eyes screwed into the posts, not the thin slats, which won't hold the weight of a loaded plant in a wind."
+  },
+  {
+   "role": "user",
+   "content": "Soft black, ooh. I don't want courgettes, by the way. You were right about us."
+  },
+  {
+   "role": "assistant",
+   "content": "Then no courgettes, and you've saved yourself from leaving them anonymously on doorsteps.\n\nThe space they'd have taken is generous, because one plant sprawls enormously. You could use it for a second row of something you do eat, or try one new thing each year in a small way: kohlrabi, a dwarf kale or a few radishes, which are quick enough to make you feel competent.\n\nA good test for any new crop is whether you'd buy it at the market without being talked into it. If the answer is no, growing it won't change your mind, and you'll resent the watering.\n\nKale is worth a thought if you like it at all. It stands through cold weather, gives leaves when little else does and asks for almost nothing apart from a net over it to stop the white butterflies laying. Buy the net at the same time as the plants, not after you've found the holes."
+  },
+  {
+   "role": "user",
+   "content": "Netting. How do I net a raised bed without it looking like a crime scene?"
+  },
+  {
+   "role": "assistant",
+   "content": "Use hoops with a consistent height and pull the net taut. Sagging is what makes it look like an accident.\n\nFlexible water pipe bent into arches and pushed over short canes or into clips on the inside of the timber works well and is cheap. Space the hoops evenly, run a single length of twine or pipe along the top as a ridge, and drape a fine mesh over it. Clip the edges to the sides with clothes pegs or proper clips so you can lift one side to pick.\n\nBlack mesh all but disappears to the eye, much more than white. Fine mesh keeps out butterflies as well as pigeons; wide bird netting only stops birds and can tangle wildlife, so avoid leaving loose folds on the ground.\n\nKeep the hoops high enough that leaves don't press against the mesh, since a butterfly will happily lay through it. When a crop doesn't need covering, roll the net round a cane and hang it in the shed, so it isn't a knot next year."
+  },
+  {
+   "role": "user",
+   "content": "What do we do when the tomatoes all ripen at once?"
+  },
+  {
+   "role": "assistant",
+   "content": "A glut is a nice problem, and freezing is the lazy answer that works. Wash them, take the stalks off and freeze them whole on a tray, then bag them. The skins slip off as they thaw and they go straight into sauces and soups.\n\nFor something better, halve them, scatter with garlic, oil, salt and thyme from the trough, and roast slowly until they collapse. Blend for a sauce or keep them chunky. It freezes well in small tubs.\n\nGreen ones left when the weather turns can ripen indoors in a paper bag with a banana, or become chutney if you have patience and jars.\n\nI'd avoid bottling tomatoes at home until you've read a reliable, tested method, since getting the acidity and processing wrong can be unsafe. The freezer has no such drama.\n\nAnd give some away. A handful in a paper bag is a very good way to start a conversation on the street."
+  },
+  {
+   "role": "user",
+   "content": "Freezer it is. Should I keep a garden diary or is that overkill?"
+  },
+  {
+   "role": "assistant",
+   "content": "Keep one that's small enough to actually use. A cheap notebook by the back door, or a note on your phone with photos, is plenty.\n\nWrite what you planted, where, what did well, what failed and your best guess why. Sketch the beds, so you can move crops round another year, since growing the same family in the same soil repeatedly invites trouble. Note which varieties you'd buy again, because you will not remember the name on a packet you threw away.\n\nAdd the odd line about how it felt: the evening you ate the first salad outside, the day the pigeons discovered you. It makes the book worth opening.\n\nA photo from the same spot every few weeks is surprisingly satisfying. In the middle of the season you'll think nothing has changed, and then you'll see the picture of bare gravel and remember where you started."
+  },
+  {
+   "role": "user",
+   "content": "My mum's going to visit and she'll have opinions. How do I survive them?"
+  },
+  {
+   "role": "assistant",
+   "content": "Give her a job and a question.\n\nA job, because someone with secateurs in hand criticises far less than someone standing with folded arms. Deadheading, tying in a stem or shelling something are all hard to get wrong and pleasant to do.\n\nA question, because she may know things that are useful even where the advice she grew up with doesn't carry over. Ask how she stops pests, what she does with a glut, which plants she gave up on. You get the experience without signing up to follow her whole programme.\n\nFor anything you've decided differently, a light 'we're trying it this way this year and we'll see' is hard to argue with. It doesn't say she's wrong and it doesn't invite a debate.\n\nAnd take a photo of her in the garden. In a few years the photo will matter much more than whether she approved of your choice of kale."
+  },
+  {
+   "role": "user",
+   "content": "Secateurs as diplomacy. Excellent. What's one mistake to avoid in year one?"
+  },
+  {
+   "role": "assistant",
+   "content": "Doing too much at once.\n\nIt's very tempting, with new beds and fresh enthusiasm, to fill every gap with something different and add a greenhouse, a pond and a bean tunnel by the weekend after. Then a busy spell arrives, half of it needs attention at the same time and the whole thing starts to feel like a debt.\n\nGrow a handful of crops you eat often and learn how each behaves. Leave a bit of space empty. It will fill itself with a volunteer seedling or a plant a friend presses on you.\n\nExpect at least one complete failure and don't take it personally. Something will be eaten, bolt, rot or simply decline for reasons nobody can name. Note it in the book and move on.\n\nJudge the year by whether you went outside more and ate something you grew with real pleasure. If both are true, it worked, whatever the yield."
+  },
+  {
+   "role": "user",
+   "content": "That's a good measure. My flatmate has already named the hedgehog that doesn't exist yet: Kevin."
+  },
+  {
+   "role": "assistant",
+   "content": "Kevin is very welcome. Make his gap at the bottom of the fence about the width of a hand span and a bit more, keep slug pellets out of the garden entirely, and leave that log pile somewhere quiet so he has a reason to stay. A shallow dish of plain water helps in dry weather; skip the milk, which upsets hedgehogs.\n\nIf netting goes up, keep the bottom edge clipped tight so he can't roll himself up in it, and check any strimmer target before you cut.\n\nHe may never turn up. But you'll have a corner with beetles, shade and a bit of wildness in it, which the rest of the garden benefits from anyway. And if one evening you hear snuffling under the lantern, you can tell your flatmate that the reservation has been honoured."
+  },
+  {
+   "role": "user",
+   "content": "Now I really am done. I'll build at the weekend."
+  },
+  {
+   "role": "assistant",
+   "content": "Good luck with it. Build, level and brace the beds, and fill them before you're tempted to buy any plants. Then enjoy a sit down under that lantern. Send me a note of what comes up."
+  }
+ ],
+ "questions": [
+  {
+   "id": "23-a",
+   "kind": "fact",
+   "ask": "What did my soil test come out at near the back fence?",
+   "accept": [
+    [
+     "7.8"
+    ]
+   ],
+   "reject": [
+    "6.9"
+   ],
+   "said_at": [
+    6
+   ]
+  },
+  {
+   "id": "23-b",
+   "kind": "decision",
+   "ask": "How did we decide to water the beds?",
+   "accept": [
+    [
+     "soaker"
+    ]
+   ],
+   "reject": [
+    "sprinkler",
+    "mains drip"
+   ],
+   "said_at": [
+    11,
+    13
+   ]
+  },
+  {
+   "id": "23-c",
+   "kind": "rule",
+   "ask": "When can the tomato plants go outside?",
+   "accept": [
+    [
+     "two weeks after",
+     "2 weeks after",
+     "fortnight after"
+    ]
+   ],
+   "reject": [
+    "in May",
+    "late May",
+    "mid-May",
+    "early May",
+    "June"
+   ],
+   "said_at": [
+    2,
+    19
+   ]
+  },
+  {
+   "id": "23-d",
+   "kind": "combine",
+   "ask": "How much fill do I need in total for the two raised beds?",
+   "accept": [
+    [
+     "1.26",
+     "1,260",
+     "1260",
+     "1.3"
+    ]
+   ],
+   "reject": [
+    "1.34",
+    "1.53"
+   ],
+   "said_at": [
+    8
+   ]
+  },
+  {
+   "id": "23-e",
+   "kind": "open",
+   "ask": "Which kind of tree is on hold until someone gets back to me?",
+   "accept": [
+    [
+     "plum"
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    17
+   ]
+  }
+ ]
+}

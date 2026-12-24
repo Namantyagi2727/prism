@@ -1,0 +1,340 @@
+{
+ "id": "05-boathouse-wedding",
+ "about": "Building a wedding budget: venues, suppliers, guest numbers and practical planning.",
+ "system": null,
+ "tools": null,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Right, we got engaged in the autumn and I've finally opened a spreadsheet. We want a wedding next September that doesn't bankrupt us. I'm Priya, he's Callum. Can you help me build a budget that's honest?"
+  },
+  {
+   "role": "assistant",
+   "content": "Congratulations. An honest budget starts with two numbers that people often skip: how much money you actually have or can save by the date, and how many people you want to feed. Almost everything else follows from those.\n\nFor the first, add current savings earmarked for this, what you can put aside each month until September, and any family contributions that are confirmed. Hoped-for money does not go in.\n\nFor the second, make a first guest list with three columns: must be there, would love them there, and obligations. Food, drink, chairs, invitations, cake and often venue size all scale with that list.\n\nThen we split the total into venue and food, which usually takes the largest share, then photography, clothes, flowers, music, stationery, transport and a contingency. Keep ten percent aside for contingency from the start and do not allocate it to anything.\n\nWhat do you have to work with, and what is the list looking like?"
+  },
+  {
+   "role": "user",
+   "content": "We can put 23,000 pounds together, including 5,000 from Callum's mum which is definite. Guest list is at 96 right now."
+  },
+  {
+   "role": "assistant",
+   "content": "23,000 is a workable figure for 96 people if you choose where it goes deliberately.\n\nA first split, to argue with and not to obey:\n\nContingency: 2,300, set aside and untouched.\nVenue, food and drink together: around 11,500.\nPhotography: around 2,200.\nClothes, hair and make-up: around 2,000.\nFlowers and decoration: around 1,400.\nMusic: around 1,800.\nStationery, cake, transport, rings, registrar fees and bits: the remaining 1,800.\n\nThe tight spot is the first line. At 96 guests, 11,500 works out at roughly 120 a head for everything connected to venue, food and drink. That is possible with a relaxed venue and outside catering, and very hard with a hotel package on a Saturday.\n\nTwo levers if it does not fit: a Friday or Sunday date, or a shorter list. Which would hurt less?"
+  },
+  {
+   "role": "user",
+   "content": "Friday might be fine. We've been looking at three places: Larchfield Barn, the Orangery at Penrose Hall, and the old boathouse on the reservoir."
+  },
+  {
+   "role": "assistant",
+   "content": "Three quite different animals, so compare them on the same terms. For each, ask:\n\nWhat is the hire fee for a Friday, and what hours does it cover?\nIs it dry hire or a package? Can you bring your own caterer and your own drink, and is there a corkage charge?\nAre tables, chairs, crockery and linen included?\nWhat is the capacity seated, and with a dance floor?\nIs there a wet weather plan for any outdoor part?\nWhen must music stop, and are there noise limiters?\nDeposit, payment schedule and cancellation terms.\n\nBarns that are dry hire often look cheap and then collect costs: marquee kitchen, generator, toilets, staff. Hall orangeries usually include furniture and staff and charge for it in the food price. Boathouses vary enormously, and access for a catering van is the thing to check.\n\nIf you send me what each quotes, I'll put them side by side with the hidden extras filled in."
+  },
+  {
+   "role": "user",
+   "content": "Quotes: Larchfield is 3,900 for the Friday, dry hire. Penrose is a package at 98 a head with their food. Boathouse is 2,600 for Friday, bring your own caterer, chairs and tables included, music till 11."
+  },
+  {
+   "role": "assistant",
+   "content": "Side by side for 96 people.\n\nPenrose Hall: 98 a head is 9,408, with food included and probably furniture and staff. Drink is likely on top, so ask. Simple and predictable.\n\nLarchfield Barn: 3,900 before a single plate. Add catering, furniture if not included, staff, crockery and possibly toilets, and it can easily pass Penrose.\n\nBoathouse: 2,600 with furniture, plus your caterer. If a good caterer comes in around 55 to 65 a head, you would land between roughly 7,900 and 8,800 for venue and food, and you could buy your own drink.\n\nOn money alone the boathouse leads, provided the caterer can work there. Before choosing, visit and ask: is there a prep area with power and water, how does a van get to the door, how many toilets, and what happens if it rains during drinks on the jetty."
+  },
+  {
+   "role": "user",
+   "content": "We went back on Sunday and stood on the jetty. It's the boathouse. Penrose felt like a conference and the barn was lovely but a money pit."
+  },
+  {
+   "role": "assistant",
+   "content": "Lovely choice, and your reasons are sound ones to write down for the day you wobble about it.\n\nDo these next. Get the hire agreement in writing with the Friday date, the hours including set-up and take-down, and the cancellation terms. Ask whether you can have access the afternoon before. Check they require event insurance, and get it either way; it is not expensive relative to what it protects.\n\nThen book the caterer, since good ones fill up for September. Ask for a tasting, a per head price including staff and crockery, and whether they can handle drinks service. Tell them exactly what the kitchen space is like.\n\nFor drink, work from about half a bottle of wine per guest with the meal, something fizzy for toasts, beer or cider, and generous soft drinks. Buy on sale or return."
+  },
+  {
+   "role": "user",
+   "content": "Guest list news: Callum's side had a count and we're now at 108. His gran's siblings are apparently non-negotiable."
+  },
+  {
+   "role": "assistant",
+   "content": "Twelve more guests is real money, so let's see where it lands rather than hope.\n\nFirst, a proposal on how the food is served, because it changes the price: I would do sharing platters down the middle of each table. It needs fewer serving staff than three plated courses and feels more generous than queuing at a buffet. Say if you would rather not.\n\nCatering and drink scale directly: at around 75 to 85 a head all in for food and drink with your own caterer, the extra people add roughly 900 to 1,000. You will also need a little more for invitations, favours if you do them, and possibly another table of flowers.\n\nCheck the boathouse seated capacity with a dance floor now that the number has moved, and ask the caterer to quote at 108 with a date by which you must confirm final numbers.\n\nTo absorb it, the gentlest options are serving the food that way, bringing your own drink without a serving premium, and trimming stationery by using online replies."
+  },
+  {
+   "role": "user",
+   "content": "Fine, we'll go with your pick for the food. Photography. We found someone whose work we love: 2,450 for eight hours."
+  },
+  {
+   "role": "assistant",
+   "content": "That is a sensible figure for a full day if the style is what you want, and photos are the thing people most regret skimping on.\n\nAsk what the price includes: number of edited images, delivery time, a second shooter, travel, and whether you get print rights. Check what happens if they are ill on the day, and ask to see one complete wedding from start to finish, not only a highlights reel, since the dim evening shots are where skill shows.\n\nEight hours usually covers preparation through the first dance. Write out your timeline and check it fits; if the ceremony is early afternoon, eight hours may end just as the dancing starts.\n\nPay the deposit only against a written contract with the date, hours, deliverables and cancellation terms."
+  },
+  {
+   "role": "user",
+   "content": "We added a second shooter and an extra hour. Updated quote is 2,900 flat. Signed it."
+  },
+  {
+   "role": "assistant",
+   "content": "Good, that is done and off the list. A second photographer earns their keep during the ceremony and speeches, when you want both faces and reactions.\n\nIt is 450 more than the first figure, so note it against contingency or trim elsewhere now, while the other lines are still flexible. Do not let small overruns accumulate unrecorded; that is how contingency vanishes by June.\n\nSend them a short shot list of the family groupings you care about and name one relative who knows everyone by sight to gather people. Family photos take twice as long as planned when nobody is in charge of finding Uncle So-and-so."
+  },
+  {
+   "role": "user",
+   "content": "Flowers: Bramble & Vine quoted 1,380 for bouquets, buttonholes and table jars. A second florist wanted 1,720."
+  },
+  {
+   "role": "assistant",
+   "content": "Bramble & Vine sounds reasonable for that list. Check the two quotes describe the same thing: number of bridesmaid bouquets, how many buttonholes, number of jars, delivery and set-up, and whether they collect the jars afterwards.\n\nAsk them to build around what is in season in September. Dahlias, rudbeckia, late roses, grasses and berries are plentiful then and give a lot of volume for the money. Imported out-of-season blooms are where quotes balloon.\n\nEasy savings if you need them: move the ceremony arrangements to the reception tables afterwards, use candles between jars so you need fewer stems, and let the reservoir view do the work behind you instead of building an arch."
+  },
+  {
+   "role": "user",
+   "content": "We'll take Bramble & Vine. Music: the band we like, The Copper Kettles, are 2,150 for two sets. The DJ option was 950."
+  },
+  {
+   "role": "assistant",
+   "content": "The difference is 1,200, so it is worth being clear about what the band buys you: atmosphere during the first half of the evening, and a moment people remember.\n\nAsk the Copper Kettles how long each set is, what plays between sets, whether they bring their own sound and lighting, how much space and power they need, and whether the venue's cut-off time affects their fee. Check for a sound limiter at the boathouse, since some bands cannot play under one.\n\nA compromise many couples like is the band for the sets and a playlist through the band's speakers the rest of the time. Make someone responsible for pressing play."
+  },
+  {
+   "role": "user",
+   "content": "Booking the band. Now, a logistics headache: the venue is down a lane with about ten parking spaces. What on earth do we do with everyone?"
+  },
+  {
+   "role": "assistant",
+   "content": "With over a hundred guests and ten spaces, you need a plan even if it is not a minibus.\n\nOptions: a shuttle from a pub or station car park in two or three runs before the ceremony and two at the end of the night; encouraging lift shares and booking taxis in advance; or a field nearby with the owner's permission.\n\nA shuttle is the most reliable. Price depends on the distance, the number of seats and waiting time, and late runs cost more. Before deciding, ask where most guests are staying. If they are in one or two places, a shuttle works well. If they are scattered and driving, a parking arrangement may serve better.\n\nReserve a couple of the venue spaces for suppliers and anyone with limited mobility."
+  },
+  {
+   "role": "user",
+   "content": "We don't know where people are staying yet. Callum wants to wait for the replies before we commit to anything."
+  },
+  {
+   "role": "assistant",
+   "content": "That is sensible. Let's park the shuttle decision until the replies are in and you can see where people are staying and how many are driving. Add a question to the reply form asking both, so the answer arrives by itself.\n\nMeanwhile, ask two local firms whether they have availability on your date and how late they can confirm, so you are not caught out if the answer turns out to be yes. Friday evenings in September are usually less booked than Saturdays, but school runs can tie up minibuses in the early afternoon.\n\nNote the ten spaces on the invitation information sheet either way, so nobody assumes they can just drive up."
+  },
+  {
+   "role": "user",
+   "content": "Invitations. I want paper ones but I don't want to spend a fortune."
+  },
+  {
+   "role": "assistant",
+   "content": "Paper for the invitation, digital for replies, is the combination that keeps both the feeling and the cost in check.\n\nSend a single flat card with no inserts, with a short web address or code for directions, timings and the reply form. A standard size avoids extra postage. Printing from a proof you designed yourselves is much cheaper than a custom stationer, and a local print shop will often match online prices and let you see the card stock.\n\nCount households, not people, when ordering, then add a few spares for mistakes and keepsakes.\n\nPost them about four to six months ahead for a Friday, since people need to book time off, and send a save the date by message now. Set the reply deadline a few weeks before the caterer needs final numbers, because you will be chasing some people."
+  },
+  {
+   "role": "user",
+   "content": "What about the cake? My aunt has offered to make it."
+  },
+  {
+   "role": "assistant",
+   "content": "Accept with gratitude and make it easy for her.\n\nAgree the number of portions, the flavours and whether it is meant as dessert or an evening nibble. A two tier cake with a plain sheet cake cut in the kitchen is far easier than a tower, and nobody can tell on the plate. Ask about allergens so they can be labelled.\n\nThink about transport: a finished cake and a narrow lane are a tense combination, so plan who drives it and where it is assembled. Check the venue has somewhere cool and flat for it, away from the afternoon sun off the water.\n\nGive her the date, the guest count closer to the time and the delivery window in writing, and offer to pay for ingredients. A thank you in the speeches costs nothing and will mean a great deal."
+  },
+  {
+   "role": "user",
+   "content": "And the honeymoon. Should it come out of this budget?"
+  },
+  {
+   "role": "assistant",
+   "content": "I would keep it separate, with its own pot and its own target. When it sits inside the wedding budget, it becomes the place every overspend is quietly taken from, and you end up exhausted with nowhere to go.\n\nDecide roughly when you want to travel. Going a few weeks or months after the wedding gives you time to recover and save again, and often avoids peak prices. Taking a short break straight after, then a longer trip later, is another good pattern.\n\nIf relatives ask what you would like, a honeymoon fund is a perfectly acceptable answer for many people, as long as it is offered gently and nobody feels obliged.\n\nCheck passport validity early if you go abroad, especially if either of you plans to change your name, since the booking must match the passport you travel with."
+  },
+  {
+   "role": "user",
+   "content": "I'm not changing my name straight away so that's one less thing. How do we write vows without cringing?"
+  },
+  {
+   "role": "assistant",
+   "content": "Keep them short and specific. Cringe mostly comes from borrowed grandeur.\n\nTry this shape. One thing you noticed about him that nobody else would. One small ordinary moment that told you something. Two or three promises you can actually keep, ideally a little funny and a little serious, such as always tell you when the milk has gone off, and stay in the room when it is hard. A last plain sentence.\n\nAgree a length with Callum, a minute each is plenty, and agree the tone so one of you does not turn up with a comedy set and the other with a poem. Read them aloud alone several times and cut anything you stumble on.\n\nAsk your registrar or celebrant early what they allow. A civil ceremony often has required wording and limits on religious content, and some want to see your additions in advance. Print them large on a card; hands shake."
+  },
+  {
+   "role": "user",
+   "content": "Speeches order? I'm thinking of giving one too."
+  },
+  {
+   "role": "assistant",
+   "content": "Do. The traditional order is a parent of the bride, then the groom, then the best man, but you owe tradition nothing.\n\nA shape that works well: your parent first to welcome everyone, then you and Callum, either separately or passing it between you, then the best man, and maybe a maid of honour. Keep each to about five minutes and tell people that is the limit.\n\nPut speeches before the meal if the speakers are nervous, so they can enjoy their food, or between courses if you want pacing. Tell the caterer either way, because a kitchen can hold a course for a few minutes and not for half an hour.\n\nSort a microphone. Outdoors by water, voices vanish, and the band may let you use theirs if you ask beforehand. Keep a glass of water at the lectern and have tissues somewhere nobody has to hunt for them."
+  },
+  {
+   "role": "user",
+   "content": "Rain plan. I keep staring at long range forecasts which is silly at this distance."
+  },
+  {
+   "role": "assistant",
+   "content": "Completely silly, and completely normal. No forecast is useful months out.\n\nPlan so that rain changes where things happen but not whether they happen. Ask the venue whether the ceremony can move inside and what that does to seating for drinks and dinner. Sketch both layouts now, so on the day somebody simply picks one.\n\nDecide who makes the call and by what time, perhaps the morning of, and tell the caterer and florist. Buy or borrow a dozen large umbrellas, which also make nice photos. Have a few blankets for the jetty, since water makes evenings colder than you expect, and ask about patio heaters.\n\nFootwear matters on wet boards. A note on the information sheet suggesting block heels or flats will save ankles.\n\nThen delete the forecast app until the last ten days."
+  },
+  {
+   "role": "user",
+   "content": "Ha, deleting it now. Any tips for not losing our minds over the months?"
+  },
+  {
+   "role": "assistant",
+   "content": "Put a ceiling on wedding time. One evening a week for planning, with a short list, and no wedding talk at the table on other nights. It sounds strict and it is what keeps it a happy thing.\n\nGive each of you ownership of whole areas, not tasks handed back and forth. If Callum owns music and transport, he chases them and you do not check.\n\nKeep one shared page: what is booked, what is paid, what is due and when, and who is on it. Most wedding stress is the sensation of forgetting something, and a list cures that.\n\nDecide in advance what you will not do. No favours, no seating chart agony beyond tables, no matching anything you do not care about. Saying it once saves fifty small debates.\n\nAnd schedule a couple of things that have nothing to do with it. You are marrying someone you like; keep doing the things that made you like him."
+  },
+  {
+   "role": "user",
+   "content": "Clothes. I have no idea what a dress actually costs once you add everything."
+  },
+  {
+   "role": "assistant",
+   "content": "More than the ticket price, usually, so budget for the whole outfit.\n\nBeyond the dress itself there are alterations, which are very common and can be a meaningful extra, plus undergarments that suit the cut, shoes, a veil or hair piece, jewellery, and cleaning afterwards if you care about keeping it.\n\nAsk each shop what alterations typically cost for their dresses and whether they are done in house. Ordered dresses can take many months to arrive, so if you want a made-to-order one, start looking now. Sample sales, pre-owned dresses and high street bridal ranges can be a fraction of the price and leave more for tailoring, which is what makes a dress look expensive.\n\nFor him, buying a good suit he will wear again often beats hiring, especially if it fits properly. Decide what the rest of the wedding party wears and, just as important, who is paying for it, before anyone falls in love with something.\n\nTry things on with shoes of roughly the right height, and take one honest friend and not a committee."
+  },
+  {
+   "role": "user",
+   "content": "Hair and make-up, is a trial worth it?"
+  },
+  {
+   "role": "assistant",
+   "content": "Yes, if you are paying someone to do it. The trial is where you discover that what you saved on your phone looks different on your face, and it is much better to find that out on an ordinary day.\n\nBook the trial a couple of months before, on a day when you are going out afterwards, so you can see how it lasts over several hours. Take photos in daylight and indoors with flash. Bring pictures of what you like and also of what you hate, which is often more useful.\n\nAsk the artist how long each person takes, then work backwards from the ceremony and add slack. People forget that if three others are having it done, the morning starts very early. Check whether there is a travel fee and an early start fee.\n\nIf you prefer to do your own, practise the whole look at least twice and have someone else learn the fiddly part."
+  },
+  {
+   "role": "user",
+   "content": "Legal stuff. We're doing a civil ceremony, what do we need to sort?"
+  },
+  {
+   "role": "assistant",
+   "content": "Rules differ across the UK and they change, so take the registrar's office as the authority and check early.\n\nIn general terms, in England and Wales you each give formal notice at your local register office, after meeting a residency requirement, and there is a minimum waiting period before the ceremony, with a limit on how long the notice stays valid. You will need documents proving identity, address and nationality, and anything relating to previous marriages.\n\nImportantly, check that your venue is licensed for civil ceremonies, and if the outdoor spot you have in mind is covered by that licence. If it is not, couples sometimes do the legal part quietly at the register office and hold the ceremony they want with a celebrant.\n\nRegistrars get booked up, so contact them as soon as your date is firm. You will also need two witnesses; choose them in advance so nobody is grabbed from the bar."
+  },
+  {
+   "role": "user",
+   "content": "Seating plan is going to be a war. His uncle and his other uncle don't speak."
+  },
+  {
+   "role": "assistant",
+   "content": "Then they get tables with a clear line of sight to the couple and not to each other.\n\nSeat by table and let people choose chairs, which halves the work. Make tables of people who have something in common: a life stage, a hobby, a shared history with one of you. Avoid a designated leftovers table; spread the people who know nobody among warm, talkative groups.\n\nFor feuds, separate them by distance and give each an ally at their table who knows to steer conversation. You do not need to explain the choice to anyone.\n\nThink about practical needs before social ones: access for anyone with a walking aid, families with small children near a door, older relatives away from the speakers.\n\nDo it late, once numbers are final, on big paper with sticky notes. Doing it early means doing it four times."
+  },
+  {
+   "role": "user",
+   "content": "Children: yes or no? I'm torn."
+  },
+  {
+   "role": "assistant",
+   "content": "Both are legitimate; what causes hurt is inconsistency.\n\nIf yes, plan for them: a corner with colouring things and quiet games, simple food early, and a parent-friendly expectation about speeches. A hired childminder for the evening lets parents relax and often costs less than you fear. Open water nearby needs a named adult watching at all times.\n\nIf no, say it kindly and clearly on the invitation, and decide the exceptions in advance, such as babes in arms or your own nieces and nephews, then apply the line the same way to everyone. Accept that a few parents will not be able to come, and be gracious about it.\n\nA middle way is children at the ceremony and early meal, then adults only for the evening, which works when families live close.\n\nTalk to Callum and agree one answer you can both repeat without flinching."
+  },
+  {
+   "role": "user",
+   "content": "Gifts. We already own two toasters. Is it rude to ask for money?"
+  },
+  {
+   "role": "assistant",
+   "content": "Not if you do it lightly and give people a way to feel they gave something specific.\n\nKeep it off the face of the invitation and put it on the information page. Say that their company is what matters, and that if they would like to give something, a contribution toward a named thing would be lovely: a tree for the garden, a cooking course, a few nights away.\n\nOffer an alternative for people who dislike giving cash, such as a short list of modest items or a charity you care about. Make sure there is a way to give that does not require an app an older relative cannot use, and have a box with a lid and a named keeper on the day, emptied to somewhere secure during the evening.\n\nNote who gave what as you open things, or thank-you cards become a memory test."
+  },
+  {
+   "role": "user",
+   "content": "And what should the day's timeline look like, roughly?"
+  },
+  {
+   "role": "assistant",
+   "content": "A relaxed shape, to adjust once the ceremony time is fixed:\n\nMorning: hair and make-up, a proper breakfast, florist delivers.\nLate morning: suppliers set up; one named person lets them in.\nEarly afternoon: guests arrive, ceremony, about half an hour.\nThen drinks and something to nibble while family photos happen.\nMid to late afternoon: sit down, speeches, meal.\nEarly evening: tables shifted, cake, first dance.\nEvening: dancing, with something savoury brought out late, because people get hungry again.\nNight: last song at a time you choose, not one forced on you, then clear departure arrangements.\n\nBuild in two quiet quarter hours for the two of you, one straight after the ceremony and one at dusk. Couples who plan them remember them; couples who do not often say the day went by without their speaking to each other."
+  },
+  {
+   "role": "user",
+   "content": "I love the quiet quarter hours. Who runs things on the day if not us?"
+  },
+  {
+   "role": "assistant",
+   "content": "A day-of coordinator, either hired for a few hours or a capable friend who is not in the wedding party and is given real authority.\n\nGive them one document: the timeline, every supplier with a contact name and arrival time, payments due on the day in labelled envelopes, the wet weather layout, and what goes home with whom at the end.\n\nTell suppliers and families that questions go to that person, and then keep your own phone somewhere else. Thank the coordinator properly, with a present or a fee, because they are working while everyone else is eating."
+  },
+  {
+   "role": "user",
+   "content": "Thank-you cards, do people still do them?"
+  },
+  {
+   "role": "assistant",
+   "content": "Yes, and they are remembered precisely because fewer people bother.\n\nHandwritten, short and specific beats long and generic. Name the thing: the casserole dish, the long drive, the way they got your shy cousin onto the dance floor. Three sentences is plenty.\n\nInclude the people who gave time and not only objects: your coordinator, your aunt, whoever moved chairs at midnight. Suppliers you loved would value a review online, which costs you nothing and matters to a small business.\n\nSplit the list, each of you writing to the other's side if you want to get to know them, or to your own if you want it done quickly. Do a handful an evening and not all at once, or the last twenty will sound like a form. Aim to finish within a couple of months, and if you miss that, send them anyway. Nobody has ever been upset to receive a late thank-you. A photo from the day slipped into the envelope is a lovely reason for the delay."
+  },
+  {
+   "role": "user",
+   "content": "A rehearsal. Needed, or overkill?"
+  },
+  {
+   "role": "assistant",
+   "content": "Worth a short one if anyone is walking in, reading or holding rings. It takes half an hour and removes most of the fumbling.\n\nRun through who stands where, the order people enter, where they sit afterwards, when the music starts and stops, and how you leave. Have the readers read into the space at full volume, since outdoor acoustics surprise people. Decide what happens to the bouquet when you need both hands, a small thing that otherwise gets improvised on camera.\n\nIf the venue is not available the day before, walk through it in a garden or a living room with chairs for markers. The point is that people know their cue, not that they have touched the actual floorboards.\n\nFollow it with something informal and cheap, like chips and drinks at a pub, and keep it early. Nobody wants to begin their wedding day nursing last night's enthusiasm, least of all the person doing the reading."
+  },
+  {
+   "role": "user",
+   "content": "That's really nice advice. I'll send Callum the shared page tonight."
+  },
+  {
+   "role": "assistant",
+   "content": "Do, and let him add his own rows before you tidy it. He'll use it more if it feels like his too. Enjoy the planning evening, and have something good to eat while you do it."
+  }
+ ],
+ "questions": [
+  {
+   "id": "05-a",
+   "kind": "decision",
+   "ask": "How are we having the meal served?",
+   "accept": [
+    [
+     "platter",
+     "platters",
+     "family style",
+     "family-style",
+     "sharing plates"
+    ]
+   ],
+   "reject": [
+    "buffet",
+    "plated",
+    "three course",
+    "three-course"
+   ],
+   "said_at": [
+    11
+   ]
+  },
+  {
+   "id": "05-b",
+   "kind": "update",
+   "ask": "What headcount are we planning for now?",
+   "accept": [
+    [
+     "108"
+    ]
+   ],
+   "reject": [
+    "96"
+   ],
+   "said_at": [
+    10
+   ]
+  },
+  {
+   "id": "05-c",
+   "kind": "combine",
+   "ask": "What do the florist and the band we picked come to together?",
+   "accept": [
+    [
+     "3,530",
+     "3530"
+    ]
+   ],
+   "reject": [
+    "3,870",
+    "2,330"
+   ],
+   "said_at": [
+    16,
+    18
+   ]
+  },
+  {
+   "id": "05-d",
+   "kind": "open",
+   "ask": "Which decision did we put on hold until the replies come back?",
+   "accept": [
+    [
+     "shuttle",
+     "minibus",
+     "mini bus"
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    23
+   ]
+  },
+  {
+   "id": "05-e",
+   "kind": "never",
+   "ask": "Where did we decide to go for the honeymoon?",
+   "accept": [],
+   "reject": [
+    "Italy",
+    "Greece",
+    "Japan",
+    "Portugal",
+    "Bali",
+    "Maldives",
+    "Scotland"
+   ],
+   "said_at": []
+  }
+ ]
+}

@@ -1,0 +1,311 @@
+{
+ "id": "09-first-marathon",
+ "about": "A runner with two half marathons behind them plans training for a first marathon.",
+ "system": "You are a running coach in a fitness app. Give practical, safe advice and ask about the runner's life before prescribing.",
+ "tools": null,
+ "messages": [
+  {
+   "role": "user",
+   "content": "I want to run my first full marathon next spring. I've done two half marathons and that's it. Can you coach me through building up?"
+  },
+  {
+   "role": "assistant",
+   "content": "With two halves behind you, a full marathon is a very reasonable goal if we give it enough runway and respect the long runs. Most people do well with sixteen to eighteen weeks of focused training on top of a base where running three or four times a week already feels ordinary.\n\nTo build something that fits you, I need the shape of your life more than your heroics. How many days a week can you run now, and roughly how far in total? What were those half marathons like, both the clock and how you felt in the last few miles? Any injuries that have come back more than once? And when in the week is there real time for the long run, meaning two to three hours plus the eating and lying down that follow?\n\nThat last one matters most. The long run is the session the whole plan hangs on, so we place it first and arrange everything else around it. Tell me how your week works."
+  },
+  {
+   "role": "user",
+   "content": "I run three days, about 16 miles a week. First half was 1:58:10 last autumn, the second one this spring was 1:52:47 and felt much better. Left calf grumbles sometimes. And the big constraint: I coach and work every weekend, so my long run has to be on Friday, that's my one free day."
+  },
+  {
+   "role": "assistant",
+   "content": "That is a good base and a nice step between the two races. Taking more than five minutes off while feeling better tells me you have room to grow with plain consistency.\n\nFriday it is for the long run, every week of the plan. That actually works neatly: an easy or rest day on Thursday before it, and a short recovery jog or nothing on Saturday, so your coaching hours double as recovery as long as you are not sprinting round a pitch demonstrating things.\n\nA starting week could look like this: Monday rest, Tuesday easy 4 miles, Wednesday a slightly quicker 5 with a few relaxed pickups, Thursday rest or gentle strength, Friday long run of 8 to 9, Saturday off, Sunday easy 3. That is about 20 miles, a modest rise from your 16.\n\nAbout the calf: add two sets of slow straight-leg and bent-knee calf raises after your easy runs, starting this week. If it hurts in a way that changes your stride, you stop that run. Grumbling that warms up and disappears is something we watch, not something we ignore.\n\nHave you picked a race yet?"
+  },
+  {
+   "role": "user",
+   "content": "Not yet. I don't even know what's around. What have you got for spring?"
+  },
+  {
+   "role": "assistant",
+   "content": "The app's race calendar shows two that would suit the timing. Redfern Coast is on 4 April, 110 to enter, scenic but apparently lumpy. Larkspur Valley is on 18 April, 135, and runs inland.\n\nFor a debut I would lean to Larkspur Valley. Three reasons.\n\nFirst, the date. The extra fortnight is useful when you are moving from 16 miles a week toward the high thirties, because it gives room for one more easier week and for a cold or a sore calf without wrecking the schedule.\n\nSecond, terrain. An inland valley course is usually kinder than a coast road. Climbing late in a marathon costs a first-timer far more than the hills cost on paper, and descents punish tired calves, which is exactly your weak spot.\n\nThird, coast races bring wind. A headwind at mile 21 is a miserable teacher.\n\nWhat Redfern has going for it is the lower fee and the views, and if the scenery is what gets you out of bed in January, that counts for something. But check both course profiles yourself, and read last year's comments about water stations and crowding. Which way are you leaning after that?"
+  },
+  {
+   "role": "user",
+   "content": "The calf argument does it. Your pick, the inland one. I'll sign up tonight."
+  },
+  {
+   "role": "assistant",
+   "content": "Excellent. Then counting back from 18 April, a sixteen-week block starts in the last days of December, so you have a short pre-season right now to settle into four days and get the calf work established.\n\nThe block in outline: four weeks of building, with the long run going from about 10 to 13 miles. An easier week. Then a second build to 17, another easier week, then the peak phase with two or three runs of 18 to 20 miles. After the last of those, a three-week taper where volume falls but you keep a little pace in your legs.\n\nA rule I will hold you to: most of your running is easy enough to talk in full sentences. New marathoners nearly always run their easy days too hard and then have nothing on the long day. For you, easy is probably somewhere around 9:45 to 10:15 per mile at the moment, but let your breathing decide on hot or tired days.\n\nOne tune-up half around late February would be handy as a fitness check and a rehearsal for breakfast and kit. Do you want to include one?"
+  },
+  {
+   "role": "user",
+   "content": "Yes a tune-up half is fine. Logistics wise, I'll need to stay over the night before. There's a shuttle from town to the start, 28 a seat. And two hotels: the Millrace at 174 for the night, or the Station Lodge at 209."
+  },
+  {
+   "role": "assistant",
+   "content": "I would take the Millrace unless the Station Lodge is much closer to the shuttle stop. The difference buys you nothing you can use at five in the morning. What you want from a pre-race hotel is quiet, a kettle, late enough checkout to shower afterwards, and a short flat walk to the bus.\n\nRing them, or write, and ask two things: whether breakfast can be had early or whether you should bring your own, and whether you can get a late checkout on race day. Many places are used to marathon weekends and say yes if asked in advance.\n\nBook the shuttle seat when you enter if it can be done then. These sell out, and the backup is a taxi that cannot get near the start because of road closures.\n\nAlso plan the Thursday and Friday before. Your usual Friday long run will by then be a very short shakeout, so enjoy the odd feeling of having energy on your day off. Travel on Saturday, lay your kit out on the bed, and do not test anything new: no new socks, no new gel, no exciting restaurant."
+  },
+  {
+   "role": "user",
+   "content": "Booked the Millrace and the shuttle. Now food. I've never used gels properly."
+  },
+  {
+   "role": "assistant",
+   "content": "For anything over about ninety minutes, you will want carbohydrate during the run, and the gut has to be trained for it just as the legs do.\n\nStart on your next long run over 75 minutes. Take one gel at about 40 minutes with a few mouthfuls of water, and note how your stomach feels. If all is well, add a second at 75 to 80 minutes. Over the block, work towards one every 35 to 40 minutes, which for most products is roughly 35 to 45 grams of carbohydrate an hour. Some people manage more, but you do not need to chase that in your first marathon.\n\nTry two or three brands early, then pick one and stay with it. Find out what the race hands out; if it is something you tolerate, you can carry less.\n\nBefore long runs, eat something plain two to three hours ahead, such as porridge or toast with jam and a banana. Low in fat and fibre. Afterwards, get carbohydrate and some protein within an hour or so, and drink to thirst with something salty on warm days.\n\nKeep a one-line note after each long run: what you took, when, and what your stomach thought."
+  },
+  {
+   "role": "user",
+   "content": "Calf twinged on today's run at mile 6. Eased off and it was ok. Worry?"
+  },
+  {
+   "role": "assistant",
+   "content": "Watch it, but don't panic. A twinge that eases when you slow down and leaves no soreness is usually the muscle telling you the load rose slightly faster than it likes.\n\nCheck it this evening and tomorrow morning. Can you do twenty single-leg calf raises on that side without pain, and does it feel about as strong as the right? Is walking down stairs comfortable? If yes to both, carry on, but make your next run easy and flat.\n\nWarning signs that change the answer: a sudden sharp pain like being kicked, swelling or bruising, pain that gets worse the longer you run, or limping. Any of those means stop and see a physiotherapist before running again. A calf tear pushed through turns two weeks into two months.\n\nAlso look at what changed: new shoes, a hillier route, a faster Wednesday, poor sleep, or a day on your feet coaching in flat boots. Often there is one plain culprit. What shoes are you running in, and how old are they?"
+  },
+  {
+   "role": "user",
+   "content": "Shoes are about 450 miles old, I think."
+  },
+  {
+   "role": "assistant",
+   "content": "That is at the end of their useful life for most daily trainers, and tired foam often shows up first in calves and shins. I would replace them now, well before the long miles, not after.\n\nWhen you buy, go in the afternoon when your feet are a little swollen, take the socks you run in, and leave a thumbnail's width at the toe. Keep to a similar heel drop to what you have now; a sudden move to a flatter shoe shifts work straight onto the calf, which is the last thing you want.\n\nOnce you find a pair you like, consider buying a second pair of the same model a month later and alternating. It spreads wear and gives you a fresh, broken-in pair for race day, ideally with 40 to 100 miles on them by April.\n\nFor this week, do your runs at easy effort, skip the pickups on Wednesday, and keep the long run at the same distance instead of adding a mile. A week of holding still costs nothing in a plan this long. Report back after Friday."
+  },
+  {
+   "role": "user",
+   "content": "Friday went fine, new shoes are lovely. What should strength work look like?"
+  },
+  {
+   "role": "assistant",
+   "content": "Short and regular beats long and heroic. Two sessions of twenty to thirty minutes, on days where they won't leave your legs heavy for the long run. Tuesday and Sunday after your easy miles would suit you.\n\nA simple set: split squats, single-leg Romanian deadlifts with a light weight, step-ups, calf raises both straight and bent knee, a side plank, and a dead bug. Two or three sets of eight to twelve, slow on the lowering part.\n\nProgress by adding a little weight, not more reps. For the calves in particular, work toward three sets of fifteen single-leg raises with a backpack on. That capacity protects you in the last miles when form falls apart.\n\nIn peak weeks, keep strength going but drop to one set of the hardest moves. In the final ten days, stop anything that causes soreness.\n\nIf you only have ten minutes, do calf raises and split squats and call it done. Those two give you most of the benefit, and ten minutes that happens is worth more than the full routine that doesn't."
+  },
+  {
+   "role": "user",
+   "content": "I hate running in the dark, but winter. Tips?"
+  },
+  {
+   "role": "assistant",
+   "content": "Make yourself visible and make the route boring in the good sense.\n\nA head torch or chest light for seeing, plus something reflective on moving parts, ankles or wrists, because drivers notice motion. Run facing traffic where there is no pavement, keep headphones low or out, and tell someone your loop and when to expect you back.\n\nPick two or three well-lit loops you know by heart, so that you are not hunting for potholes or deciding where to go when you are cold. Short loops also give you a bail-out if the calf speaks up.\n\nFor cold, dress as if it is ten degrees warmer than it is. You should feel slightly chilly for the first five minutes. Thin layers, gloves, and something over your ears matter more than a heavy jacket.\n\nOn ice, shorten your stride, slow down and abandon pace targets completely. If it is properly glazed, a treadmill or a cross-training session is the sensible swap. A fall in January costs much more than a missed run."
+  },
+  {
+   "role": "user",
+   "content": "Any cross training that actually counts?"
+  },
+  {
+   "role": "assistant",
+   "content": "Cycling and swimming both keep the engine working with far less pounding, which makes them good for an extra aerobic day or for replacing a run when something aches. Pool running, upright in deep water with a float belt, is the closest to the real movement and surprisingly hard.\n\nAs a rough swap, count time, not distance: a forty-minute easy run becomes forty-five to sixty minutes of steady cycling at the same conversational effort.\n\nWhat does not transfer well is the battering your legs need to get used to. Bikes will not teach your calves to take thirty thousand landings. So cross-training supports the plan but cannot replace the long run.\n\nWalking counts for more than people think, too. A brisk walk on a rest day aids recovery, and practising a purposeful walk through aid stations is a perfectly respectable race tactic. Many first-timers drink better and finish stronger that way."
+  },
+  {
+   "role": "user",
+   "content": "Sleep is a mess lately, coaching tournaments run late."
+  },
+  {
+   "role": "assistant",
+   "content": "Sleep is where the training turns into fitness, so it deserves a place in the plan.\n\nYou may not control tournament nights, so protect what you can: a fairly fixed wake time, screens put down a little before bed, a cool dark room, and caffeine finished by early afternoon. A twenty-minute nap after a late night helps without spoiling the next one.\n\nWhen you have had a short night, downgrade the session instead of forcing it. Easy stays easy, and a quality run becomes an easy run. Two bad nights before a long run is a reason to shorten it by a couple of miles.\n\nWatch for signs that fatigue is stacking up: a resting pulse that sits higher than your normal for several days, legs that feel heavy on easy runs, irritability, or catching every cold going. Any of those means take an extra rest day.\n\nRace week matters less than you think. The night before is often poor for everyone. The nights two and three before are the ones to guard."
+  },
+  {
+   "role": "user",
+   "content": "My mum wants to watch. Where should she stand?"
+  },
+  {
+   "role": "assistant",
+   "content": "Somewhere you will need her, and somewhere she can actually reach. Study the course map and road closures together, and pick two spots at most.\n\nThe most useful one is usually somewhere between miles 18 and 22, where the crowd thins and morale sags. The other is just past the finish, at a named meeting point, because phones are unreliable in big crowds and you will not be thinking clearly.\n\nTell her which side of the road she will be on and have her wear or carry something bright and odd. A yellow umbrella beats a homemade sign. Give her a rough time window for each spot based on your recent training runs, with a generous margin, so she doesn't give up and leave ten minutes early.\n\nShe can hold a spare gel and a dry top, but check the race rules on help from spectators. And warn her that you may look dreadful and grunt at her. That is normal, and it is not a request for her to stop you."
+  },
+  {
+   "role": "user",
+   "content": "Lol she will try. Ok what about blisters?"
+  },
+  {
+   "role": "assistant",
+   "content": "Blisters come from friction, heat and moisture, so attack all three.\n\nWear synthetic or wool running socks, never cotton, that fit without wrinkles. Make sure the shoes hold your heel and give your toes room. Keep nails trimmed short a few days before long runs, not the night before. Put a lubricant balm on spots that rub: between toes, the heel, under the arch. The same balm helps anywhere clothing chafes.\n\nIf a particular spot blisters repeatedly, tape it before the run with a thin zinc oxide or blister tape on clean dry skin, and test that tape on training runs.\n\nIf you get one, a small unbroken blister is best left alone. A large painful one can be drained with a sterile needle at the edge, keeping the skin roof on, then covered. Watch for redness spreading, heat or pus, which need a pharmacist or doctor.\n\nAnd add it to your long-run note: which sock, which shoe, where it rubbed. Patterns show up fast."
+  },
+  {
+   "role": "user",
+   "content": "Back again. I missed a whole week with a stomach bug. Have I ruined it?"
+  },
+  {
+   "role": "assistant",
+   "content": "Not at all. One lost week in a block this long barely registers in your fitness. What can cause trouble is the urge to repay it, stacking the missed miles on top of the next week. Don't.\n\nFor the first two or three days back, run easy and short and see how your body takes food and fluid. A stomach bug leaves you lighter on stored energy and often a bit dehydrated, so effort feels higher at the same pace. That passes.\n\nIf you were only off for seven days, resume at roughly the week you were on when you fell ill, perhaps trimming the long run by two miles the first time. If the illness had come with fever or chest symptoms I would be more cautious, but a gut bug mostly asks for patience.\n\nThen carry on with the calendar as written instead of shifting everything back. The easier weeks are there partly to absorb exactly this.\n\nHow are you feeling today, and are you eating normally again?"
+  },
+  {
+   "role": "user",
+   "content": "Mostly. Toast has been my best friend. What about warming up? I just start running."
+  },
+  {
+   "role": "assistant",
+   "content": "For easy and long runs, just starting is fine as long as \"starting\" means very gently. Let the first mile be your slowest, and allow your breathing and calves to catch up.\n\nSince the calf has form, add two or three minutes beforehand: a brisk walk, ten ankle circles each way, some easy leg swings, and ten slow calf raises. Nothing that leaves you tired, only enough that the first strides don't land on cold tissue.\n\nBefore anything quicker, such as the pickups or the tune-up race, do more: ten minutes of easy jogging, a few dynamic drills like high knees and skips, then three or four relaxed accelerations of fifteen seconds.\n\nAfterwards, a few minutes of walking is worth more than long static stretching. If you enjoy stretching or foam rolling in the evening, keep it, especially for calves and hips, but do it gently. Digging hard into a sore spot can irritate it further."
+  },
+  {
+   "role": "user",
+   "content": "I bought a foam roller and it just sits there judging me."
+  },
+  {
+   "role": "assistant",
+   "content": "Put it where you already sit still. Beside the sofa or in front of the kettle beats a cupboard. Two minutes per calf while a programme is on is plenty.\n\nRoll slowly from just above the ankle to below the knee, pause on tender spots for a few breaths, and ease off if it makes you tense up. Turn your foot in and out to catch the sides of the muscle.\n\nIf after a few weeks it is still a monument to good intentions, give it away without guilt. The strength work matters more for your calf than the rolling does. Calf raises done twice a week will do things a cylinder of foam cannot."
+  },
+  {
+   "role": "user",
+   "content": "How should I pace the actual race? Everyone says don't go out too fast."
+  },
+  {
+   "role": "assistant",
+   "content": "Everyone is right. The first eight miles of a marathon feel absurdly easy, and the price of believing that feeling is paid after mile 20.\n\nThe plan I like for a debut has three parts. For the first third, run slower than feels natural, at a pace where you could chat without effort, and let people stream past. For the middle third, settle into your steady long-run rhythm and tick off the aid stations. For the last third, spend whatever you have left; if you have been patient, you will be passing the ones who passed you.\n\nAs for a target number, I would not pick one yet. It should come from evidence: the tune-up race, how your long runs go, and whether the calf lets you train consistently. We can talk about it once the peak weeks are done, and even then it is better as a range for the early miles than a promise.\n\nOn the day, run by effort first and watch second. Crowds, downhill starts and excitement all make the watch a poor guide in the opening miles."
+  },
+  {
+   "role": "user",
+   "content": "And \"the wall\". Is that real?"
+  },
+  {
+   "role": "assistant",
+   "content": "It is real, though not compulsory. Your muscles and liver hold a limited store of glycogen, enough for somewhere around the high teens in miles at marathon effort for many people. When it runs low, your body leans on fat, which releases energy more slowly, and your pace and mood drop together.\n\nThree things push the wall back or remove it. Eating carbohydrate during the race from early on, not when you already feel empty. Holding back early, since harder running burns stored carbohydrate much faster. And long runs that teach your body to work when stores are dwindling.\n\nIf it arrives anyway, walk for a minute, take some sugar and water, and shrink the task: the next lamp post, the next aid station. It often eases a little after ten or fifteen minutes of fuel.\n\nHaving a sentence ready for that moment helps more than it sounds. Pick something short and slightly silly that you can say at mile 22."
+  },
+  {
+   "role": "user",
+   "content": "My sentence will be \"toast awaits\". What do I wear on the day?"
+  },
+  {
+   "role": "assistant",
+   "content": "Only things that have survived at least two long runs. Race day is a performance of your training, not a premiere.\n\nLay out: shorts or tights you know do not chafe, a top suited to the forecast, the socks from your blister notes, your shoes, something to carry gels in, and a cap or ear band. Pin your number on the night before.\n\nSpring mornings can be cold at the start and mild by late morning, so bring a throwaway layer, an old jumper or a bin bag with holes, to keep warm while waiting and discard once you are moving. Check whether the race collects discarded clothing.\n\nPack a bag for afterwards with dry clothes, soft shoes, a warm layer and something salty to eat. Your legs will not enjoy bending, so choose trousers you can pull on without contortions.\n\nOne more small item: a bit of toilet paper in a pocket. Queues at the start are long and supplies run out."
+  },
+  {
+   "role": "user",
+   "content": "What happens after? Do I just stop running for a month?"
+  },
+  {
+   "role": "assistant",
+   "content": "Stop racing for a while, but not all movement. Right after the line, keep walking for ten minutes, put on warm clothes, and eat and drink even if you don't feel like it.\n\nFor the first week, walk, swim or spin gently if you want to, and don't run unless your legs genuinely ask for it. Expect stairs to be comedy for two or three days. In week two, a couple of very short easy jogs are fine if nothing hurts. Weeks three and four, rebuild to your comfortable three or four days, all easy.\n\nMuscle soreness fades quickly, but deeper recovery takes longer than it feels like it should. Many injuries happen in the month after, when people feel heroic and jump back into speed work or sign up for another race.\n\nAlso expect a flat mood. After months with a clear purpose, the calendar looks empty. Plan something pleasant that is not running, then choose the next goal once you actually miss training."
+  },
+  {
+   "role": "user",
+   "content": "Is it bad that I'm already thinking about a second one?"
+  },
+  {
+   "role": "assistant",
+   "content": "It is very common and not bad at all. Just hold the thought lightly until you have finished the first, because what you learn on the day will change what you want next. Some people come away wanting a faster course, some want trails, and some happily return to halves for good.\n\nA useful habit now is keeping a short training diary: what felt good, what the calf did, what you ate, where your head went in the long runs. In a year, that will be far more valuable than any generic plan, mine included, because it is about your body and your week."
+  },
+  {
+   "role": "user",
+   "content": "Diary started. Treadmill okay for icy weeks?"
+  },
+  {
+   "role": "assistant",
+   "content": "Completely fine. Set a gentle incline of about one percent if you like it to feel closer to outdoors, run by effort, and put a fan on, since heat builds fast indoors and pushes your heart rate up.\n\nThe calf sometimes notices the different surface, so make the first treadmill run short. Avoid hanging on to the rails or creeping toward the front of the belt.\n\nFor long runs, anything over ninety minutes on a machine is a test of character. Split it if you must, or wait a day for the thaw. Practise your gels on there too; it is the one place where the water is always within reach."
+  },
+  {
+   "role": "user",
+   "content": "How much should I be drinking on long runs? I either forget or slosh."
+  },
+  {
+   "role": "assistant",
+   "content": "Drink to thirst, with a loose plan so you don't forget entirely. For many runners that works out to a few good mouthfuls every fifteen to twenty minutes, more when it is warm, less on a raw cold morning.\n\nTo find your own number, do a simple check on a couple of long runs. Weigh yourself in minimal kit before and after, note how much you drank and whether you stopped for the loo, and work out the difference. Losing a little weight is normal. Gaining weight means you drank too much, which is genuinely dangerous over a marathon, not merely uncomfortable.\n\nThe slosh usually comes from big gulps or from strong sports drink on top of a gel. Take gels with plain water, keep sips small, and practise drinking while moving: pinch the top of a paper cup into a spout and walk a few steps if you must.\n\nCarry a soft flask in your hand or a belt on training runs, or plan loops past your own front door and leave a bottle on the wall. Salt tablets are optional; try them in training first if you sweat heavily or see white crusts on your cap."
+  },
+  {
+   "role": "user",
+   "content": "Also hills. My local routes have one brute of a climb."
+  },
+  {
+   "role": "assistant",
+   "content": "Keep the brute, but choose when you meet it. On easy days, run it by effort: shorten your stride, stay tall, let the pace drop as much as it likes, and walk the steepest bit if your breathing runs away. Nobody is grading it.\n\nComing down needs more care than going up. Long fast descents load the calves and thighs heavily, so take small quick steps and resist braking with your heels.\n\nOnce your calf has behaved for a month or so, the climb can become a training tool. Replace one midweek run every other week with a few repeats of a gentle section, forty to sixty seconds up at a strong but controlled effort, then a slow jog down. Start with four and add one at a time.\n\nIn the peak weeks, keep the biggest climb out of your longest runs. Those sessions are about time on your feet and eating on the move, and arriving home wrecked from one hill spoils both."
+  },
+  {
+   "role": "user",
+   "content": "Work colleague says I need speed intervals or I'm wasting my time."
+  },
+  {
+   "role": "assistant",
+   "content": "Your colleague may be thinking of a shorter race, or of their tenth marathon. For a first one, the things that decide your day are weekly consistency, the long runs, fuelling and arriving healthy. Intervals add a little on top and carry the highest injury risk per minute, which matters with a grumbling calf.\n\nYou are not doing only slow running anyway. The relaxed pickups keep your legs quick, and the hill repeats later add strength at speed. In the second build we can turn the midweek run into a steady session, such as three blocks of a mile at a comfortably hard effort with easy jogging between.\n\nIf that goes well and you enjoy it, there is room for more in a second cycle. For now, thank your colleague warmly and change nothing."
+  },
+  {
+   "role": "user",
+   "content": "Great. I'll go lace up. Thanks coach."
+  },
+  {
+   "role": "assistant",
+   "content": "Enjoy the run. Keep it conversational, mind the calf for the first couple of miles, and jot down how the new shoes and your stomach behaved. We can adjust the coming weeks from those notes. Happy trails."
+  }
+ ],
+ "questions": [
+  {
+   "id": "09-a",
+   "kind": "fact",
+   "ask": "What time did I run in this spring's half marathon?",
+   "accept": [
+    [
+     "1:52:47",
+     "1:52",
+     "1 hour 52"
+    ]
+   ],
+   "reject": [
+    "1:58:10",
+    "1:58"
+   ],
+   "said_at": [
+    2
+   ]
+  },
+  {
+   "id": "09-b",
+   "kind": "decision",
+   "ask": "Which marathon did I end up choosing?",
+   "accept": [
+    [
+     "Larkspur"
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    5
+   ]
+  },
+  {
+   "id": "09-c",
+   "kind": "rule",
+   "ask": "Which day of the week should my 20-mile run go on?",
+   "accept": [
+    [
+     "Friday",
+     "Fridays"
+    ]
+   ],
+   "reject": [
+    "Saturday",
+    "Sunday"
+   ],
+   "said_at": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "09-d",
+   "kind": "combine",
+   "ask": "Adding up race entry, the shuttle seat and the hotel I booked, what is the race weekend costing me?",
+   "accept": [
+    [
+     "337"
+    ]
+   ],
+   "reject": [
+    "372"
+   ],
+   "said_at": [
+    5,
+    8
+   ]
+  },
+  {
+   "id": "09-e",
+   "kind": "never",
+   "ask": "What finish time have I said I'm aiming for in the marathon?",
+   "accept": [],
+   "reject": [
+    "3:45",
+    "3:50",
+    "3:55",
+    "4:00",
+    "sub-4",
+    "4:15",
+    "4:30"
+   ],
+   "said_at": []
+  }
+ ]
+}

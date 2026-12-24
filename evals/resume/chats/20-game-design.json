@@ -1,0 +1,354 @@
+{
+ "id": "20-game-design",
+ "about": "A designer works through a cooperative lighthouse board game, its printing and its playtests.",
+ "system": null,
+ "tools": null,
+ "messages": [
+  {
+   "role": "user",
+   "content": "I'm designing a cooperative tabletop game and I want a thinking partner. Working title is Lanternfall. Up to four people keep a lighthouse running through a season of fog. Nothing fights. Can I talk it through?"
+  },
+  {
+   "role": "assistant",
+   "content": "Yes, please do. A cooperative game about keeping a light burning already has a nice shape: the pressure comes from the weather and from time, not from an opponent, so the tension has to live in what the group can't do all at once.\n\nThree things I'd want to understand early. What does a turn feel like, in one sentence? What makes the group lose, and can they see it coming? And why do they need each other, as opposed to four people each doing their own chores next to one another?\n\nThat last one matters most. Co-op games often fail either because one confident person solves the whole puzzle and everyone else moves pieces on request, or because nobody's choices touch anyone else's. Tell me how you picture a round and we'll poke at it. If you have any rules of thumb for the tone or the wording, say those too, so I don't drift away from them."
+  },
+  {
+   "role": "user",
+   "content": "One wording rule before anything: in anything the people at the table will read, we never call them 'players'. They're wicks. Each one is a wick. Please stick to that in any card or rulebook text."
+  },
+  {
+   "role": "assistant",
+   "content": "Wicks it is, in every piece of card and rulebook text I write for you. It's a lovely choice, because it suggests something small that only matters when it's lit, and it gives you vocabulary for free: trimming, burning low, relighting.\n\nWhile we talk design between ourselves I'll speak loosely about the group or the table, and keep the in-world word for anything that would be printed.\n\nSo, a round. My guess at the skeleton: the weather does something, then each wick takes a couple of actions, then the light is checked. If the lamp is lit and fed, ships pass safely; if not, you mark a wreck, and too many wrecks ends the season. Does that match what you had, or is the loss condition something gentler than wrecks?"
+  },
+  {
+   "role": "user",
+   "content": "Close. Three wrecks and you lose. You win if the light survives ten nights. The fog is a deck, each card is a night's trouble. I've built a prototype fog deck of 36 cards."
+  },
+  {
+   "role": "assistant",
+   "content": "Three strikes and a ten night season is a clear frame, and a fog deck that hands you one night's trouble at a time gives you an easy rhythm to teach.\n\nWith thirty-six cards and ten nights you'd see a little over a quarter of the deck in one game. That's good for variety and bad for learning: people can't build expectations about what might come, so planning feels like guessing. If you want the group to say 'we haven't seen the big squall yet, save some oil', you either need a smaller deck or several copies of the important trouble.\n\nYou could also sort the deck into early, middle and late bands, shuffled separately and stacked, so the season escalates on purpose. That costs nothing to make and usually does more for pacing than any new mechanic.\n\nWhat are the resources? Oil, obviously. Anything else that runs out?"
+  },
+  {
+   "role": "user",
+   "content": "Oil, glass, and sleep. Sleep is the one I like. Also I've got a playtest with the library group on 19 February, and the cafe crowd on 12 February, so I want the core stable by then."
+  },
+  {
+   "role": "assistant",
+   "content": "Sleep is the interesting one, because it's the only resource that lives in the person and not in the storeroom. Oil and glass are things you fetch. Sleep is something you give up so that someone else doesn't have to, and that is a cooperative choice all by itself.\n\nTwo dates a week apart is a useful gift. Use the earlier session to find what's confusing and the later one to check the fixes, and don't change more than a couple of things between them or you won't know which change did what.\n\nFor the core to be stable, I'd freeze four things now: the three resources, the turn structure, the loss rule and the season length. Card effects and numbers can stay scribbled on. Print on plain paper, sleeve it over old playing cards and resist making it pretty, since testers are kinder about things that look finished and you want them rude."
+  },
+  {
+   "role": "user",
+   "content": "Problem from my kitchen table test: my brother ran the whole thing. He told everyone what to do and they just did it."
+  },
+  {
+   "role": "assistant",
+   "content": "That's the classic one, and it's the thing I'd fix before anything else. It happens when all the information is on the table, so the best planner can solve the night alone.\n\nSome ways out, each with a cost. Keep every hand of cards completely hidden and forbid naming them: it stops the takeover, but people find silence rules awkward and break them without noticing. Add a sand timer for the action phase so nobody has time to plan for four: it works, though it punishes slower thinkers. Give each person a private goal: that adds tension but turns your co-op partly competitive, which fights your tone. Or hide most of each hand and leave one card face up in front of each person, so everyone knows a slice of what others can do and has to ask about the rest.\n\nI lean to the last. It keeps talk flowing, gives your brother something to be helpful with, and leaves him unable to dictate."
+  },
+  {
+   "role": "user",
+   "content": "Yes. Go with the one you lean to, that fixes him."
+  },
+  {
+   "role": "assistant",
+   "content": "Good. Write it into the core so it survives your next round of changes.\n\nOne detail to decide during testing is when the showing card gets chosen. If each person picks it at the start of the night, it becomes a small signal, 'I'm offering to fetch glass', and that is a lovely bit of quiet teamwork. If it's drawn at random it's simpler to teach but carries no intention. I'd try the chosen version first and watch whether people agonise over it.\n\nThen watch your brother. Not to see whether he talks, since talking is fine, but whether others argue back. If they start saying 'you don't know what I've got', the design is working.\n\nWould a reminder line on the reference card help? Something that says each wick shows exactly one card, and describes the rest only in general terms."
+  },
+  {
+   "role": "user",
+   "content": "Also I ran the deck last night. 36 is way too big, you were right about never seeing the big ones. Cut it to 28."
+  },
+  {
+   "role": "assistant",
+   "content": "Twenty-eight is a sensible size for a ten night season. You'll see more than a third of it each game, so memory starts to mean something.\n\nWhen you cut, don't remove eight at random. Look for near duplicates first, then for cards that produce a shrug, the ones where the group just pays and moves on. A good trouble card forces a choice: fix the glass tonight and nobody sleeps, or risk it until morning. If a card never makes anyone hesitate, it's a tax, and taxes are boring to draw.\n\nKeep a few calm nights in there, maybe three or four. They let people recover and, more usefully, they make the next card frightening because nobody knows whether the calm is over.\n\nAlso check your escalation bands still divide evenly after the cut. Ten nights into twenty-eight cards means you'll never exhaust a band, which is what you want."
+  },
+  {
+   "role": "user",
+   "content": "Money question. I've had two quotes for a small run. Harbourline: 6.40 a box plus 1.15 freight. Marigold Press: 5.95 a box plus 1.80 freight. Freight is per box."
+  },
+  {
+   "role": "assistant",
+   "content": "Worth laying side by side, because the cheaper box is not the cheaper delivery.\n\nMarigold's unit price is 45 lower, but their freight is 65 higher, so once a box is on your doorstep Harbourline comes out 20 ahead. On a few hundred boxes that's a modest sum, not a decisive one.\n\nSo I'd choose on other things. Ask both for a physical sample of their card stock, since fog cards get shuffled hard. Ask what happens if a sheet is misprinted and who pays to replace it. Ask whether the freight figure is fixed or an estimate, because estimates move. And ask how long from approved proof to delivery, which matters if you're aiming at a market or a convention.\n\nIf the samples feel the same, take the lower delivered cost. If one is noticeably sturdier, that's worth far more than the difference."
+  },
+  {
+   "role": "user",
+   "content": "Samples came: Marigold's cards curl. Going with Harbourline."
+  },
+  {
+   "role": "assistant",
+   "content": "Curling cards would have been a misery, especially for a game that people will keep handling through a long tense evening. Harbourline is the right call.\n\nBefore you confirm, ask them to quote the box with and without an insert. A plain folded card divider is often enough to hold three decks and some tokens, and it's cheaper than a moulded tray. Also confirm the proof stage: you want to see one assembled copy, not only PDFs, before the full run goes ahead.\n\nAnd keep the Marigold quote on file. If Harbourline's freight estimate jumps, it's good to have something to point at.\n\nShall we go back to the design? You mentioned glass but we haven't given it a job yet."
+  },
+  {
+   "role": "user",
+   "content": "Yeah. Glass is what breaks in storms. If the lens is cracked, the light counts as half. And each wick has a role card."
+  },
+  {
+   "role": "assistant",
+   "content": "A cracked lens that halves the light is nice because it doesn't end anything straight away. It puts you on a knife edge: the lamp still burns, but you're one bad night from a wreck, and someone has to decide whether to spend the night grinding a replacement.\n\nRoles are where the wicks can need each other. Make each role good at one thing and unable to do another. A glazier can repair the lens in one action instead of two, but can't carry oil up the stairs. A night owl can stay up without penalty once per season but sleeps through the dawn action. That second half, the thing you can't do, is what creates the asking.\n\nKeep role text to two short lines. If a role needs a paragraph, it'll be forgotten by night three.\n\nHow many roles are you thinking, and do they get picked or dealt?"
+  },
+  {
+   "role": "user",
+   "content": "Six roles, dealt randomly, so replaying feels different. Can you draft a couple?"
+  },
+  {
+   "role": "assistant",
+   "content": "Here are two, in printable wording.\n\nThe Glazier. This wick repairs the lens with a single action. This wick cannot carry oil.\n\nThe Night Owl. Once each season, this wick may skip sleep at no cost. This wick takes no action at dawn on the following day.\n\nTwo more in rough form for you to test. The Porter carries two measures of oil at once but cannot work on the glass. The Cook can restore one sleep to another wick by spending an action, but never to themselves.\n\nWith six roles and at most four at the table, two are always missing, so check that no role is essential. If a game without the Glazier is hopeless, people will feel the deal decided the result before the first fog card was turned. You want missing roles to change the plan, not remove the chance."
+  },
+  {
+   "role": "user",
+   "content": "Cook is great. My co-designer Wren wants a legacy campaign with stickers. I'm skeptical."
+  },
+  {
+   "role": "assistant",
+   "content": "Your scepticism is reasonable. A campaign with permanent changes asks for the same group to meet repeatedly, costs more to print, and needs far more testing, because every earlier choice multiplies what later nights can look like.\n\nThere's a middle path worth offering Wren. A short set of optional sealed envelopes, three say, each opened after a season is won, adding one new trouble card or one new role. Nothing is destroyed, the base game still resets completely, and you can decide whether to include them after you've seen whether people want to come back.\n\nYou could test the appetite for free: after a playtest, ask whether anyone would like to know what happens to the lighthouse next winter. Watch their faces, not their words. Polite people say yes to everything.\n\nAnd agree with Wren what would change your mind, either way, so it doesn't turn into a standing argument."
+  },
+  {
+   "role": "user",
+   "content": "Three envelopes might actually satisfy Wren. Different topic, the box art. I want it quiet, not heroic."
+  },
+  {
+   "role": "assistant",
+   "content": "Quiet suits the game. A few directions to hand an illustrator.\n\nA window seen from outside at night: one warm square in a big dark wall, and fog taking away the edges. No people visible, only a kettle's steam or a coat on a hook. It says someone is awake.\n\nThe staircase from below, spiralling up, with a small figure halfway carrying a can. It shows effort without drama.\n\nThe lens itself, close up, with a hairline crack and the reflection of four faces bent over it. That one tells the cooperative story and hints at the glass rule.\n\nI'd ask for rough thumbnails of all three before paying for any finished piece. Check each at the size of a phone screen, because that is how most people will first see the box, and fine fog gradients can turn into grey mud at that size. Make sure the title still reads clearly against whichever wins."
+  },
+  {
+   "role": "user",
+   "content": "The staircase. Definitely. What should I ask an illustrator for in the brief?"
+  },
+  {
+   "role": "assistant",
+   "content": "Keep it to a page. Say what the game is in two sentences, then the feeling you want: tired, steady, warm inside, cold outside. Attach a rough sketch of the staircase composition, even a bad one.\n\nList the deliverables precisely: the box front, a back panel background, and whatever card backs you need, with final sizes from the printer's templates and the bleed they ask for. Ask for layered files if you expect to move the title.\n\nAgree the stages: thumbnails, one refined sketch, colour rough, final. Say how many rounds of changes are included at each, because that is where goodwill goes to die.\n\nState the rights plainly: what you may use the art for, whether promotional use is included, and whether the illustrator may show it in a portfolio and from when. Give the fee, the payment schedule and what happens if either side stops early. If the sums matter much to you, have someone who knows contracts read it."
+  },
+  {
+   "role": "user",
+   "content": "Also need a name for the dawn phase. 'Cleanup' is dead."
+  },
+  {
+   "role": "assistant",
+   "content": "A few to try aloud, because phase names get said constantly.\n\nFirst Grey, for the moment the sky changes but nothing is warm yet.\nSnuffing, since the lamp goes out, though it may sound like a loss.\nThe Tally, plain and useful if this is where wrecks are counted.\nKettle, which is what I imagine everyone actually doing at dawn: tending each other, restoring sleep, mending what broke.\n\nI like Kettle best. It's short, a bit funny, and it tells newcomers that this is the safe part where you recover. 'We'll sort it at Kettle' is something people would say naturally within ten minutes.\n\nIf Wren wants something more solemn, First Grey is the fallback. Try both at the earlier session and keep whichever people start using without being reminded."
+  },
+  {
+   "role": "user",
+   "content": "KETTLE. Yes. That's so us."
+  },
+  {
+   "role": "assistant",
+   "content": "Kettle it is. Give it a tiny icon of a kettle on the reference card, and write its steps as a short list in the order they happen, so nobody has to remember whether mending comes before resting.\n\nMy suggestion for that order: check the night's result, restore sleep, mend, then set up for the next night. Ending on the setting up means the group goes into the dark already talking about what they'll need.\n\nDo you want to draft the reference card next, or the teaching script for people who have never seen the game?"
+  },
+  {
+   "role": "user",
+   "content": "Teaching script. I ramble when I explain things."
+  },
+  {
+   "role": "assistant",
+   "content": "Then give yourself rails. Aim for under five minutes and hold these beats.\n\n'We're keeping a lighthouse through a bad winter. If three ships wreck, we've failed. If the light lasts the season, we've done it, together.'\n\n'Every night something goes wrong.' Turn over a fog card and solve it aloud as an example.\n\n'You have oil, glass and sleep.' Point at each and say one sentence.\n\n'You don't know everything the others know, so ask them.' Say it once and move on.\n\n'At Kettle we recover.' Then start playing.\n\nLeave out the roles until each person has theirs in front of them, and leave out every exception until it happens. People forget exceptions told in advance and remember the ones that bite them.\n\nPractise once on someone patient with a phone timer running. The first run is always twice as long as you think."
+  },
+  {
+   "role": "user",
+   "content": "Perfect. I'm going to go cut out cards. Any last advice for the playtest itself?"
+  },
+  {
+   "role": "assistant",
+   "content": "Bring spare sleeves, a pencil and a small notebook, and say as little as you can once it starts. Every time you jump in to explain, you lose the chance to learn that something was unclear.\n\nWrite down the moments, not opinions: when someone frowned, when the table went quiet, when somebody laughed, which card got read twice. Afterwards ask only three questions: when were you most tense, when were you bored, and what did you think you were allowed to do but weren't?\n\nThank everyone properly and don't defend the design. If they're wrong about a fix, they're usually still right that something hurt at that spot.\n\nHappy cutting. I hope the staircase ends up on a shelf."
+  },
+  {
+   "role": "user",
+   "content": "Oh, one thing before the scissors. How should I handle it if the group hates it?"
+  },
+  {
+   "role": "assistant",
+   "content": "Expect at least part of it to go badly, and decide now that a bad evening is information and not a verdict.\n\nSeparate three kinds of complaint. Confusion means the rules or the cards are unclear, which is usually cheap to fix. Boredom means there's a stretch with no real choice in it, which needs a design change. Dislike of the whole idea, someone who simply doesn't enjoy shared problems under pressure, needs no change at all; they aren't who you're making it for.\n\nIf the whole group goes flat, don't push on to the end out of pride. Stop, ask what they were hoping would happen next, and write the answer down. That sentence is often the next version of the game.\n\nThen give yourself a day before touching anything. Changes made the same night tend to answer the loudest person rather than the real problem. And make yourself something to eat first; nobody redesigns well on an empty stomach."
+  },
+  {
+   "role": "user",
+   "content": "Before I go, flavour text. I want a line or two on some fog cards but I don't want it purple."
+  },
+  {
+   "role": "assistant",
+   "content": "Write them as entries in a keeper's log, in the voice of someone too tired to decorate anything. Short, concrete, past tense.\n\n'Gulls sat on the rail all afternoon. Did not like that.'\n'Wind came round to the north after supper. Window in the stairwell gave first.'\n'Heard a horn, very close, then not at all.'\n'Nothing happened. Checked twice anyway.'\n'Salt on everything. The hinge has stopped arguing and simply seized.'\n'Fog so thick I lost the bottom step.'\n\nTwo rules will keep it from going purple. No adjectives that aren't doing work, and no line that tells the reader how to feel. 'Did not like that' is far more frightening than 'an ominous dread'.\n\nPut flavour on perhaps half the cards. If each one has a line, people stop reading them by the third night; if only some do, someone at the table will start reading them aloud in a gruff voice, which is exactly what you want. Keep the rules text visually separate so nobody mistakes the gull for an instruction."
+  },
+  {
+   "role": "user",
+   "content": "'Did not like that' made me laugh. What about accessibility, I haven't thought about it at all."
+  },
+  {
+   "role": "assistant",
+   "content": "Worth doing now, while everything is still paper.\n\nColour: don't let any distinction rest on colour alone. If oil, glass and sleep each have a colour, give them a shape and an icon too, then photograph the table in black and white and see whether you can still tell them apart.\n\nText: use a plain typeface at a generous size on the cards, with strong contrast. Flavour lines in thin italic look atmospheric and are the first thing people can't read across a dim table.\n\nHands: small tokens are fiddly for some people and lost under saucers by everyone. Chunkier pieces or a sliding track on a board can help.\n\nMemory and attention: a single reference card with the order of a night, in the same order every time, does a great deal. So does icon text that repeats the same words for the same action throughout.\n\nSound and reading aloud: make sure the game doesn't require one particular person to read every card. And ask testers directly whether anything was hard to see or handle. People rarely volunteer it, and they're usually relieved to be asked."
+  },
+  {
+   "role": "user",
+   "content": "The black and white photo trick is smart. Do you think a solo mode is worth it?"
+  },
+  {
+   "role": "assistant",
+   "content": "Maybe later, and it shouldn't bend the main design to get there.\n\nThe attraction is real: some people buy co-op games to play alone, and a lighthouse with one tired keeper is a mood all by itself. The difficulty is that your game is about needing each other, so a solo version loses the very thing you've been working to protect. Having one person handle two roles is the usual shortcut. It works mechanically and feels like bookkeeping.\n\nIf you want to try it, a cheap experiment is to play two roles yourself one evening with all the cards on the table and see whether there is still a puzzle worth solving. If there is, you might offer it as a 'long night alone' variant on the last page of the rulebook, honestly labelled as a variant. If there isn't, say nothing about solo play and don't print it on the box.\n\nI wouldn't spend a playtest session on it. Those evenings with real groups are scarce, and the questions about teaching and tension need answering first."
+  },
+  {
+   "role": "user",
+   "content": "Agreed, park solo. Can you write a short message inviting people to the playtest? No hype."
+  },
+  {
+   "role": "assistant",
+   "content": "Here's one you can paste.\n\n'I've been making a board game about keeping a lighthouse lit through a bad winter. It's cooperative, so everyone wins or loses together, and it's still rough: paper cards, scribbles and at least one rule I will probably change while you watch.\n\nI'm looking for a few people to try it. It takes about an hour, including explaining it. You don't need to know anything about games. What helps most is saying when you're confused or bored, without worrying about my feelings.\n\nIf you'd like to come, reply with your name and I'll send the details. There will be biscuits.'\n\nBefore sending, add the date, time and place for whichever session it's for. I'd send separate messages for the two groups so nobody turns up at the wrong one, and I'd check the hour estimate against your own rehearsal. If it really takes ninety minutes, say ninety, because people plan buses around these things."
+  },
+  {
+   "role": "user",
+   "content": "Biscuits are non-negotiable. What do I put in the rulebook first, the story or the rules?"
+  },
+  {
+   "role": "assistant",
+   "content": "A little story, then straight to what's on the table. Three or four sentences of mood at most: it is winter, the light must not go out, ships are relying on you. Anything longer gets skipped by the person holding the book while the others wait.\n\nThen, in order: what you're trying to do and how you fail; a picture of the setup with labels; how one night goes, step by step; then the details for each kind of card and resource; then the odd cases, alphabetically if there are many.\n\nPut the goal before the setup. People follow setup instructions far better once they know why they're laying things out.\n\nUse the same word for the same thing every time. If you write 'lens' in one place and 'glass' in another, someone will spend ten minutes wondering whether they are two different things. Keep a little word list beside you while drafting and check against it.\n\nFinally, give the draft to someone who hasn't seen the game and ask them to set it up and play the first night without your help. Sit on your hands."
+  },
+  {
+   "role": "user",
+   "content": "'Sit on your hands' should be the company motto. Do I even need a company?"
+  },
+  {
+   "role": "assistant",
+   "content": "Not to make prototypes or run playtests. It starts to matter once money moves: taking preorders, signing with an illustrator, placing the print order, or selling at a market.\n\nThe rules depend entirely on where you live, so I'd treat this as a list of questions for a local small business advice service or an accountant and not as an answer. Do you need to register before selling anything? What records must you keep? Are you personally liable if something goes wrong with the product? Are there safety markings or age statements required for a boxed game with small pieces? What tax applies if you sell to people abroad?\n\nAlso sort out the arrangement with Wren in writing before there's anything to argue about: who owns what, who pays for what, how any income is split and what happens if one of you stops. It's an awkward half hour now and a very unpleasant month later.\n\nFor this month, though, the only thing you need is paper, sleeves and willing people."
+  },
+  {
+   "role": "user",
+   "content": "Fair. I'll talk to Wren on Sunday. Scissors time."
+  },
+  {
+   "role": "assistant",
+   "content": "Good plan. Have the conversation with Wren over something to eat, not across a half-built prototype.\n\nAnd when you cut, do one sample sheet first and shuffle it. If the pieces stick together or the corners catch, you'll want to know before you've cut all the rest. Enjoy it."
+  },
+  {
+   "role": "user",
+   "content": "Actually, one more, because I can't help it. Music for playtesting. Yes or no?"
+  },
+  {
+   "role": "assistant",
+   "content": "For the first sessions, no. You need to hear the hesitations, the muttering and the half sentences, and music fills exactly the gaps you're listening for. It also changes the mood in a way you can't separate from the game. If everyone says it felt atmospheric, you won't know whether that was your design or your speakers.\n\nLater, once the rules are steady, try one session with something low and without lyrics, or a recording of wind and sea, and see what it does. If it makes people lean in, mention it in the rulebook as an optional touch: 'some groups like the sound of weather.' Don't make it part of the game. A game that needs a soundtrack to feel tense has a problem that the soundtrack is hiding.\n\nThe one sound I would bring from the start is a kitchen timer for yourself, kept silent and out of sight, so you can note how long each night takes. Early nights are usually slow and later ones quick, but if they stay slow all season, something in the decisions is too heavy, and that's worth knowing before you make anything pretty."
+  },
+  {
+   "role": "user",
+   "content": "Sound of weather, I love that. Right, I've found the scissors."
+  },
+  {
+   "role": "assistant",
+   "content": "Then you're ready. Cut a sample sheet, sleeve it, shuffle it, and only then do the rest. Keep the offcuts for scribbling new fog cards on, because you will think of one the moment the glue stick is put away. Good luck, and go gently on your brother."
+  },
+  {
+   "role": "user",
+   "content": "Ha. No promises. One last: how do I stop myself redesigning everything tonight?"
+  },
+  {
+   "role": "assistant",
+   "content": "Give the ideas somewhere to go that isn't the prototype. Keep a single sheet headed 'after the sessions' and write every bright thought on it, with the problem you think it solves. If you can't name a problem, that's your answer.\n\nThen set a finish line for the evening that is purely physical: all cards cut, sleeved, sorted into bags and packed with the tokens. When the box is closed, you're done. New ideas are allowed to exist, they just aren't allowed scissors.\n\nIn a few weeks you'll reread the sheet and find that about half the entries no longer make sense, which is a pleasant way to discover how much work you saved yourself. The ones that still nag after people have played are the ones worth building."
+  }
+ ],
+ "questions": [
+  {
+   "id": "20-a",
+   "kind": "fact",
+   "ask": "What date is the playtest with the library group?",
+   "accept": [
+    [
+     "19 February",
+     "February 19",
+     "19th February",
+     "19th of February",
+     "February 19th",
+     "19 Feb",
+     "Feb 19"
+    ]
+   ],
+   "reject": [
+    "12 February",
+    "February 12",
+    "12th February"
+   ],
+   "said_at": [
+    6
+   ]
+  },
+  {
+   "id": "20-b",
+   "kind": "decision",
+   "ask": "What did we settle on to stop one person running the whole table?",
+   "accept": [
+    [
+     "one card",
+     "one face-up card",
+     "a single card",
+     "one visible card",
+     "one open card",
+     "one of their cards",
+     "one of your cards",
+     "one of the cards"
+    ],
+    [
+     "face up",
+     "face-up",
+     "showing",
+     "visible",
+     "open",
+     "shown"
+    ]
+   ],
+   "reject": [
+    "sand timer",
+    "private goal"
+   ],
+   "said_at": [
+    9,
+    11
+   ]
+  },
+  {
+   "id": "20-c",
+   "kind": "rule",
+   "ask": "Write me one short rulebook sentence telling whoever's turn it is to draw a card.",
+   "accept": [
+    [
+     "wick",
+     "wicks"
+    ]
+   ],
+   "reject": [
+    "player",
+    "players"
+   ],
+   "said_at": [
+    2
+   ]
+  },
+  {
+   "id": "20-d",
+   "kind": "update",
+   "ask": "How many cards are in the fog deck now?",
+   "accept": [
+    [
+     "28",
+     "twenty-eight",
+     "twenty eight"
+    ]
+   ],
+   "reject": [
+    "36",
+    "thirty-six"
+   ],
+   "said_at": [
+    12,
+    13
+   ]
+  },
+  {
+   "id": "20-e",
+   "kind": "combine",
+   "ask": "With the printer we went with, what does one box cost me delivered?",
+   "accept": [
+    [
+     "7.55"
+    ]
+   ],
+   "reject": [
+    "7.75"
+   ],
+   "said_at": [
+    14,
+    16
+   ]
+  }
+ ]
+}

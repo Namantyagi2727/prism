@@ -1,0 +1,316 @@
+{
+ "id": "08-mechanics-exam",
+ "about": "A first-year student prepares for a mechanics exam over two study sessions.",
+ "system": "You are a patient physics tutor. Show the reasoning, keep the algebra readable in plain text, and check understanding as you go.",
+ "tools": null,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Hey. I've got a first-year mechanics exam coming and I'm shaky. Can we work through stuff together? The date on the department page says 14 January."
+  },
+  {
+   "role": "assistant",
+   "content": "Glad to. A few weeks is plenty if we use it well. Mechanics exams tend to reward one habit above all others: drawing the situation, choosing axes, and writing Newton's second law per axis before touching any numbers. Most lost marks come from skipping that, not from hard maths.\n\nSo let me suggest a shape. First, forces and free-body diagrams, including inclines and pulleys. Then circular motion. Then work and energy. Then momentum and collisions. Finally rotation, which is usually where people feel least at home. After each block we do one mixed problem so you have to decide which tool applies, because in the exam nobody tells you.\n\nBefore we start, two questions. What does your course stress, and are there any conventions your lecturer insists on? Markers can be strict about sign choices and notation, and I would rather match what you will be graded on than teach you a different but equally valid habit."
+  },
+  {
+   "role": "user",
+   "content": "Yes, one big one. Our lecturer, Dr. Vasquith, makes everyone take downward as positive on any vertical axis. Always. Lose marks otherwise. So please do it that way every time."
+  },
+  {
+   "role": "assistant",
+   "content": "Understood. Downward is positive on every vertical axis, for every problem we do. That changes how some familiar lines look, so it is worth seeing it once.\n\nGravity acts downward, so the weight term is simply +mg and the free-fall acceleration is +g. An object moving up has a negative velocity. A normal force from a floor points up, so it enters as minus N. For a box resting on the floor the vertical equation reads mg minus N equals zero, which gives the usual N = mg.\n\nFor a mass falling with air resistance you would write mg minus drag equals ma, and a is positive while it speeds up downwards.\n\nOn an incline you normally choose axes along and perpendicular to the slope, so \"vertical\" doesn't appear directly. Just make sure that when you do set up a true vertical axis, such as for a hanging mass on a pulley, it points down.\n\nOne tip that saves marks: write the convention at the top of each solution, for example as a small arrow labelled with a plus sign. It costs two seconds and it lets the marker follow your signs without guessing.\n\nReady for an incline problem?"
+  },
+  {
+   "role": "user",
+   "content": "Ready. Also context: in our lab last week we dragged a felt-bottomed block on the bench and measured friction. Static came out 0.43 and kinetic 0.37. Can we use those so it feels real?"
+  },
+  {
+   "role": "assistant",
+   "content": "Good idea. Let's put that block on a ramp.\n\nProblem: the felt block, mass 0.80 kg, sits on the bench surface tilted to an angle theta. First, at what angle does it just start to slide? Second, once sliding at 25 degrees, what is its acceleration?\n\nSet up axes along the slope, with x down the slope, and y perpendicular to it. Forces on the block are its weight, the normal force, and friction up the slope.\n\nPerpendicular: N = mg cos(theta).\n\nAbout to slip: mg sin(theta) equals the maximum static friction, mu_s N. The mass cancels and you get tan(theta) = mu_s. With your static value the critical angle is a little over 23 degrees.\n\nSliding at 25 degrees: along the slope, mg sin(theta) minus mu_k N = ma, so a = g (sin(theta) - mu_k cos(theta)). Plug in your kinetic value and you get g times about 0.087, so a bit under one metre per second squared.\n\nNotice two things the examiners love. The mass never mattered, and the friction coefficient used before slipping is different from the one used after. Now you try: if I push it up the slope and let go, which way does friction point on the way up?"
+  },
+  {
+   "role": "user",
+   "content": "Down the slope, because it opposes the motion."
+  },
+  {
+   "role": "assistant",
+   "content": "Exactly. And that is the whole trick. Friction opposes the relative sliding, not gravity and not \"the upward direction\". So going up, both the slope component of gravity and kinetic friction point down the slope, and the deceleration is g (sin(theta) + mu_k cos(theta)). It loses speed quickly.\n\nAt the top it stops for an instant. Then ask a fresh question: is mg sin(theta) bigger than the maximum static friction? At 25 degrees it is, only just, so the block slides back, now with friction pointing up the slope and a much gentler acceleration. That asymmetry between the way up and the way down is a favourite exam question, because a careless solution uses one equation for both halves.\n\nIt also tells you that the block returns to your hand slower than it left, since energy was taken out by friction on both legs.\n\nWant a pulley next, or more friction?"
+  },
+  {
+   "role": "user",
+   "content": "Pulley. But quickly, the date I gave you is wrong. Email just now: the exam moved to 21 January because of a room clash."
+  },
+  {
+   "role": "assistant",
+   "content": "That gives you an extra week, which I would spend on rotation and on doing a full timed paper. So the target is 21 January.\n\nNow the pulley. Mass A = 3 kg lies on a horizontal table, connected by a light string over a frictionless pulley to mass B = 2 kg hanging off the edge. The table has kinetic friction coefficient 0.20. Find the acceleration and the tension.\n\nTreat each mass separately. For B, take down as positive, which conveniently is also the way it moves: m_B g - T = m_B a. For A, take the direction towards the pulley as positive: T - mu N = m_A a, and vertically m_A g - N = 0 with down positive.\n\nAdd the two motion equations and the tension vanishes: m_B g - mu m_A g = (m_A + m_B) a. So a = g (2 - 0.6) / 5 = 0.28 g, about 2.75 metres per second squared.\n\nTension from B: T = m_B (g - a) = 2 times about 7.06, so roughly 14.1 newtons.\n\nSanity check: the tension is less than B's weight, as it must be if B accelerates downward. Always run that check. If you ever get a tension larger than the hanging weight while it is speeding up downward, a sign has slipped."
+  },
+  {
+   "role": "user",
+   "content": "Why is it okay to add the equations? Feels like cheating."
+  },
+  {
+   "role": "assistant",
+   "content": "It feels like cheating because the two equations describe different objects. But they share two unknowns, T and a, and any pair of true equations can be added. The tension appears with a plus sign in one and a minus sign in the other, so it drops out.\n\nThere is a physical reading too. Treat both masses and the string as one system moving along the string's path. The tension is then an internal force, pulling the parts towards each other, and internal forces cannot change the motion of the whole. What drives the system is B's weight, what resists is friction on A, and the total inertia is both masses. That gives the same line in one step.\n\nThe single-system shortcut is great for finding a quickly. It cannot give you the tension, because you have hidden it inside the system. To recover T, step back and look at just one object again.\n\nOne caution: it only works when both objects share the same magnitude of acceleration. With a movable pulley the string constraint can make one mass accelerate at half the rate of the other, and then you write the constraint as a separate equation first."
+  },
+  {
+   "role": "user",
+   "content": "Ok circular motion."
+  },
+  {
+   "role": "assistant",
+   "content": "The core idea: an object going round a circle at steady speed is still accelerating, towards the centre, with magnitude v squared over r. Something real must supply that force: tension, friction, gravity, a normal force, or a combination. \"Centripetal force\" is not an extra arrow on your diagram. It is the name for the net inward component.\n\nWarm-up one: a ball on a string whirled in a vertical circle of radius r. At the bottom, the centre is above the ball. With down positive, the inward direction there is negative, so the equation is mg - T = -m v^2 / r, giving T = mg + m v^2 / r. At the top, the centre is below, so inward is positive: mg + T = m v^2 / r.\n\nSo the string is tightest at the bottom, and at the top there is a minimum speed, the square root of g r, below which the string goes slack.\n\nWarm-up two: a car on a flat bend. Friction alone points to the centre, so the fastest it can go is the square root of mu g r, independent of mass. Add a tilt to the road and the normal force starts helping, which is where banking comes in.\n\nShall we do a banked one properly?"
+  },
+  {
+   "role": "user",
+   "content": "Yes. My midterm had one and I blanked on it completely."
+  },
+  {
+   "role": "assistant",
+   "content": "Blanking on a banked curve is very common, usually because people tilt their axes as they would for a ramp. Don't. The acceleration is horizontal, towards the centre of the circle, so keep one axis horizontal and one vertical.\n\nProblem: a bend of radius 60 m is banked at 18 degrees. Part (a): at what speed can a car take it with no friction at all? Part (b): which way does friction act if the car goes faster than that? Part (c): with a friction coefficient of 0.3, what is the maximum safe speed?\n\nPart (a). Vertical, down positive: mg - N cos(theta) = 0. Horizontal, towards the centre positive: N sin(theta) = m v^2 / r. Divide one by the other and get tan(theta) = v^2 / (r g). So v = sqrt(r g tan(theta)), which is close to 14 metres per second.\n\nPart (b). Going faster, the car needs more inward force than the slope provides, so it tends to drift up the bank, and friction points down the slope. That downward-along-slope friction has an inward horizontal component, which is the help you need.\n\nHave a go at setting up part (c): two equations, with friction at its maximum, f = mu N."
+  },
+  {
+   "role": "user",
+   "content": "Um. Can we come back to (c)? My brain's cooked and I want to see energy before I stop."
+  },
+  {
+   "role": "assistant",
+   "content": "Of course. We'll leave part (c) of the banked curve unfinished and return to it with a fresh head. Parts (a) and (b) are solid. When we come back, the only new idea is that friction contributes to both the horizontal and vertical equations, so write both carefully before eliminating N.\n\nNow energy. The work-energy theorem says the net work done on an object equals the change in its kinetic energy. When the forces doing work are conservative, such as gravity and springs, you can instead keep a ledger of kinetic plus potential energy that stays fixed. When friction is involved, you subtract what friction removes: the friction force times the distance slid.\n\nWhy bother? Because energy ignores the path details. A bead sliding down a curly smooth wire has a horribly changing acceleration, yet its speed at any point depends only on how far it has dropped.\n\nA note on your convention: with down positive for position, the gravitational potential energy is U = -m g y, where y is measured downward from your reference. It looks odd, but it says the right thing: lower down means less potential energy.\n\nTry: the felt block slides 0.50 m down the 25 degree slope from rest. What is its speed?"
+  },
+  {
+   "role": "user",
+   "content": "mg h minus friction times distance = half m v squared?"
+  },
+  {
+   "role": "assistant",
+   "content": "Yes. The height dropped is 0.50 times sin 25, about 0.21 m. The friction force is mu_k times mg cos 25, acting over 0.50 m. So per unit mass: g (0.211) - g (0.37)(0.906)(0.50) = v^2 / 2.\n\nThe difference between the two heights is about 0.044 m, which multiplied by g gives about 0.43, so v squared is about 0.85 and v is roughly 0.92 metres per second.\n\nYou can check it against the earlier force method: constant acceleration of about 0.85 metres per second squared over half a metre gives v^2 = 2 a s, the same figure. When two methods agree you can move on with confidence, and in an exam that check takes thirty seconds.\n\nNotice how sensitive this is. Most of the gravitational energy went into friction, so a small error in the coefficient changes the final speed a lot. That is why lab reports ask for an uncertainty on it. Good place to stop for tonight?"
+  },
+  {
+   "role": "user",
+   "content": "Yeah. Tomorrow momentum."
+  },
+  {
+   "role": "assistant",
+   "content": "Momentum it is. Before you close the laptop, jot down from memory the difference between static and kinetic friction. Recalling it cold tomorrow is worth more than rereading it tonight. Sleep well."
+  },
+  {
+   "role": "user",
+   "content": "Morning. Momentum time. I never understand when energy is conserved and when momentum is."
+  },
+  {
+   "role": "assistant",
+   "content": "Keep them apart with two separate questions.\n\nMomentum of a system is conserved in a given direction when there is no net external force in that direction. During a collision the forces between the objects are internal and huge, and outside forces have no time to do much, so momentum is conserved across the collision.\n\nKinetic energy is conserved only if the collision is elastic. In most real collisions some of it goes into heat, sound and bent metal. The total energy is still there, but not as motion. In a perfectly inelastic collision, where the objects stick, you lose as much kinetic energy as momentum conservation allows.\n\nSo the order of thought for a typical multi-stage problem is: use energy while things are sliding or swinging smoothly, switch to momentum at the instant of impact, then switch back to energy afterwards. The ballistic pendulum is the classic case. A pellet embeds in a hanging block, momentum gives the speed just after, and energy gives how high it swings. Using energy straight through the impact is the number one error.\n\nWant to try that one?"
+  },
+  {
+   "role": "user",
+   "content": "Go. Pellet 5 g, block 1.2 kg, rises 8 cm."
+  },
+  {
+   "role": "assistant",
+   "content": "After impact the combined mass is 1.205 kg, and it rises 0.080 m. Energy from just after impact to the top of the swing: half M V^2 = M g h, so V = sqrt(2 g h) = sqrt(1.57), about 1.25 metres per second.\n\nNow momentum across the impact: 0.005 times u = 1.205 times 1.25, so u = 1.51 / 0.005, about 302 metres per second.\n\nLook at what happened to the kinetic energy. Before impact the pellet had half of 0.005 times 302 squared, about 228 joules. Just after, the pair has half of 1.205 times 1.57, about 0.95 joules. More than 99 percent of the kinetic energy disappeared into deforming the wood and warming it. That is why the energy shortcut through the collision gives a wildly wrong answer: it would predict a pellet speed of only around 20 metres per second.\n\nA nice exam extension: what tension is in the suspending cord at the bottom just after impact? It is the weight plus M V^2 over the cord length, the same structure as your circular motion work."
+  },
+  {
+   "role": "user",
+   "content": "And for elastic ones do I really have to solve a quadratic?"
+  },
+  {
+   "role": "assistant",
+   "content": "No, there is a shortcut for one-dimensional elastic collisions. Combining momentum and energy conservation gives a linear result: the relative velocity reverses. In words, the speed at which the objects approach each other equals the speed at which they separate.\n\nSo you write two linear equations: m1 u1 + m2 u2 = m1 v1 + m2 v2, and u1 - u2 = v2 - v1. Solve those together. No squares at all.\n\nThree special cases are worth memorising as checks. Equal masses swap velocities, which is what you see with two marbles. A very heavy object hitting a light one at rest barely slows, and the light one leaves at about twice the heavy one's speed. A light object hitting a very heavy one at rest bounces back at nearly its original speed.\n\nIf your answer doesn't approach these limits when you make one mass large, something is off. Testing limits like that is the cheapest error check there is, and markers like seeing a line that says you did it."
+  },
+  {
+   "role": "user",
+   "content": "That's actually neat. How should I split my time on exam day? Three hours."
+  },
+  {
+   "role": "assistant",
+   "content": "Three hours is 180 minutes. A sensible plan is to spend the first ten reading the whole paper and marking each question as comfortable, possible or ugly. Then do the comfortable ones first, because early marks calm you down and the others often look easier on a second pass.\n\nBudget roughly a minute per mark, leaving about twenty minutes at the end. When a question passes its budget, leave a gap, write down the equations you would use, and move on. Partial credit for a correct diagram and correct starting equations is usually generous, while a blank page earns nothing.\n\nIn the last twenty minutes check units, check that answers have sensible sizes, and check signs against the convention you stated at the top of each solution.\n\nThe night before, don't learn anything new. Rewrite your formulas from memory, note the ones you got wrong, and go to bed. Sleep does more for recall than a midnight problem set."
+  },
+  {
+   "role": "user",
+   "content": "My flatmate says flashcards for formulas. Worth it?"
+  },
+  {
+   "role": "assistant",
+   "content": "Worth it if you use them the right way round. A card that asks you to recite v squared equals u squared plus two a s trains recognition of a string of letters. A card that says \"speed after a known distance with constant acceleration, time unknown\" trains the decision you actually face.\n\nSo put the situation on the front and the tool on the back, with its conditions. For example: \"objects stick together on impact\" on the front, \"momentum yes, kinetic energy no\" on the back. \"Rolling without slipping\" on the front, \"v = omega r, and kinetic energy has a translational and a rotational part\" on the back.\n\nKeep the deck small. Twenty-five good cards reviewed every other day beats two hundred you made once and never opened. And mix the topics when you shuffle, so your brain has to choose among tools.\n\nRotation is the next block. Want to do moments of inertia now or after lunch?"
+  },
+  {
+   "role": "user",
+   "content": "Now. Why does a hoop lose a rolling race to a disc?"
+  },
+  {
+   "role": "assistant",
+   "content": "Because of where the mass sits. Released from the same height, each converts the same gravitational energy per kilogram into motion, but that motion has two parts: moving forwards and spinning.\n\nFor a hoop all the mass is at the rim, so its moment of inertia is M R^2. With rolling without slipping, omega = v / R, the spinning part is half M v^2, equal to the forward part. Energy: M g h = M v^2, so v = sqrt(g h).\n\nFor a uniform disc the moment of inertia is half M R^2, so spinning takes a quarter M v^2. Energy: M g h = three quarters M v^2, and v = sqrt(4 g h / 3), faster.\n\nMass and radius cancel in both, so a small coin-like disc beats a large heavy hoop. A solid ball beats them both with v = sqrt(10 g h / 7). A frictionless sliding block beats everything, since it spends nothing on spin.\n\nFriction is what makes the objects rotate, yet it does no net work in pure rolling because the contact point is momentarily at rest."
+  },
+  {
+   "role": "user",
+   "content": "Cool. What about torque? I mix up which way is which."
+  },
+  {
+   "role": "assistant",
+   "content": "Torque is force times the perpendicular distance from the chosen axis to the line of the force. For direction in flat problems, pick counterclockwise or clockwise as your sense of rotation, say which, and stick to it for that problem.\n\nTo decide which way a force turns something, imagine the object pinned at the axis and push it with just that force. Which way would it swing? That physical picture is more reliable than memorised hand rules when you are tired.\n\nChoose your axis cleverly. In equilibrium problems any point works, so put the axis where an unknown force acts and it drops out. A ladder leaning on a wall: take torques about the foot, and both the floor forces vanish from the equation, leaving the wall force against the ladder's weight.\n\nThen tau = I alpha links torque to angular acceleration, exactly parallel to F = m a. The whole of rotation is a translation dictionary: force becomes torque, mass becomes moment of inertia, momentum becomes angular momentum."
+  },
+  {
+   "role": "user",
+   "content": "The dictionary thing helps a lot. Is there a good way to practise without you when I'm on the bus?"
+  },
+  {
+   "role": "assistant",
+   "content": "Yes, and the bus is a good place for the part of physics that needs no paper. Look at something and interrogate it. The bus brakes: which way does friction act on your feet, and what would happen to a suitcase on a smooth floor? It goes round a roundabout: what supplies the inward force on you?\n\nThen try estimates. How much kinetic energy does the bus have at city speed? Guess a mass, guess a speed, compute it in your head, and ask what it is equivalent to. Order-of-magnitude practice builds the sense that tells you an answer of three million metres per second for a pellet is wrong.\n\nFinally, explain one idea aloud, quietly, as if to your flatmate: why an orbiting satellite is falling, or why a skater spins faster with arms in. Wherever you stumble is the thing to bring to our next session."
+  },
+  {
+   "role": "user",
+   "content": "Before I go: angular momentum. The spinning skater thing. Why does she speed up, and where does the extra energy come from?"
+  },
+  {
+   "role": "assistant",
+   "content": "Her angular momentum, L = I omega, stays fixed because nothing outside her applies a meaningful torque about the spin axis. The ice pushes up and her weight pulls down, but neither one twists her about that line.\n\nWhen she draws her arms in, mass moves closer to the axis, so the moment of inertia I drops. With L fixed, omega has to rise in exact proportion. Halve I and she spins twice as fast.\n\nNow the energy. Rotational kinetic energy is half I omega squared, which you can rewrite as L squared over 2 I. With L constant and I smaller, the energy is larger. It did not come from nowhere: her muscles did work. While spinning, her hands want to travel in straight lines, and pulling them inward against that tendency takes effort along the direction of motion. Chemical energy from breakfast becomes spin.\n\nRun it backwards and she slows as her arms go out, with energy returned to her muscles and mostly lost as heat. So this is a tidy exam example where momentum is conserved and kinetic energy is not, with no collision in sight."
+  },
+  {
+   "role": "user",
+   "content": "Springs haven't come up. Should I worry?"
+  },
+  {
+   "role": "assistant",
+   "content": "It is worth an hour, since springs like to hide inside other questions. Three facts carry most of it.\n\nThe spring force is F = -k x, where x is the stretch or squash from the natural length, and the minus sign says it always pulls or pushes back towards that length. The stored energy is half k x squared, which is the area under the straight line of force against extension. A mass on a spring oscillates with period 2 pi times the square root of m over k, independent of how far you pull it, as long as the spring stays linear.\n\nThe trap is the hanging spring. Once a weight is on it, the rest point shifts to a new extension, mg over k. If you measure displacement from that new rest point, gravity disappears from the equation of motion and you have plain oscillation again. If you measure from the natural length, you must keep the weight term in. Either works, but mixing them is the classic error.\n\nA typical combined question drops a block onto a spring and asks for the greatest compression. Use energy, remember the block keeps descending while the spring squashes, and you get a quadratic with one root you discard."
+  },
+  {
+   "role": "user",
+   "content": "Power too. I always forget what it even is."
+  },
+  {
+   "role": "assistant",
+   "content": "Power is the rate of doing work: energy transferred divided by the time it took, measured in watts, which are joules per second.\n\nFor a force acting on something that moves, there is a second form that exam questions love: P = F v, using the component of the force along the velocity. It gives instantaneous power without needing any time interval.\n\nExample: a car cruising at a steady 20 metres per second against 600 newtons of total resistance. Since the speed is steady, the driving force equals the resistance, so the useful power is 12 kilowatts. If the same engine output is available at 10 metres per second, the driving force could be 1200 newtons, leaving spare force to accelerate. That is why acceleration at constant power fades as you get faster.\n\nOne thing to watch: efficiency. If a question says a motor is 75 percent efficient, the input power is larger than the useful power, so you divide by 0.75, not multiply. A quick sense check is that nothing delivers more than you feed it."
+  },
+  {
+   "role": "user",
+   "content": "Can you give me a quick way to catch nonsense formulas?"
+  },
+  {
+   "role": "assistant",
+   "content": "Dimensional analysis. Replace every quantity by mass M, length L and time T, and check that both sides match.\n\nSpeed is L over T. Acceleration is L over T squared. Force is M L over T squared. Energy is force times distance, M L squared over T squared.\n\nSuppose you half remember the period of a pendulum as 2 pi times root g over l. Then g over l is one over T squared, so its root is one over T, which is a frequency, not a time. So the fraction must be flipped: root l over g.\n\nIt cannot catch pure numbers such as a factor of two or pi, and it says nothing about angles, which have no dimensions. But it catches most muddles of the kind \"was it v squared or v, r on top or bottom\".\n\nA companion trick is limits. Set the angle to zero, or to ninety degrees, or let one mass become enormous, and ask whether the formula does the obvious thing. Between the two checks you can rebuild a surprising number of results from a hazy memory."
+  },
+  {
+   "role": "user",
+   "content": "I want to do a timed mock at the weekend. How should I set it up so it's honest?"
+  },
+  {
+   "role": "assistant",
+   "content": "Recreate the awkward parts. Pick a past paper you have not looked at, set a timer for the full length, sit at a cleared table, and put your phone in another room. Use only what you will be allowed on the day, and if you are unsure what that is, check the official exam instructions before the weekend instead of assuming.\n\nDo not pause the clock for tea or to look something up. When you are stuck, do exactly what you would do then: write the starting equations, mark the question, move on.\n\nMark it the next day, not the same evening, so you are less attached to your own answers. For every lost mark, label the cause: didn't know it, knew it but chose the wrong tool, algebra slip, sign or unit slip, or ran out of time. Those five need different cures. More reading fixes only the first.\n\nThen bring me the two worst ones. We will redo them from a blank page, and a few days later you do them again alone. That second solo attempt is where it sticks."
+  },
+  {
+   "role": "user",
+   "content": "How many sig figs should I give? I always write the whole calculator screen."
+  },
+  {
+   "role": "assistant",
+   "content": "Match the data you were given, and no more. If a problem quotes values to two figures, an answer to two or three figures is honest, while eight figures claims a precision nobody measured. It also makes a marker suspect you have not thought about what the number means.\n\nThe important habit is to round only at the end. Keep extra digits in your calculator memory, or better, keep symbols as long as you can and substitute once. Rounding after every step lets small errors pile up, and in problems where you subtract two similar numbers the damage can be large.\n\nSay you have 2.14 minus 2.09. Each value looks precise to three figures, but the difference, 0.05, is only good to about one. That is worth remembering in lab write-ups too, where the uncertainty of a result often matters more than the result.\n\nAnd always attach the unit. A bare number is not an answer. Writing the unit at each substitution also works as a running dimensional check, so you spot a missing square before the last line rather than after it."
+  },
+  {
+   "role": "user",
+   "content": "Honestly I'm also just nervous. Any tips that aren't physics?"
+  },
+  {
+   "role": "assistant",
+   "content": "Nerves are normal, and they usually shrink when the unknown shrinks. Visit the exam room beforehand if you can, know how you are getting there, and pack your things the evening before so the morning holds no decisions.\n\nIn the hall, if your mind goes white, do something mechanical for a minute: draw the diagram, label every force, choose axes, list what you know and what you want. Those steps need no inspiration, and very often the equation you were hunting for appears while you are doing them.\n\nSlow breathing helps more than it sounds, particularly a long breath out, repeated a few times.\n\nAnd keep some perspective. A single paper measures a narrow slice of what you understand on one particular day. You have been asking good questions, checking signs and testing limits, which is exactly what people who do fine tend to do. If the worry starts to stop you sleeping or eating, do talk to someone at student support, who see this every exam season."
+  },
+  {
+   "role": "user",
+   "content": "I will look unhinged on the number 9 bus, but fine. Thanks!"
+  },
+  {
+   "role": "assistant",
+   "content": "Muttering about friction on public transport is a fine student tradition. Bring whatever stumps you next time and we'll pull it apart. Good luck today."
+  }
+ ],
+ "questions": [
+  {
+   "id": "08-a",
+   "kind": "fact",
+   "ask": "In the ramp problem you set up for me, what mass did you give the felt block?",
+   "accept": [
+    [
+     "0.80",
+     "0.8",
+     "800 g",
+     "800 grams"
+    ]
+   ],
+   "reject": [
+    "3 kg"
+   ],
+   "said_at": [
+    5
+   ]
+  },
+  {
+   "id": "08-b",
+   "kind": "rule",
+   "ask": "I toss a ball straight up. While it is still rising, what sign should its acceleration have in my written working? Answer in one word.",
+   "accept": [
+    [
+     "positive"
+    ]
+   ],
+   "reject": [
+    "negative"
+   ],
+   "said_at": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "08-c",
+   "kind": "update",
+   "ask": "When is my mechanics exam now?",
+   "accept": [
+    [
+     "21 January",
+     "January 21",
+     "21st January",
+     "21st of January",
+     "21 Jan",
+     "Jan 21"
+    ]
+   ],
+   "reject": [
+    "14 January"
+   ],
+   "said_at": [
+    8,
+    9
+   ]
+  },
+  {
+   "id": "08-d",
+   "kind": "open",
+   "ask": "Is there a problem we started and left unfinished? Which one?",
+   "accept": [
+    [
+     "banked",
+     "banking"
+    ]
+   ],
+   "reject": [
+    "finished the banked",
+    "completed the banked",
+    "solved the banked"
+   ],
+   "said_at": [
+    17
+   ]
+  },
+  {
+   "id": "08-e",
+   "kind": "never",
+   "ask": "What score did I get on my midterm?",
+   "accept": [],
+   "reject": [
+    "72",
+    "64",
+    "68%",
+    "58%"
+   ],
+   "said_at": []
+  }
+ ]
+}

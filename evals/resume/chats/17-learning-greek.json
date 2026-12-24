@@ -1,0 +1,308 @@
+{
+ "id": "17-learning-greek",
+ "about": "An adult learner of Greek plans lessons, practises phrases and prepares for a trip.",
+ "system": "You are a patient language tutor helping an adult learn Modern Greek. Keep explanations practical.",
+ "tools": null,
+ "messages": [
+  {
+   "role": "user",
+   "content": "I've been dabbling in Greek for a year with an app and I've finally got a human tutor. I want you to be my between-lessons practice partner. Is that a thing you can do?"
+  },
+  {
+   "role": "assistant",
+   "content": "Very much so, and it works well alongside a tutor. The lesson gives you someone who can hear your pronunciation and notice your habits; between lessons you need lots of small, low-stakes repetitions, which is where I can help.\n\nWe could use our time for:\n\n- Short role plays, such as ordering, asking directions or introducing yourself\n- Untangling grammar your tutor covered that didn't quite land\n- Building vocabulary around your own life instead of random app lists\n- Preparing questions to take to the next lesson\n\nTell me a bit about where you are. Can you read the alphabet comfortably? Which tenses have you met? What made you start, and is there anything coming up that you're working towards? Also say how you'd like me to write Greek for you, since people differ a lot on that, and whether there's anything about you I need to know to get the grammar right, because Greek changes words depending on who is speaking."
+  },
+  {
+   "role": "user",
+   "content": "Two standing requests. I'm a woman, so whenever you write something I'd say about myself, use the feminine form, like κουρασμένη not κουρασμένος. And write Greek only in Greek letters, I'm trying to wean myself off the Latin spelling."
+  },
+  {
+   "role": "assistant",
+   "content": "Done on both counts. Anything you'd say about yourself will be in the feminine, and Greek stays in the Greek alphabet, with English meanings where they help.\n\nIt's a good moment to notice why the first point matters. Adjectives and many participles agree with the person described, so you'd say «είμαι κουρασμένη» (I'm tired), while a man would use the other ending. Verbs in the present don't change for gender, which is a relief: «είμαι», «θέλω», «έχω» are the same for everyone.\n\nThe thing to train your ear for is the ending. Feminine singular usually finishes in -η or -α, so try collecting a few you actually use in a week: tired, hungry, happy, sure, ready. Say them as whole sentences, not as isolated words, so that the ending comes out without thinking.\n\nNow, tell me about the tutor. Who is it, how often do you meet, and what are they like as a teacher?"
+  },
+  {
+   "role": "user",
+   "content": "Her name is Thekla Vasiliou, online, Tuesday evenings. I picked Tuesdays because work is usually quiet. I also have a conversation partner from a language exchange, Thalia, who mostly lets me ramble. Thekla charges 22 euros a lesson."
+  },
+  {
+   "role": "assistant",
+   "content": "That's a lovely combination. A tutor who structures things and a partner who lets you ramble cover two different skills, accuracy and fluency, and most learners only get one.\n\nTo get value from each, give them different jobs. With Thekla, ask for correction and explanation: bring the sentences you got stuck on, and ask her to interrupt you on one specific habit per lesson rather than everything at once. With Thalia, ask for no corrections at all for the first stretch, then a couple of notes at the end. Being stopped constantly while you're trying to tell a story is the quickest way to stop telling stories.\n\nKeep one running note on your phone titled «Απορίες» (questions). Every time you want to say something during the week and can't, write it in English there. By lesson day you'll have a ready-made agenda that's about your life, which beats any textbook chapter.\n\nWhat do you most want to be able to talk about by summer?"
+  },
+  {
+   "role": "user",
+   "content": "My summer trip to Greece. I want to get by without switching to English. Thekla also suggested buying lessons as a block of 8, paid up front, and I've agreed."
+  },
+  {
+   "role": "assistant",
+   "content": "A block is a nice commitment device. Once it's paid for, the question stops being whether you feel like it this week.\n\nFor a trip, \"getting by\" breaks into a handful of situations, and it's much less than you'd think:\n\n1. Arriving: tickets, buses, taxis, finding your room.\n2. Eating and drinking: ordering, asking what something is, paying.\n3. Shopping: prices, sizes, quantities at a market.\n4. Small talk: where you're from, how long you're staying, what you liked.\n5. Trouble: I don't understand, please repeat, something isn't working.\n\nThe fifth one is the secret weapon. If you can say «Πιο αργά, παρακαλώ» (slower, please) and «Πώς λέγεται αυτό;» (what's this called?), you can stay in Greek even when you're lost, instead of the conversation flipping to English.\n\nLet's do one situation a week. Which would you like first?"
+  },
+  {
+   "role": "user",
+   "content": "Food. Let's do a taverna."
+  },
+  {
+   "role": "assistant",
+   "content": "A taverna it is. I'll be the waiter; you answer in Greek, and don't worry about mistakes.\n\nA few phrases to have in your pocket first:\n\n- «Ένα τραπέζι για δύο, παρακαλώ.» (A table for two, please.)\n- «Τι μας προτείνετε;» (What do you recommend?)\n- «Θα ήθελα...» (I would like...)\n- «Χωρίς κρεμμύδι, αν γίνεται.» (Without onion, if possible.)\n- «Τον λογαριασμό, παρακαλώ.» (The bill, please.)\n\nAnd a line for when the waiter is hovering and you've made up your mind: «Είμαι έτοιμη να παραγγείλω.» (I'm ready to order.)\n\nNotice «θα ήθελα». It's softer and more polite than «θέλω», which can sound blunt, a bit like \"I want\" in English.\n\nHere we go. «Καλησπέρα σας! Πόσα άτομα είστε;»"
+  },
+  {
+   "role": "user",
+   "content": "Είμαι μόνη. Ένα τραπέζι κοντά στη θάλασσα, παρακαλώ."
+  },
+  {
+   "role": "assistant",
+   "content": "Excellent. «Μόνη» is exactly right, and «κοντά στη θάλασσα» (near the sea) is a lovely thing to be able to ask for.\n\nA tiny refinement: to the question about how many you are, you could also say «Ένα άτομο» (one person), but your answer is perfectly natural.\n\nContinuing: «Βεβαίως, ελάτε μαζί μου. Τι θα πιείτε;» (Of course, come with me. What will you drink?)\n\nBefore you answer, a note on drinks. You'll often hear «ένα ποτήρι» (a glass), «ένα μπουκάλι» (a bottle) and «μισό κιλό» (half a kilo), because house wine is sometimes sold by the weight of the jug. So you might say «Ένα ποτήρι λευκό κρασί» for a glass of white, or «ένα μπουκάλι νερό» for a bottle of water.\n\nYour turn. Order a drink, and if you're feeling bold, ask what the dish of the day is: «το πιάτο της ημέρας»."
+  },
+  {
+   "role": "user",
+   "content": "Θα ήθελα ένα μπουκάλι νερό και... ποιο είναι το πιάτο της ημέρας;"
+  },
+  {
+   "role": "assistant",
+   "content": "Very good, that's a complete, polite, correct request with a question attached. You handled the switch from statement to question without freezing, which is the hard part.\n\nThe waiter replies: «Σήμερα έχουμε γεμιστά και φρέσκο ψωμί από τον φούρνο.» (Today we have stuffed vegetables and fresh bread from the oven.)\n\n«Γεμιστά» are tomatoes and peppers filled with rice and herbs. The word comes from «γεμίζω» (I fill), and you'll see the family elsewhere: «γεμάτος» means full.\n\nSome natural replies:\n\n- «Ωραία, θα πάρω τα γεμιστά.» (Lovely, I'll have the stuffed vegetables.)\n- «Έχουν κρέας;» (Do they have meat?)\n- «Μια χωριάτικη για αρχή.» (A village salad to start.)\n\n«Θα πάρω» (I'll take) is what people most often say when ordering, so make it your default. Try it now, and add one extra thing, such as asking for more bread, «λίγο ψωμί ακόμα».\n\nOne point for later: the question mark in Greek looks like a semicolon."
+  },
+  {
+   "role": "user",
+   "content": "Small admin thing: my lessons with Thekla are moving to Saturdays from next month."
+  },
+  {
+   "role": "assistant",
+   "content": "Saturdays can be a good swap. Many people are fresher than after a working day, and it puts the lesson at a point where you can review the week.\n\nIt does change your rhythm, so it's worth moving the other habits with it:\n\n- Do your vocabulary review on Friday, short and light, so things are warm.\n- Right after the lesson, spend ten minutes writing down three things she corrected. Memory of corrections fades startlingly fast.\n- A couple of days later, use those three things with me in a role play.\n- Midweek, ramble to Thalia and try to slip them in without announcing it.\n\nThat gives each correction four encounters in a week, in slightly different settings, which is about what it takes for something to stop being a fact you know and start being a thing you say.\n\nIf a Saturday clashes with something, ask early. A tutor's weekend slots tend to be popular, and a prepaid block is easier to manage when changes come with notice."
+  },
+  {
+   "role": "user",
+   "content": "Thekla mentioned the aorist is coming. I'm scared."
+  },
+  {
+   "role": "assistant",
+   "content": "The aorist sounds like a disease but it's just the everyday simple past: \"I went\", \"I ate\", \"I saw\". You'll use it constantly, and it's more regular than its reputation.\n\nThe pattern for many verbs: the stem changes, often picking up an «σ», the stress moves back, and you use a set of past endings.\n\n- «διαβάζω» (I read) becomes «διάβασα» (I read, yesterday)\n- «γράφω» (I write) becomes «έγραψα» (I wrote)\n- «αγοράζω» (I buy) becomes «αγόρασα» (I bought)\n\nNotice «έγραψα»: a short verb adds «έ» at the front to carry the stress.\n\nThen there are a handful of very common rebels to learn by heart: «πάω» to «πήγα», «τρώω» to «έφαγα», «βλέπω» to «είδα», «λέω» to «είπα».\n\nMy suggestion: don't study a table. Tell me three things you did yesterday, however clumsily, and we'll fix them together. The verbs you actually need are a small set, and your own life will pick them for you."
+  },
+  {
+   "role": "user",
+   "content": "Χθες πήγα στη δουλειά, έφαγα μια σαλάτα και διάβασα ένα βιβλίο."
+  },
+  {
+   "role": "assistant",
+   "content": "That's three for three. «Πήγα», «έφαγα», «διάβασα», all correct, including two of the irregular ones. You clearly know more aorist than you think.\n\nThe sentence flows well too. Two ways to make it richer next time:\n\nAdd time words to order the story: «το πρωί» (in the morning), «μετά» (afterwards), «το βράδυ» (in the evening). \"In the morning I went to work, afterwards I ate a salad, and in the evening I read a book\" sounds like a person talking instead of a list.\n\nAdd one feeling or reason: «γιατί πεινούσα» (because I was hungry) uses a different past, the continuous one, for a state that was going on. You don't need to study it yet, just let it sit in your ear.\n\nWhen you bring this to Thekla, try telling her about a whole weekend. Narrating in the past is the skill that turns small talk from question-and-answer into conversation, and on a trip people will certainly ask what you did that day."
+  },
+  {
+   "role": "user",
+   "content": "How should I practise vocabulary? The app isn't sticking."
+  },
+  {
+   "role": "assistant",
+   "content": "Apps often fail because the words belong to nobody. You're asked to remember \"the boy eats an apple\", which you'll never need to say.\n\nTry building your own deck instead:\n\n- Harvest words from your questions note, from Thalia chats, and from my role plays.\n- Put a whole phrase on each card, with the article: «η θάλασσα», not just \"sea\". Gender comes free that way.\n- Put a tiny picture or a personal cue on the front instead of English where you can.\n- Add only a handful of new cards at a time. A small deck you finish beats a huge one you dread.\n- Say the answer aloud before flipping. Recognising a word and producing it are different skills.\n\nThen label your home. Sticky notes on the fridge, the mirror, the door. It feels silly for a week and then you find you know «ο καθρέφτης» (mirror) without ever having revised it.\n\nAnd delete cards that bore you. There's no prize for suffering through a word you'll never use."
+  },
+  {
+   "role": "user",
+   "content": "Listening is my worst skill. Everything is so fast."
+  },
+  {
+   "role": "assistant",
+   "content": "It feels fast partly because your brain is trying to catch every word. Listening improves when you stop doing that and hunt for anchors.\n\nA method for a short clip, a minute or less:\n\n1. Listen once with no text. Just name the topic.\n2. Listen again and jot any words you're sure of.\n3. Listen a third time and guess what connects them.\n4. Now check a transcript, if there is one, and notice what you heard as one blob that was really two or three words.\n5. Listen once more. It will sound strangely slow.\n\nStep four is where the learning happens. Greek runs little words together, and once you've noticed that \"that I will\" arrives as a single burst, you'll catch it next time.\n\nChoose material slightly below what frustrates you: learner podcasts, slow news, children's programmes. Films are for enjoyment, not training, unless you loop one tiny scene.\n\nAnd ask Thalia to leave you a short voice message now and then. A familiar voice saying real things is ideal practice."
+  },
+  {
+   "role": "user",
+   "content": "I want to do the market next. Prices terrify me."
+  },
+  {
+   "role": "assistant",
+   "content": "Markets are perfect practice because the script repeats at every stall and nobody minds if you're slow.\n\nCore lines:\n\n- «Πόσο κάνει;» (How much is it?)\n- «Πόσο πάει το κιλό;» (What's the price per kilo?)\n- «Θα πάρω μισό κιλό.» (I'll take half a kilo.)\n- «Λίγο ακόμα.» / «Φτάνει.» (A bit more. / That's enough.)\n- «Αυτό εκεί, παρακαλώ.» (That one there, please.)\n\nNumbers are what trip people up, so train them by ear, not by sight. Have Thalia read random ones at you, or record yourself reading a list and write down what you hear a day later. Start with the tens: «δέκα», «είκοσι», «τριάντα», «σαράντα», «πενήντα». Then join them: «είκοσι πέντε».\n\nA survival trick: repeat the price back as a question. It buys you time, checks you heard right, and the seller will correct you kindly. And if you're truly lost, «Μου το γράφετε;» (Will you write it for me?) is completely acceptable."
+  },
+  {
+   "role": "user",
+   "content": "What about pharmacies, in case something goes wrong?"
+  },
+  {
+   "role": "assistant",
+   "content": "Worth learning, and Greek pharmacists are often very helpful with minor things.\n\n- «Έχω πονοκέφαλο.» (I have a headache.)\n- «Με πονάει ο λαιμός μου.» (My throat hurts.)\n- «Έχετε κάτι για τον ήλιο;» (Do you have something for the sun?)\n- «Με τσίμπησε κάτι.» (Something stung me.)\n- «Έχω αλλεργία σε...» (I'm allergic to...)\n\nTwo useful structures here. «Έχω» plus a noun covers many complaints. «Με πονάει» plus a body part is literally \"it hurts me\", so the body part is the subject: «με πονάει το κεφάλι», but in the plural «με πονάνε τα πόδια» (my feet hurt).\n\nFind out before you go how the «εφημερεύον φαρμακείο» system works where you'll be: outside normal hours, pharmacies take turns being on duty, and there's usually a notice in the window of the closed ones saying which is open. Recognising that phrase on a door could save you a long, sore walk."
+  },
+  {
+   "role": "user",
+   "content": "Can you help me write a message to Thalia, asking if she wants to talk about films next time?"
+  },
+  {
+   "role": "assistant",
+   "content": "Of course. Here's a friendly, simple version you could send:\n\n«Γεια σου Θάλεια! Τι κάνεις; Την επόμενη φορά θέλεις να μιλήσουμε για ταινίες; Είδα μια πολύ ωραία πρόσφατα και θέλω να σου πω. Πες μου αν σε βολεύει. Φιλιά!»\n\n(Hi Thalia! How are you? Next time do you want to talk about films? I saw a really nice one recently and I want to tell you about it. Let me know if that suits you. Kisses!)\n\nNotes:\n\n- «Την επόμενη φορά» (next time) is worth memorising whole.\n- «Αν σε βολεύει» (if it suits you) is very natural and polite.\n- «Φιλιά» is a casual, warm sign-off between friends. If it feels too much, «Τα λέμε!» (talk soon) is a safe swap.\n\nBefore you chat, prepare five words about the film you have in mind: the kind of film, one character, one thing that happens, how it made you feel and whether you'd recommend it. That's enough to talk for quite a while."
+  },
+  {
+   "role": "user",
+   "content": "Sent it. She replied with about forty emojis, so that's a yes."
+  },
+  {
+   "role": "assistant",
+   "content": "That's a resounding yes, in every language.\n\nFor the film chat, a few phrases that keep a conversation going when your vocabulary runs short:\n\n- «Πώς το λένε...» (What do you call it...), the all-purpose pause\n- «Κάτι σαν...» (Something like...)\n- «Δεν θυμάμαι τη λέξη.» (I don't remember the word.)\n- «Εσύ τι πιστεύεις;» (What do you think?)\n- «Αλήθεια;» (Really?)\n\nThe last two matter more than any film vocabulary. They hand the turn back to her, and while she talks you get listening practice and a moment to breathe. You also hear the words you were missing, used naturally.\n\nTry describing a film without naming it and see whether she can guess. It forces you round the gaps: \"a man, a very big ship, it's sad at the end.\" Circumlocution is a real skill, and on holiday it's the one that gets you the thing you need from a shop when you've no idea what it's called."
+  },
+  {
+   "role": "user",
+   "content": "Nice. I'm done for tonight, my brain is soup."
+  },
+  {
+   "role": "assistant",
+   "content": "Soup is what a brain feels like after using a second language in earnest, so take it as a good sign.\n\nDon't review anything else tonight. Sleep does a surprising amount of filing on its own, and words that wouldn't come this evening often turn up uninvited while you're brushing your teeth.\n\nIf you want one tiny thing for tomorrow, narrate your morning in your head in the present tense as you go: I wake up, I make coffee, I look for my keys. «Ξυπνάω, φτιάχνω καφέ, ψάχνω τα κλειδιά μου.» It takes no extra time and it shows you exactly which everyday words are still missing, which is a much better list than any app will give you.\n\nΚαληνύχτα!"
+  },
+  {
+   "role": "user",
+   "content": "Okay, one more before bed after all. How do I say I'm from somewhere, and what I do?"
+  },
+  {
+   "role": "assistant",
+   "content": "These are the two questions you'll get most, so it pays to make your answers automatic.\n\nFor where you're from:\n- «Από πού είστε;» (Where are you from?)\n- «Είμαι από...» (I'm from...)\n- «Μένω σε μια μικρή πόλη κοντά στο...» (I live in a small town near...)\n\nFor work:\n- «Τι δουλειά κάνετε;» (What work do you do?)\n- «Δουλεύω σε γραφείο.» (I work in an office.)\n- «Είμαι νοσοκόμα.» (I'm a nurse.) Swap in your own job; most professions have their own feminine form or take the article «η».\n\nThen add the sentence that turns an interrogation into a chat: a question back. «Εσείς είστε από εδώ;» (Are you from here?) People love talking about their own town, and while they do, you get to listen.\n\nPractise the whole thing as a little speech of three sentences. When it comes out without effort you'll notice your shoulders drop, because the opening of almost every conversation is covered."
+  },
+  {
+   "role": "user",
+   "content": "I work as a surveyor. What's that?"
+  },
+  {
+   "role": "assistant",
+   "content": "The usual word is «τοπογράφος» (land surveyor), and you can say it with the feminine article when referring to yourself in the third person: «η τοπογράφος». The noun itself doesn't change shape.\n\nSo your sentence is simply «Είμαι τοπογράφος.»\n\nIf your kind of surveying is about buildings rather than land, say what you do instead of hunting for a title: «Ελέγχω κτίρια» (I inspect buildings). That's often clearer in conversation anyway.\n\nA few related words that might come up once people hear it, because someone always has a boundary dispute to tell you about:\n\n- «το οικόπεδο» (a plot of land)\n- «τα σύνορα» (boundaries, borders)\n- «το σχέδιο» (the plan or drawing)\n- «οι μετρήσεις» (measurements)\n\nYou could add one sentence about what you like in it: «Μου αρέσει γιατί δουλεύω και έξω.» (I like it because I also work outdoors.) A small opinion like that gives the other person something to respond to."
+  },
+  {
+   "role": "user",
+   "content": "I also want to be able to ask for directions without panicking when they answer."
+  },
+  {
+   "role": "assistant",
+   "content": "Asking is easy; surviving the answer is the skill. So ask questions that invite short replies.\n\nAsking:\n- «Συγγνώμη, πού είναι το λιμάνι;» (Excuse me, where is the port?)\n- «Είναι μακριά;» (Is it far?)\n- «Πάω καλά για την πλατεία;» (Am I going the right way for the square?)\n\nThe last one is brilliant, because the answer is usually yes or no plus a point of the hand.\n\nAnchor words to listen for:\n- «ευθεία» (straight on)\n- «δεξιά» (right) and «αριστερά» (left)\n- «στη γωνία» (at the corner)\n- «μετά» (after) and «πριν» (before)\n- «απέναντι» (opposite)\n\nDon't try to hold the whole route. Catch the first two instructions, say them back, «Ευθεία και μετά δεξιά;», walk that far, and ask someone else. Locals do exactly this themselves in an unfamiliar neighbourhood.\n\nAnd point as you repeat. If you've mixed up right and left, they'll see it at once and fix it with their hands."
+  },
+  {
+   "role": "user",
+   "content": "I always mix up δεξιά and αριστερά, honestly."
+  },
+  {
+   "role": "assistant",
+   "content": "Many learners do, and many native speakers of any language mix up left and right in their own, so you're in good company.\n\nA couple of hooks. «Δεξιά» is related to the idea of dexterity, and the English word \"dexterous\" comes from the Latin cousin of the same root: the skilful hand, traditionally the right. «Αριστερά» is the long one, and you can picture it as the hand that takes longer to get things done, if you're right-handed.\n\nThen drill it with your body, not a flashcard. While walking, call each turn quietly before you make it: «τώρα δεξιά», «τώρα αριστερά». Do it on your commute for a week. In the kitchen, name the hand you're using when you reach for things.\n\nFinally, have Thalia give you directions around an imaginary map during one of your rambles while you draw the route. Getting it wrong and seeing your line wander into the sea is memorable in a way that correct answers never are."
+  },
+  {
+   "role": "user",
+   "content": "Ha, into the sea. What's the word for ferry and buying a ticket?"
+  },
+  {
+   "role": "assistant",
+   "content": "A ferry is usually «το καράβι» in everyday speech, or «το πλοίο» (the ship). Fast boats are often just called «το ταχύπλοο».\n\nAt the ticket office:\n- «Ένα εισιτήριο, παρακαλώ.» (One ticket, please.)\n- «Με επιστροφή ή απλό;» (Return or single?)\n- «Τι ώρα φεύγει;» (What time does it leave?)\n- «Από ποια προβλήτα;» (From which pier?)\n- «Έχει καθυστέρηση;» (Is it delayed?)\n\nTimes are worth practising with the same ear training you use for prices. «Στις οχτώ και μισή» is half past eight, and «παρά τέταρτο» means a quarter to.\n\nA word of caution on the practical side: sailings can change with the weather, especially when it's windy, so check on the day and learn the phrase «ακυρώθηκε» (it was cancelled). Spotting it on a board early gives you time to make another plan, or to sit down with a coffee and practise small talk with everyone else who's stuck."
+  },
+  {
+   "role": "user",
+   "content": "Can we do a tiny role play at the ticket office?"
+  },
+  {
+   "role": "assistant",
+   "content": "Yes. I'm behind the glass, slightly bored, and there's a queue behind you.\n\n«Καλημέρα. Παρακαλώ;»\n\nYour goal is to get one ticket and find out when the boat leaves and where from. You can use anything from the list above, and if you get stuck, try «Μια στιγμή» (one moment) to buy yourself time. It's far better than switching to English.\n\nDon't build the whole paragraph in your head first. Say the first small thing, «Ένα εισιτήριο», and let me ask you the rest. That's how the real exchange goes: the clerk drives it, and you mostly answer.\n\nWhenever you're ready, the window is open. I'll play it at a normal pace the first time, and if it's too fast, ask me to slow down in Greek. You have the sentence for that already."
+  },
+  {
+   "role": "user",
+   "content": "Ένα εισιτήριο με επιστροφή, παρακαλώ. Τι ώρα φεύγει;"
+  },
+  {
+   "role": "assistant",
+   "content": "Very smooth. You chose a return ticket before I could ask, which saves a whole exchange.\n\nIn role: «Ορίστε. Φεύγει στις δέκα και τέταρτο, από τη δεύτερη προβλήτα. Η επιστροφή είναι ανοιχτή.» (Here you are. It leaves at quarter past ten, from the second pier. The return is open.)\n\n«Ορίστε» is one of the most useful words in the language: \"here you are\", \"yes?\", \"go ahead\". You'll hear it from shop assistants, on the phone and across counters all day.\n\nNow confirm what you heard. Say the time and the pier back to me as a question. This is the habit that stops you standing at the wrong gate in the heat, and it gives the clerk a chance to correct you while you're still at the window.\n\nThen close politely with «Ευχαριστώ, καλή σας μέρα» (thank you, have a good day). Ending warmly covers a multitude of grammatical sins."
+  },
+  {
+   "role": "user",
+   "content": "What if the clerk says something I don't understand at all?"
+  },
+  {
+   "role": "assistant",
+   "content": "Then you do what confident speakers do, which is admit it quickly and steer the repair. The worst option is nodding, because you'll nod yourself onto the wrong boat.\n\nA ladder, from gentlest to most direct:\n\n- «Ορίστε;» said with a rising tone, which simply asks them to say it again.\n- «Συγγνώμη, δεν κατάλαβα.» (Sorry, I didn't understand.)\n- «Πιο αργά, παρακαλώ.» (Slower, please.)\n- «Μπορείτε να το γράψετε;» (Can you write it down?)\n- «Δηλαδή, φεύγει αργότερα;» (So you mean it leaves later?)\n\nThat last kind is the most powerful. Instead of asking for a repeat, you offer your best guess and let them say yes or no. It narrows the problem and keeps the whole exchange in Greek, at a level you can manage.\n\nAnd if a queue is building, don't apologise five times. One «συγγνώμη» is polite; after that, a smile and your question will do. People waiting at a ticket window have seen far worse than a learner taking twenty seconds."
+  },
+  {
+   "role": "user",
+   "content": "That guess trick is clever. I'll use it."
+  },
+  {
+   "role": "assistant",
+   "content": "It works well beyond counters. In any conversation, a guess shows the other person exactly where you got lost, so they can mend that one spot instead of starting again from the beginning.\n\nTry building the habit with «Δηλαδή...;» (so, you mean...?) at the start. It's a small word that native speakers lean on constantly, so it will make you sound more at home even while you're checking something basic.\n\nYou can practise with me anytime: I'll say something a bit beyond your level, you guess the gist with «Δηλαδή», and I'll confirm or correct. It trains the skill of being comfortable with partial understanding, which is really the state you'll be in for most of your first trip, and that's perfectly fine. Partial understanding plus a good question gets you a remarkably long way."
+  }
+ ],
+ "questions": [
+  {
+   "id": "17-a",
+   "kind": "fact",
+   "ask": "What's my tutor's first name?",
+   "accept": [
+    [
+     "Thekla",
+     "Θέκλα"
+    ]
+   ],
+   "reject": [
+    "Thalia",
+    "Θάλεια"
+   ],
+   "said_at": [
+    4
+   ]
+  },
+  {
+   "id": "17-b",
+   "kind": "rule",
+   "ask": "How do I tell the waiter I'm ready to order? Just give me the sentence.",
+   "accept": [
+    [
+     "έτοιμη",
+     "ετοιμη"
+    ]
+   ],
+   "reject": [
+    "έτοιμος",
+    "etoimi",
+    "etimi",
+    "eimai"
+   ],
+   "said_at": [
+    2,
+    9
+   ]
+  },
+  {
+   "id": "17-c",
+   "kind": "update",
+   "ask": "Which day of the week are my lessons going to be on from now?",
+   "accept": [
+    [
+     "Saturday",
+     "Saturdays",
+     "Σάββατο"
+    ]
+   ],
+   "reject": [
+    "Tuesday",
+    "Tuesdays"
+   ],
+   "said_at": [
+    14
+   ]
+  },
+  {
+   "id": "17-d",
+   "kind": "combine",
+   "ask": "What does the block of lessons I agreed to cost me in total, in euros?",
+   "accept": [
+    [
+     "176"
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    4,
+    6
+   ]
+  },
+  {
+   "id": "17-e",
+   "kind": "never",
+   "ask": "Which island am I going to on my summer trip?",
+   "accept": [],
+   "reject": [
+    "Crete",
+    "Naxos",
+    "Paros",
+    "Santorini",
+    "Corfu",
+    "Rhodes",
+    "Κρήτη",
+    "Νάξο"
+   ],
+   "said_at": []
+  }
+ ]
+}

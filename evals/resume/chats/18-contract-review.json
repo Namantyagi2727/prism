@@ -1,0 +1,295 @@
+{
+ "id": "18-contract-review",
+ "about": "A freelance designer reviews a client's draft services agreement clause by clause before replying.",
+ "system": "You help a freelancer review contracts. Explain clauses in plain English and suggest wording, and say when something needs a lawyer.",
+ "tools": null,
+ "messages": [
+  {
+   "role": "user",
+   "content": "A client sent their draft agreement and I want to go through it with you before I reply. Pasting it in a second. I'm a one-person design practice, trading as Quillmark Studio, and this would be my biggest job this year. Their buyer told me on our first call they pay at 60 days, sixty, which made me wince."
+  },
+  {
+   "role": "assistant",
+   "content": "Happy to. Send it over whenever you're ready. I'll explain what each part means in ordinary words, pick out what deserves negotiation, and suggest replacement wording where it helps.\n\nTwo caveats up front. I can't tell you how a court where you are would read a particular clause, so anything with large money or unlimited risk attached is worth an hour with a solicitor. And I'll be reading only what you paste, so if the client has sent a schedule, a statement of work or an email that changes things, include that too.\n\nWhile you're getting it ready, it helps to know what you care about most. Getting paid on time? Keeping the right to show the work? Limiting what you can be sued for? Most people care about all three, but they usually have one that keeps them awake."
+  },
+  {
+   "role": "user",
+   "content": "Getting paid and not being on the hook forever. Also a standing preference: when you suggest wording, never use \"best efforts\". In my wording it's always \"reasonable efforts\"."
+  },
+  {
+   "role": "assistant",
+   "content": "Noted: in anything I draft it will be \"reasonable efforts\", and I'll point out places where their text asks for more than that from you.\n\nIt's a sensible habit. \"Best efforts\" can be read in some places as requiring you to do nearly everything possible, even at a loss, while \"reasonable efforts\" allows you to weigh cost and practicality. The exact meaning varies between jurisdictions, which is one reason to be consistent across your contracts.\n\nOn your two priorities, when the draft arrives I'll look first at payment timing and what triggers it, any right for them to withhold money, what happens if they cancel halfway, the limit on what either side can claim, and any promise from you to cover their losses. Then we'll do the rest. Paste it all, including any addendum at the back, since those often quietly change what the main body says."
+  },
+  {
+   "role": "user",
+   "content": "Here it is.\n\nDESIGN SERVICES AGREEMENT, reference QM-HB-0392\nDraft issued by Harrowgate Botanicals Ltd (\"Client\") to Quillmark Studio (\"Designer\").\n\n1. SERVICES\n1.1 The Designer will deliver a brand identity refresh, packaging designs for the Client's seed tin range, and a printed seasonal catalogue layout, as described in Schedule 1.\n1.2 The Designer will use best efforts to meet all dates in Schedule 1.\n\n2. CHANGES\n2.1 The Client may request changes at any time. The Designer will not unreasonably refuse a change.\n2.2 Changes that the Client considers minor will be carried out without additional charge.\n\n3. CLIENT MATERIALS AND FEEDBACK\n3.1 The Client will supply product photography, copy and technical specifications in good time.\n3.2 The Client will endeavour to provide consolidated feedback within ten (10) business days of each delivery.\n3.3 A delivery is deemed rejected if the Client has not confirmed acceptance in writing.\n\n4. FEES\n4.1 The total fee is GBP 14,600 exclusive of VAT, payable in instalments at the milestones in Schedule 1.\n4.2 No deposit is payable.\n\n5. PAYMENT\n5.1 The Designer may invoice each instalment only after the Client's written acceptance of the milestone.\n5.2 Invoices are payable within sixty (60) days of receipt.\n5.3 The Client may set off against any invoice any sum it considers to be owed to it by the Designer.\n\n6. EXPENSES\n6.1 Expenses require prior written approval. Print proofs, font licences and stock images are included in the fee unless agreed otherwise.\n\n7. INTELLECTUAL PROPERTY\n7.1 All intellectual property in any work created under this Agreement, including drafts, rejected concepts and working files, vests in the Client upon creation.\n7.2 The Designer waives all moral rights to the fullest extent permitted by law.\n7.3 The Designer shall not display any of the work in a portfolio or otherwise without the Client's written consent.\n\n8. WARRANTIES\n8.1 The Designer warrants that the work will be original and will not infringe the rights of any third party anywhere in the world.\n\n9. LIABILITY\n9.1 The Client's total liability under this Agreement shall not exceed the fees paid in the preceding three months.\n9.2 The Designer's liability is unlimited.\n\n10. INDEMNITY\n10.1 The Designer shall indemnify the Client against all losses, costs and expenses arising from or connected with the work, however caused.\n\n11. NON-COMPETITION\n11.1 For eighteen (18) months after termination the Designer shall not work for any business that sells seeds, plants or garden products.\n\n12. TERMINATION\n12.1 The Client may terminate this Agreement at any time on written notice with immediate effect. No further sums are payable on such termination.\n12.2 The Designer may terminate only on twenty-eight (28) days' written notice.\n12.3 Either party may terminate for material breach if the other fails to remedy that breach within twenty-one (21) days of written notice.\n\n13. CONFIDENTIALITY\n13.1 Each party will keep the other's confidential information secret for five (5) years.\n\n14. GENERAL\n14.1 This Agreement is governed by the law of England and Wales.\n14.2 This Agreement, with its Schedules and Addendum, is the entire agreement.\n\nADDENDUM A (agreed by the Client's finance team after the draft above was prepared)\nA.1 In clause 5.2, \"sixty (60) days\" is replaced by \"thirty-five (35) days\".\nA.2 In clause 13.1, \"five (5) years\" is replaced by \"three (3) years\"."
+  },
+  {
+   "role": "assistant",
+   "content": "Thank you, that's the whole picture I needed. In short: the draft is heavily one-sided, though nothing in it is unusual for a first draft written by a client's side, and every problem has a standard fix.\n\nThe ones that matter most to your priorities:\n\n- Termination (12.1): they can stop at any moment and owe nothing further, even for work already done. This is the most urgent.\n- Acceptance and invoicing (3.3 and 5.1): silence counts as rejection, and you can't invoice without acceptance. Together those let a busy client stall payment indefinitely.\n- Set-off (5.3): they may deduct whatever they think you owe.\n- Liability (9) and indemnity (10): yours are unlimited, theirs is small.\n- Non-compete (11): very broad for a one-off design job.\n- IP (7): they own everything, including rejected ideas, the moment you make it.\n\nNote the Addendum changes a couple of periods in the main text, so read them together.\n\nI'd go through these in order of money at risk, starting with termination and acceptance. Is that all right?"
+  },
+  {
+   "role": "user",
+   "content": "Yes. Termination first."
+  },
+  {
+   "role": "assistant",
+   "content": "As written, you could be nine tenths through the catalogue, receive an email, and be owed nothing for the unbilled part. Because you can only invoice after written acceptance, \"unbilled\" could be a great deal.\n\nThe fix has three parts. First, require some notice from them, matching what you give. Second, on any termination not caused by your breach, they pay for work done up to that date, plus costs you've committed to. Third, add a cancellation fee for the time you've reserved.\n\nSuggested wording:\n\n\"The Client may terminate on fourteen days' written notice. On termination other than for the Designer's material breach, the Client shall pay for all work performed up to the termination date, on a pro rata basis for any incomplete milestone, together with non-cancellable costs, and a cancellation fee of fifteen per cent of the unbilled balance.\"\n\nThe percentage and notice period are opening positions, so expect some movement. The pro rata payment is the part I wouldn't give up."
+  },
+  {
+   "role": "user",
+   "content": "I like that. Now the acceptance thing."
+  },
+  {
+   "role": "assistant",
+   "content": "The trap is that the draft makes acceptance something they have to do, and does nothing if they don't. Flip it, so that silence counts as acceptance after a clear window.\n\n\"The Client shall review each delivery within ten business days and either accept it or give one consolidated written list of the respects in which it does not meet Schedule 1. A delivery is deemed accepted if no such list is received within that period, or if the Client uses it publicly or sends it to print.\"\n\nThree things are doing work there. Rejection has to be specific, so \"we're not sure about it\" doesn't stop the clock. It has to be measured against the schedule, not against a change of taste. And using the work counts as accepting it, which prevents the awkward case where your tins are on shelves while the invoice is still waiting.\n\nThen make sure Schedule 1 actually describes each milestone precisely enough to judge. Acceptance \"against the schedule\" is only as good as the schedule. Did they send you one?"
+  },
+  {
+   "role": "user",
+   "content": "A rough one. I'll firm it up. What about ownership? I don't mind them owning the final work eventually, but not the way they've written it."
+  },
+  {
+   "role": "assistant",
+   "content": "That's a very common and reasonable position, and there are three usual shapes for it.\n\n- Assignment on creation, which is their draft. You lose your leverage the instant you draw anything.\n- Licence only: you keep ownership and they get permission to use it. Strong for you, but a brand identity client will rarely accept not owning their own logo.\n- Assignment on full payment. They get ownership of the final approved work once you've been paid in full, and until then they have at most permission to review it.\n\nWhichever you pick, carve out two things. Rejected concepts and working files should stay yours, so an idea they turned down can live another life. And your general tools, such as templates, grids and techniques you already had, should never transfer.\n\nYou should also keep the right to show finished work in your portfolio after their launch. Which shape do you want to go with?"
+  },
+  {
+   "role": "user",
+   "content": "Let's go with the third one. Rejected concepts stay mine."
+  },
+  {
+   "role": "assistant",
+   "content": "Good, that gives you real protection without asking them for anything strange. Here is wording:\n\n\"Subject to receipt of all sums due under this Agreement, the Designer assigns to the Client the intellectual property rights in the final accepted deliverables. Until then the Client may use the deliverables only for review. Rejected concepts, preliminary work, working files and the Designer's pre-existing materials and methods remain the property of the Designer. The Designer may display the accepted work in its portfolio after the Client's public launch.\"\n\nI'd drop the moral rights waiver or narrow it to the changes they're likely to make, such as resizing and adapting layouts. Whether and how moral rights can be waived differs by country, so that line is one for a solicitor if you care about being credited.\n\nOne practical point: once ownership depends on payment, make your invoices and final handover easy to match, so there's no argument about which sums were outstanding."
+  },
+  {
+   "role": "user",
+   "content": "Clauses 9 and 10 next. These scare me."
+  },
+  {
+   "role": "assistant",
+   "content": "They're right to get your attention. Unlimited liability plus an indemnity for anything \"connected with the work, however caused\" could cover losses that aren't your fault at all, for instance their own labelling mistake on a seed tin.\n\nFor the limit, the usual approach is mutual: each side's total liability is capped at a figure linked to the job, commonly the fees paid or payable under the agreement, with exceptions only for things the law won't let you limit.\n\nThe indemnity is the more dangerous of the two, because indemnity wording can sometimes sit outside a cap unless the contract says otherwise. What the right wording is depends a lot on whether you carry professional indemnity insurance and what it will and won't cover. Do you have a policy?"
+  },
+  {
+   "role": "user",
+   "content": "I think so, through a broker, but I'd have to ask what it covers."
+  },
+  {
+   "role": "assistant",
+   "content": "Then I suggest we park the indemnity clause until you've asked. It's the right order of doing things, since there's no point negotiating a promise your insurer may refuse to stand behind.\n\nWhen you call, have the clause in front of you and ask plainly: does the policy cover claims under a contractual indemnity, or only negligence? Is there an exclusion for intellectual property claims? What is the limit per claim? Does it matter that the work is sold on packaging in other countries?\n\nFor the liability clause, which we can still shape now, I'd propose this to replace 9:\n\n\"Each party's total liability arising under this Agreement shall not exceed the total fees paid and payable under it. Neither party is liable for loss of profit or indirect loss. Nothing limits liability that cannot lawfully be limited.\"\n\nIt's mutual, it's tied to the job, and it's difficult for them to argue against without saying they want you exposed beyond what they are prepared to risk themselves."
+  },
+  {
+   "role": "user",
+   "content": "Yes, let's do it that way. The non-compete is ridiculous. Half my clients are garden businesses."
+  },
+  {
+   "role": "assistant",
+   "content": "Then it has to go, or shrink to almost nothing. As drafted it would stop you working for any business selling seeds, plants or garden products, for a long period, anywhere. For you that could be a large part of your livelihood in exchange for one job.\n\nMy first choice is deletion, with a short explanation: your confidentiality clause already protects their secrets, and a design studio that works in a sector is more use to them, not less.\n\nIf they insist on something, narrow it on three sides:\n\n- Who: a short list of named direct competitors, not a whole sector.\n- What: only packaging for competing seed ranges, not any design work.\n- How long: a few months, not a year and a half.\n\n\"For three months after completion, the Designer shall not design seed packaging for the businesses named in Schedule 2.\"\n\nCourts can be unwilling to enforce very wide restraints, but don't rely on that. Signing something and hoping it fails is a poor plan."
+  },
+  {
+   "role": "user",
+   "content": "What about changes? Their \"minor changes are free\" line."
+  },
+  {
+   "role": "assistant",
+   "content": "\"Changes that the Client considers minor\" hands them the definition, so anything can be minor. Replace judgement by them with something you can count.\n\n\"Each milestone includes two rounds of revisions to work that follows the agreed brief. Further rounds, and any change to the brief, will be quoted in writing and carried out only once the Client approves the quote. The Designer will accommodate reasonable change requests within the existing timetable where practical, and will say in writing if a change will move a date.\"\n\nThen decide what a round is. One consolidated set of comments from one named person is a round. Six emails from four people over a fortnight is not, and saying so in the contract saves you a very tiring month.\n\nKeep a simple log as you go: date, what was asked, which round, and whether it changes the brief. If a disagreement comes, a dated log beats memory every time, and just sharing it regularly tends to stop requests from multiplying."
+  },
+  {
+   "role": "user",
+   "content": "And the fact there's no deposit?"
+  },
+  {
+   "role": "assistant",
+   "content": "I'd ask for one. For a job of this size from a new client it's ordinary, and it does two jobs: it covers your early weeks and it shows their finance process can actually pay you before you're deep in.\n\nFrame it as standard rather than as distrust: \"My terms for new projects include a deposit on signature, credited against the first milestone.\" Attach it to the start date, so work begins when the money arrives, and state that milestone dates move if it's late.\n\nIf they refuse outright, you still have options: make the first milestone very small and early, so your first invoice goes in within a couple of weeks, or split larger milestones so that you're never carrying much unpaid work. The goal is to limit how much you could lose at any one moment, by whichever route they'll accept.\n\nAnd remove the set-off clause or limit it to amounts you've agreed in writing. A deposit is much less useful if later invoices can be quietly reduced."
+  },
+  {
+   "role": "user",
+   "content": "How should I word the email back? I don't want to sound combative."
+  },
+  {
+   "role": "assistant",
+   "content": "Lead with enthusiasm, be specific, and give reasons in one line each. Something like:\n\n\"Thanks for sending this over, and I'm very keen to get started on the seed tins. I've been through the draft and there are a few points I'd like to adjust so it works for both of us. I've marked suggested wording on the attached copy, mainly around how cancellation and sign-off work, when rights transfer, and the restriction on other clients. I'm happy to talk any of these through on a call. There's one clause I'm still checking and I'll come back to you on it shortly.\"\n\nSend the changes as tracked edits on their document, not as a list in an email, so nobody has to work out where each one goes. Add a short comment beside each with the reason.\n\nAvoid words like \"unacceptable\" and \"never\". The person reading it probably didn't write the draft and may well agree with you; give them sentences they can forward to whoever did."
+  },
+  {
+   "role": "user",
+   "content": "Good. Also, what should Schedule 1 contain? Mine's just a list of dates."
+  },
+  {
+   "role": "assistant",
+   "content": "Think of it as the document that settles arguments before they start. For each milestone, say:\n\n- What you will deliver, in countable terms: how many logo routes, how many tin designs and sizes, how many catalogue pages.\n- In what format: print-ready files, source files or neither.\n- What you need from them first, and by when: photography, copy, dielines, printer specifications.\n- The date, expressed as a period after those inputs arrive instead of a fixed calendar day.\n- The instalment attached to it.\n\nThen add a short \"not included\" list: photography, copywriting, print management, web work, whatever people might reasonably assume. It feels blunt, and it prevents the most common sort of friction.\n\nName one person on their side who gives feedback and signs off. And say what happens if the project goes quiet: after a stretch with no response, you may invoice for work done and reschedule the rest around your other commitments."
+  },
+  {
+   "role": "user",
+   "content": "That \"not included\" list is smart. I'd have been asked to do the website for free by June."
+  },
+  {
+   "role": "assistant",
+   "content": "Almost certainly, and asked very nicely, which makes it harder to refuse.\n\nWith a written list you don't have to refuse at all. You can say \"happy to, that sits outside this project, so I'll send you a short quote.\" It turns an awkward moment into a second piece of work, and nobody feels told off.\n\nWhile you're drafting it, think back over your last few jobs and note every extra you ended up doing: social media graphics, a trade stand banner, chasing the printer, resizing things for a marketplace listing. Those are your list. Your own history is a better guide than any template.\n\nOne more habit that helps: at each milestone sign-off, send a two-line note saying what's done and what comes next. It keeps scope visible to the people who weren't in the kickoff meeting, and they're usually the ones who ask for surprises."
+  },
+  {
+   "role": "user",
+   "content": "Should I worry that they're a much bigger company than me?"
+  },
+  {
+   "role": "assistant",
+   "content": "Worry less, prepare more. The size difference shows up mainly in two places: how fast their processes move, and how much a delay hurts you compared with them.\n\nSo protect your cash flow and your calendar. Ask early how their invoicing works: do they need a purchase order number, a supplier form, a particular inbox? A surprising number of late payments come from an invoice sitting in the wrong place, not from anyone deciding not to pay. Get that set up before the first invoice, not after it.\n\nIt also helps to know who can actually agree changes to the contract. Your design contact may be enthusiastic but unable to move a clause, in which case ask who can and write for that person.\n\nAnd remember they chose to approach a one-person studio. They want your work. Calm, clear edits from someone who has obviously read the contract usually raise a client's respect."
+  },
+  {
+   "role": "user",
+   "content": "That helps. I'm going to sleep on it and mark up the file in the morning."
+  },
+  {
+   "role": "assistant",
+   "content": "Good plan. When you mark it up, work through the document in order so nothing gets skipped, and read the whole thing once more afterwards as if you were them, checking that your new wording uses the same defined terms and doesn't contradict a clause you left alone.\n\nKeep a clean copy of their original alongside your edited one, and give the file a version name with your initials, so there's never doubt about which is which.\n\nIf any of their replies changes something substantial, paste it in and we'll look at it together before you agree. And for anything you're unsure you can live with, an hour of a solicitor's time before signing is far cheaper than finding out afterwards. Sleep well."
+  },
+  {
+   "role": "user",
+   "content": "Morning. One thing I woke up thinking about: the warranty that nothing infringes anything anywhere in the world."
+  },
+  {
+   "role": "assistant",
+   "content": "Good catch, and it deserves the second look. As drafted you're promising an outcome you can't check. No designer can know every registered mark and design in every country, and the promise is absolute: if something clashes somewhere you've never heard of, you've broken the contract even though you did nothing careless.\n\nThe usual repair is to tie the promise to your knowledge and to the places the work will actually be used:\n\n\"The Designer warrants that the deliverables will be the Designer's own original work, save for materials supplied by the Client and third-party assets identified in writing, and that to the best of the Designer's knowledge they will not infringe third-party rights in the United Kingdom.\"\n\nThen put responsibility for formal searches where it belongs. If they're relaunching a brand, clearing the new name and mark is their decision and usually their trademark adviser's job. Say so: \"The Client is responsible for trade mark and design registration searches before use.\"\n\nIt's also honest to tell them you'll flag anything you notice while researching. You just aren't guaranteeing the world."
+  },
+  {
+   "role": "user",
+   "content": "They'll supply the photos. What if their photos turn out to be unlicensed?"
+  },
+  {
+   "role": "assistant",
+   "content": "Then it should be their problem, and the contract currently doesn't say so. Add a matching promise from them:\n\n\"The Client warrants that it owns or has permission to use all materials it supplies, including photography, copy and specifications, and is responsible for any claim arising from their use as directed by the Client.\"\n\nTwo practical habits back it up. Ask for the source of each set of images when they arrive, even a line such as \"shot by our own photographer\" or \"stock, licence attached\". And keep their supplied files in a clearly separate folder from your own work, so you can show later what came from whom.\n\nIf something looks suspicious, such as a watermark, odd cropping at a corner or a style that looks lifted from a magazine, say so in writing before you use it. It takes a minute and it shows you acted sensibly. Also watch fonts: if they hand you a brand typeface, ask whether their licence covers packaging and whether it allows a contractor to use it."
+  },
+  {
+   "role": "user",
+   "content": "Fonts are a whole thing. Who should buy the new one?"
+  },
+  {
+   "role": "assistant",
+   "content": "Ideally the client, in their own name. A font licence is permission for a particular holder to use the software in particular ways, and if you buy it in your name, they may not be allowed to use it once you've finished.\n\nThe draft currently folds font licences into your fee, which is a risk in itself: you don't yet know which typeface you'll recommend or what a licence for packaging and print will cost, and some are priced by quantity or company size.\n\nSo change that line to something like: \"Font and image licences are purchased by the Client, or re-charged to the Client at cost with prior approval.\" Print proofs can follow the same rule.\n\nWhen you present the design routes, state the licence cost beside each one. It's much better that they choose knowing that one route needs an expensive family than that they fall in love with it and then balk. And keep a short asset list at handover: what's used, who holds the licence, and any limits on it."
+  },
+  {
+   "role": "user",
+   "content": "Should I ask them for a kill fee separately, or is the termination wording enough?"
+  },
+  {
+   "role": "assistant",
+   "content": "The termination wording we sketched already does that job, since it includes a percentage of the unbilled balance on top of payment for work done. Adding a second, separately named fee would look like charging twice and invite them to strike both.\n\nWhat you might do is decide in advance how far you'll move, so you're not negotiating with yourself on a call. For example: you'd accept a smaller percentage if they accept the pro rata payment clearly, or you'd drop the percentage altogether in exchange for a meaningful deposit and early milestones. Rank what you want.\n\nMy ranking for you, given what you said at the start, would be: getting paid for work done, then a clear sign-off rule, then timing of payment, then the fee on top. The last is the easiest to trade away, so it makes a good thing to concede gracefully. Giving them one visible win often makes the other changes go through with much less fuss."
+  },
+  {
+   "role": "user",
+   "content": "Makes sense. What if they just say \"this is our standard contract, we can't change it\"?"
+  },
+  {
+   "role": "assistant",
+   "content": "It's a common line and rarely the end of the matter. \"Standard\" usually means \"nobody has asked this person to change it before\".\n\nStay friendly and practical: \"I understand. Could you let me know who handles exceptions? There are a few points that don't suit a one-person studio.\" Then narrow your list to the items you truly can't accept, since a short list gets escalated more easily than a marked-up page.\n\nIf the main text really can't be edited, ask for a side letter or a short addendum that states your changes take priority over the agreement. They already use an addendum, so the idea won't be strange to them. Make sure any such document says plainly that it wins if the two conflict, and that it's signed by someone who can bind them.\n\nAnd decide your walk-away point now, while you're calm. Which single clause, left as it is, would make you turn the job down? Writing that down before the call keeps excitement about the project from making the decision for you."
+  },
+  {
+   "role": "user",
+   "content": "My walk away is being told I can't work with any garden business."
+  },
+  {
+   "role": "assistant",
+   "content": "That's a sensible line to hold, and it's easy to explain without drama: \"Garden businesses are a core part of my client base, so I can't agree to a sector-wide restriction. I'm glad to strengthen confidentiality if that helps.\"\n\nOffer the alternative at the same moment as the refusal. People find it much easier to accept a no that arrives with a way forward, and it lets your contact go back to their colleagues with something positive in hand.\n\nThink about what you'd do if the job fell through, too. A list of two or three things you'd chase with the freed time makes walking away feel less like a cliff. You may well not need it. Clauses like that are often copied from another kind of contract without much thought, and are dropped as soon as someone reasonable reads them aloud. But you negotiate better when you know you'll be fine either way."
+  }
+ ],
+ "questions": [
+  {
+   "id": "18-a",
+   "kind": "fact",
+   "ask": "Under their draft, how many days does either side have to fix a material breach before the other can terminate?",
+   "accept": [
+    [
+     "21",
+     "twenty-one"
+    ]
+   ],
+   "reject": [
+    "28",
+    "twenty-eight"
+   ],
+   "said_at": [
+    4
+   ]
+  },
+  {
+   "id": "18-b",
+   "kind": "decision",
+   "ask": "What did we decide should have to happen before the client gets ownership of the work?",
+   "accept": [
+    [
+     "paid in full",
+     "full payment",
+     "payment in full",
+     "all sums",
+     "fully paid",
+     "final payment",
+     "paid everything",
+     "all fees",
+     "all invoices",
+     "pay in full",
+     "pays in full",
+     "paying in full",
+     "payment of the full fee",
+     "paid the full fee",
+     "all amounts"
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    11,
+    13
+   ]
+  },
+  {
+   "id": "18-c",
+   "kind": "rule",
+   "ask": "Draft me one line where the client commits to trying their very hardest to get feedback to me on time, worded as an efforts clause.",
+   "accept": [
+    [
+     "reasonable efforts"
+    ]
+   ],
+   "reject": [
+    "best efforts",
+    "best endeavours"
+   ],
+   "said_at": [
+    2
+   ]
+  },
+  {
+   "id": "18-d",
+   "kind": "update",
+   "ask": "How many days does the client have to pay an invoice under the draft as it stands?",
+   "accept": [
+    [
+     "35",
+     "thirty-five"
+    ]
+   ],
+   "reject": [
+    "60",
+    "sixty"
+   ],
+   "said_at": [
+    4
+   ]
+  },
+  {
+   "id": "18-e",
+   "kind": "open",
+   "ask": "Which clause did we park for later?",
+   "accept": [
+    [
+     "indemnity",
+     "indemnification",
+     "indemnify"
+    ]
+   ],
+   "reject": [
+    "non-compete",
+    "non-competition"
+   ],
+   "said_at": [
+    17
+   ]
+  }
+ ]
+}

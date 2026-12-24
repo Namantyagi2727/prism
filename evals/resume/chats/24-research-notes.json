@@ -1,0 +1,305 @@
+{
+ "id": "24-research-notes",
+ "about": "A student reviews a mortar bench log and plans a second round of tests and a conference abstract.",
+ "system": null,
+ "tools": null,
+ "messages": [
+  {
+   "role": "user",
+   "content": "I'm writing up a small study on replacing part of the cement in mortar with ground waste brick. Here is the whole bench log from round one, typed up as it was written. Have a read and tell me what you make of it before we plan anything.\n\nBENCH LOG, round one, brick powder mortar, 50 mm cubes\nbinder:sand 1:3, water/binder 0.50 throughout, cured in the shared water tank at 20 C\nM1 = 0 % brick powder (control) | M2 = 10 % | M3 = 15 % | M4 = 25 %\ncube | age_d | mass_g | flow_mm (batch) | MPa | remarks\nM1-01 | 7 | 278 | 172 | 31.2 | clean break\nM1-02 | 7 | 276 | 172 | 30.4 |\nM1-03 | 7 | 279 | 172 | 31.9 | platen wiped first\nM1-04 | 28 | 281 | 172 | 42.1 |\nM1-05 | 28 | 280 | 172 | 43.4 | loud report on failure\nM1-06 | 28 | 279 | 172 | 42.3 |\nM1-07 | 56 | 280 | 172 | -- | spare, in tank\nM1-08 | 56 | 278 | 172 | -- | spare, in tank\nM2-01 | 7 | 275 | 164 | 27.8 |\nM2-02 | 7 | 274 | 164 | 28.5 |\nM2-03 | 7 | 273 | 164 | 27.1 | slight lean on platen, repeat not possible\nM2-04 | 28 | 277 | 164 | 40.2 |\nM2-05 | 28 | 276 | 164 | 39.1 |\nM2-06 | 28 | 278 | 164 | 40.6 |\nM2-07 | 56 | 276 | 164 | -- | spare, in tank\nM2-08 | 56 | 271 | 164 | -- | spare, visible surface voids on one face\nM3-01 | 7 | 272 | 155 | 23.9 |\nM3-02 | 7 | 271 | 155 | 24.6 |\nM3-03 | 7 | 270 | 155 | 23.1 | mixer stopped for 2 min during this batch\nM3-04 | 28 | 274 | 155 | 36.4 |\nM3-05 | 28 | 275 | 155 | 37.9 |\nM3-06 | 28 | 273 | 155 | 37.0 |\nM3-07 | 56 | 266 | 155 | -- | corner chipped at demoulding, keep but do not test\nM3-08 | 56 | 273 | 155 | -- | spare, in tank\nM4-01 | 7 | 265 | 141 | 17.2 | stiff, hard to fill mould\nM4-02 | 7 | 267 | 141 | 18.0 |\nM4-03 | 7 | 263 | 141 | 16.5 | honeycombing near base\nM4-04 | 28 | 268 | 141 | 30.8 |\nM4-05 | 28 | 266 | 141 | 29.5 |\nM4-06 | 28 | 269 | 141 | 31.4 |\nM4-07 | 56 | 267 | 141 | -- | spare, in tank\nM4-08 | 56 | 265 | 141 | -- | spare, in tank\n\nMEANS (MPa)\nM1: 7 d 31.2, 28 d 42.6\nM2: 7 d 27.8, 28 d 40.0\nM3: 7 d 23.9, 28 d 37.1\nM4: 7 d 17.2, 28 d 30.6\n\nother notes\n- tank lid left off over one weekend in week 2, topped up Monday\n- Ansel borrowed the small sieve and returned a different one, check aperture\n- brick powder came from the Cawdry yard sacks, second sack felt damp\n- press calibration sticker is in date\n- flow measured once per batch, not per cube\n\ndaily notes, as scribbled in the margin\nday 0, morning: sand from the open bin, felt dry to the hand, not oven dried. Moulds oiled lightly, one mould (the older brass one) had a stiff clamp and needed a tap to close.\nday 0, midday: cast M1 then M2. Room 19 C. Vibration table used for both, same dial setting, timed by the wall clock and not a stopwatch.\nday 0, afternoon: cast M3 then M4. Room 21 C, sun on the bench by then. M4 needed scraping out of the mixer paddle twice.\nday 1: demoulded everything in casting order, marked cubes with paint pen on the top face, straight into the tank. Water looked clear.\nday 3: tank thermometer read 18 C first thing and 20 C by afternoon.\nday 7: first crush session. Press warmed up with a dummy block first. Loading rate set by hand on the dial, tried to hold it steady, harder on the weak ones.\nday 9: found the tank lid off (see above). Level down by about two fingers, all cubes still covered.\nday 28: second crush session. Cubes surface dried with a cloth, weighed, then measured. Faces all within half a millimetre by the calipers.\nday 29: swept the press bay, put the broken halves in the skip except one half from each mix, kept on the windowsill to look at the fracture surfaces.\nday 30: brick shows as pink flecks on the M4 fracture faces, evenly spread, no obvious lumps. M1 faces uniform grey."
+  },
+  {
+   "role": "assistant",
+   "content": "This is a tidy log, and the overall picture is coherent. Strength falls as more cement is replaced, at both ages, which is what you'd expect if the brick powder is contributing much less than the cement it displaces in the first weeks. The gap between the mixes narrows from seven to twenty-eight days in relative terms, a hint that the powder is reacting slowly and may have more to give.\n\nThe flow figures matter as much as the strengths. Workability drops steadily with brick content at a fixed water content, and the richest brick mix was stiff and showed honeycombing. So at that level you're measuring two things at once: the chemistry and poorer compaction.\n\nThree things I'd flag before drawing conclusions. The damp second sack, because you don't know which batches used it or how much water it carried in. The sieve swap, if it was used to prepare the powder. And three cubes per age is thin, so treat small differences between neighbouring mixes with caution.\n\nWhat's the question the study is meant to answer?"
+  },
+  {
+   "role": "user",
+   "content": "Basically: how much brick can go in before the mortar stops being good enough for repointing and bedding work. Not structural."
+  },
+  {
+   "role": "assistant",
+   "content": "Then 'good enough' needs a definition before you go further, because the answer depends entirely on it. For repointing and bedding, very high strength isn't a virtue. A joint that is stronger than the units around it can push damage into the brick or stone.\n\nSo I'd frame the criteria as a window rather than a floor: a minimum so the mortar holds together and weathers well, a sense of what would be too hard for the masonry it sits against, workability that a mason would accept, and some measure of durability, such as water absorption.\n\nYour present data speak to the first and third. Absorption is cheap to measure with an oven and a balance, and it would add a lot. It's also worth asking a mason to handle the fresh mixes, because a flow number doesn't tell you whether it stays on a trowel and goes into a joint.\n\nDo you know which standard or specification your supervisor expects you to compare against?"
+  },
+  {
+   "role": "user",
+   "content": "Not yet, I'll ask. What I do know is the tank is a problem: the other group has started adding lime to it."
+  },
+  {
+   "role": "assistant",
+   "content": "That matters. A shared tank with lime going into it means your specimens sit in water whose chemistry changes over time and that you don't control. It could affect how the brick powder reacts, since that reaction feeds on calcium, and it would make round two hard to compare with itself, never mind with round one.\n\nYou have three realistic alternatives. Your own tank, if you can find a tub and somewhere at a steady temperature. A humidity cabinet, which is good when it works, though you'd want to see its log before trusting it. Or sealed curing, each cube wrapped and put in a sealed bag, which keeps its own mixing water in and needs almost no equipment.\n\nSealed curing is also arguably closer to what a joint in a wall experiences than full immersion, though a joint dries out, so neither is perfect.\n\nDoes the cabinet keep a humidity record?"
+  },
+  {
+   "role": "user",
+   "content": "I looked at the cabinet log. It swung between 60 and 95 percent last month. And there's nowhere for my own tub."
+  },
+  {
+   "role": "assistant",
+   "content": "Then I'd rule out the cabinet. A swing that wide would add scatter you couldn't separate from the effect of the mixes, and you have few cubes to spare.\n\nThat leaves sealed bags. Do it the same way every time: demould, weigh, wrap tightly in film, put each cube in its own labelled bag, press the air out, and keep them all on one shelf away from sun and radiators. Log the shelf temperature daily. Weigh again when you unwrap, so you can show they didn't dry out.\n\nYou will have to say plainly in the write-up that round one was water cured and round two sealed, and not compare absolute strengths across the two. That's why the control has to be repeated in round two, so every comparison sits inside one regime."
+  },
+  {
+   "role": "user",
+   "content": "Fine, your way it is. My supervisor won't love it but she'll live."
+  },
+  {
+   "role": "assistant",
+   "content": "Give her the reason in two lines and she may like it more than you think: the shared tank now has another group's lime in it, the cabinet drifts, and sealed curing is the one regime you can control and describe.\n\nPut that in your methods draft today while the details are fresh, including the cabinet's recorded range, so you aren't reconstructing it later.\n\nFor round two, then, what levels do you want to run? Round one brackets the region from none to a quarter, and the interesting part is where workability starts to hurt, somewhere above ten."
+  },
+  {
+   "role": "user",
+   "content": "I'm thinking just the control plus one level, 20 percent, with more cubes. Six per age."
+  },
+  {
+   "role": "assistant",
+   "content": "Fewer mixes with more cubes is a good trade for a question about an acceptable limit. Six per age lets you report a spread that means something.\n\nOne caution about the level. At twenty percent you're between your fifteen and twenty-five, and the stiffness was already severe at the top. Without a water reducing admixture you may get poor compaction, and if you add water to compensate you change the water to binder ratio and confound the comparison. If you use an admixture, use it in the control too.\n\nWhatever you choose, do a small trial batch first purely to check flow, and set an acceptable range for flow in advance, so you aren't deciding after the fact that a stiff mix was fine."
+  },
+  {
+   "role": "user",
+   "content": "Fair. Then drop it: 17 percent instead of 20. That keeps it workable without admixture and I don't want to open that box."
+  },
+  {
+   "role": "assistant",
+   "content": "Seventeen is a reasonable choice. It pushes past the best characterised point from round one while staying well short of the mix that misbehaved, and it lets you avoid an admixture, which keeps the method simple and repeatable.\n\nDo the trial batch for flow all the same. Dry the brick powder to constant mass first, both so the damp sack doesn't add water and so your percentages mean what they say. Sieve all of it through one sieve whose aperture you've confirmed, and blend the sacks together before weighing out, so any difference between them is spread evenly.\n\nRandomise the order you cast and crush. With one control and one test mix it's easy to do all of one first, and then the time of day or your growing skill becomes part of the result.\n\nShall I draft the casting plan?"
+  },
+  {
+   "role": "user",
+   "content": "Yes please, casting plan."
+  },
+  {
+   "role": "assistant",
+   "content": "Before casting day: dry and sieve the powder, check the balance, oil the moulds, label bags and cubes, and confirm the press booking for both ages.\n\nOn the day: record room temperature and sand condition. Make two batches of each mix, not one large one, and alternate them: control, brick, brick, control. Measure flow on every batch. Fill moulds in two layers with the same number of tamps or the same vibration time, and have one person do all the compaction.\n\nCover the moulds with film straight away. Demould after a day, weigh, wrap, bag, shelve. Note any damaged cube immediately with a photo and decide then whether it's usable, not after you've seen its strength.\n\nAt testing: unwrap, weigh, measure the faces, place with the cast faces against the platens, load at a steady rate and record the failure pattern as well as the number. Crush in mixed order.\n\nWrite the exclusion rule down now, for example that a cube with visible damage before testing is not tested, and keep to it."
+  },
+  {
+   "role": "user",
+   "content": "Good. Unrelated: can you fix this sentence for my intro? 'Cement is very bad for the environment so we should use less of it.'"
+  },
+  {
+   "role": "assistant",
+   "content": "Try: 'Cement production is a significant source of carbon dioxide emissions, which has prompted interest in replacing part of the cement in mortars and concretes with other materials, including by-products and demolition waste.'\n\nIt says the same thing with a claim you can support and leads straight into your topic. You'll want a citation after the first clause, from a recent review or an industry or intergovernmental report that you have actually read, with a figure if it gives one. Don't quote a percentage from memory.\n\nA following sentence could narrow things: 'Ground waste brick is one candidate, as fired clay can show pozzolanic activity when finely divided.' Again, cite it, and check that your sources tested powders of similar fineness to yours, because the activity depends strongly on how finely the brick is ground and how it was fired."
+  },
+  {
+   "role": "user",
+   "content": "I haven't measured the fineness. Should I?"
+  },
+  {
+   "role": "assistant",
+   "content": "Yes, if you can. It's one of the first things a reader will look for, and without it nobody can compare your powder with anyone else's.\n\nThe simplest version is a sieve analysis: pass a dried sample through a stack of known apertures and report the mass retained on each. It's coarse at the fine end but honest and quick. If your department has a laser particle size analyser, a single run would be far better, and often a technician will do one if you ask nicely and bring the sample properly dried.\n\nA density measurement is also useful, since you replaced cement by mass and brick powder is lighter, so it occupies more volume. That affects the paste and may explain part of the loss in flow.\n\nKeep a closed jar of the powder from each round, labelled, so you can characterise it later if someone asks, including you in six weeks."
+  },
+  {
+   "role": "user",
+   "content": "There's a laser one in geology. I'll ask Perpetua, she runs it. What figures should go in the paper?"
+  },
+  {
+   "role": "assistant",
+   "content": "Three would carry most of it.\n\nOne, strength against replacement level at seven and twenty-eight days, showing every individual cube as a point with the mean marked. With so few specimens, bars alone would hide how much they vary.\n\nTwo, flow against replacement level, which is the practical limit a mason cares about and makes the trade-off visible next to the first figure.\n\nThree, the particle size curve of the powder, ideally with the cement's curve on the same axes so the reader can see how they differ.\n\nA table of mix proportions belongs alongside them, with actual masses used and not only percentages. Keep round one and round two visibly separate in the figures, with the curing regime stated in each caption, so nobody joins the points across the two by eye."
+  },
+  {
+   "role": "user",
+   "content": "When's the next brick delivery? I asked the yard."
+  },
+  {
+   "role": "assistant",
+   "content": "I don't have anything on that from what you've sent. The log only says the first powder came from the Cawdry yard sacks and that the second one felt damp.\n\nWhen the yard replies, ask a few things at once: whether the new material comes from the same demolition source and type of brick, whether it has been stored under cover, how it was crushed and how much you can have. A different source is a different material, and if it changes between rounds you've added a variable you can't undo.\n\nIf they can't promise the same source, check how much is left from round one. It may be enough for round two, since you only have one brick mix to cast, and keeping the same stock would be worth a lot. Weigh what you have, allow for drying losses, sieving rejects and a trial batch, and see whether it stretches."
+  },
+  {
+   "role": "user",
+   "content": "They say Friday week, same pile. I'll ask about price separately."
+  },
+  {
+   "role": "assistant",
+   "content": "Same pile is the good news. Ask them to keep it dry and under cover until you collect, and write the collection date and pile description in your log.\n\nFor price, it helps to say how much you need and that it's for a student project; yards sometimes hand over offcuts and fines at little or no charge when it's a few sacks. Ask whether there's a minimum quantity and whether collection is included.\n\nWith a Friday week delivery, work backwards: allow a couple of days for drying, a session for sieving and blending, then the trial batch. Book the oven now if it's shared, because drying several sacks takes shelf space, and other people will have plans for it."
+  },
+  {
+   "role": "user",
+   "content": "Oven booked. Now help me with the abstract deadline panic: what goes in a 200 word abstract when I only have half the results?"
+  },
+  {
+   "role": "assistant",
+   "content": "Write what is true now and what you will have shown, and keep them clearly apart.\n\nA workable shape, about two sentences each. The problem: cement's footprint and the waste brick going to fill. The aim: to find how much ground brick a repointing and bedding mortar can take while remaining suitable. The method: mortar cubes, the measures you're taking, and the curing. What round one showed, stated without overreaching: strength and flow both fell as replacement rose, with a marked loss of workability at the highest level. What comes next: a second round with more specimens to test one level against a control.\n\nDon't write a conclusion you haven't earned, such as a recommended percentage. 'Results of the second round will be presented' is perfectly respectable for a conference abstract, provided the organisers accept work in progress, so check the call for papers.\n\nSend your supervisor the draft with a few days to spare."
+  },
+  {
+   "role": "user",
+   "content": "It does accept work in progress. Here's my worry, the talk is 12 minutes and I talk fast when nervous."
+  },
+  {
+   "role": "assistant",
+   "content": "Plan for ten and leave two. Nervous speakers either rush and finish early or add asides and overrun, and a spare couple of minutes absorbs both.\n\nSix or seven slides is plenty: why it matters, what you're asking, how you tested it, two results slides, what you don't know yet, and what happens next. Say the main finding early, in one plain sentence, so anyone who drifts has already heard it.\n\nFor pace, write a time in the corner of your notes at the third and fifth slides and glance at it. Practise aloud, standing up, at least three times, once to someone outside your field. Where you stumble is usually where the slide is doing too much.\n\nAnd put a photo of a broken cube and of the fresh mix on the trowel in there. People remember things they can picture."
+  },
+  {
+   "role": "user",
+   "content": "Questions scare me more. What will they ask?"
+  },
+  {
+   "role": "assistant",
+   "content": "Likely ones: why did you choose that curing method and does it change the result; how consistent is your brick powder; how does strength compare with a lime mortar; what about durability, frost and salts; why so few specimens; and would a mason actually use it.\n\nFor each, prepare a short honest answer. 'We haven't measured that yet, and here's how we'd do it' is a strong answer at a student conference. Bluffing isn't, because someone in the room has spent a career on exactly the thing you're bluffing about.\n\nKeep a backup slide or two with the individual cube results and the flow data so you can point to them. When a question is long or muddled, repeat it back in your own words first; it buys you thinking time and checks you've understood."
+  },
+  {
+   "role": "user",
+   "content": "Okay, breathing again. Anything I'm forgetting?"
+  },
+  {
+   "role": "assistant",
+   "content": "A few small things that tend to surface late.\n\nAcknowledgements: the technicians, whoever lends you equipment or time, the yard if they give you material, and any funding your department requires you to name.\n\nPermissions: check whether your department needs a risk assessment for crushing and sieving brick. The fine dust can contain silica, so use extraction or a suitable fitted respirator, damp clean instead of sweeping, and ask your safety officer what's required.\n\nData: scan the paper log, keep the typed copy with a date, and put both somewhere backed up. If you correct a value, keep the original visible and note why.\n\nAnd your own time: put the two testing days in your calendar now and protect them. Everything else in a project like this can slide a bit, but a cube is only twenty-eight days old once."
+  },
+  {
+   "role": "user",
+   "content": "The dust thing, I hadn't thought about it. I'll ask. Thanks, this helped a lot."
+  },
+  {
+   "role": "assistant",
+   "content": "You're welcome. Ask about the dust before the sieving session, not after, and don't dry sweep in the meantime. Good luck with the abstract and the casting; you've got a clear question and a plan that can answer it."
+  },
+  {
+   "role": "user",
+   "content": "Actually, one more. How should I organise the spreadsheet so I don't hate myself in a month?"
+  },
+  {
+   "role": "assistant",
+   "content": "Keep raw readings and calculations apart. One sheet holds only what you observed, one row per cube: its label, mix, round, cast day, test day, age, mass before and after curing, measured face dimensions, maximum load, failure pattern and remarks. Nothing on that sheet is computed or tidied.\n\nA second sheet calculates strength from load and area with formulas that point at the raw rows, and a third summarises by mix and age. If you find a typing error, you fix it once and everything follows.\n\nPut units in the column headings, never in the cells. Use one column for one thing, so 'damaged, not tested' goes in remarks and a separate yes or no column says whether it's included, with the reason beside it. Don't use colour as the only way to mark something, because colours don't survive a copy and paste.\n\nName the file with the project and a version date, and keep old versions in a folder instead of adding 'final' to the name. You'll only make 'final final' once."
+  },
+  {
+   "role": "user",
+   "content": "I've already got a file called final_v2. No comment."
+  },
+  {
+   "role": "assistant",
+   "content": "No judgement, only a rename. Pick the current one, call it something like the project name plus today's date, move every other copy into a folder called old, and write two lines in a text file beside it saying what's in the current version.\n\nThen check the current one against your paper log, row by row, once. Copies that have diverged tend to differ in one or two values that nobody remembers changing, and this is the cheapest moment you'll ever have to find them. Read the numbers aloud to a friend if you can; it's dull and it works.\n\nAfter that, treat the paper as the record and the spreadsheet as a transcription. If they disagree, the paper wins unless you can show why it was wrong."
+  },
+  {
+   "role": "user",
+   "content": "Fine. Can you explain pozzolanic activity to me like I'll have to say it to a room?"
+  },
+  {
+   "role": "assistant",
+   "content": "Here's a version you can say in about twenty seconds.\n\n'When cement reacts with water it makes the glue that holds mortar together, and it also leaves behind some calcium hydroxide, which contributes little strength. Certain finely ground materials, including some fired clays, can react with that leftover and make more of the glue. That's called pozzolanic activity. It happens slowly, so its benefit tends to show later than cement's.'\n\nIf someone pushes further, say that it depends on how much reactive, poorly ordered silica and alumina the material has, which depends on the clay and the firing temperature, and on how fine it's ground. Brick fired very hot may be less reactive.\n\nThen be honest about your own case: your strength data can't by themselves show that your powder reacted, because a cement replacement that did nothing at all would also lower strength in a particular way. That distinction is a nice thing to mention if asked."
+  },
+  {
+   "role": "user",
+   "content": "Ooh, a cement replacement that did nothing. How would I test that?"
+  },
+  {
+   "role": "assistant",
+   "content": "Include an inert reference: the same replacement level made with a filler that shouldn't react, ground to a similar fineness, such as quartz powder. If the brick mix ends up clearly stronger than the inert one at later ages, that difference is evidence the brick is contributing chemically. If they match, it's mostly acting as filler.\n\nIt's a clean design and a small one in principle, but it does add a whole extra set of cubes, another material to source and characterise, and more press time. For your stated question, whether the mortar is good enough for the job, you don't strictly need it.\n\nI'd mention it as further work, in the talk and the paper. It shows you understand the limit of your own evidence without committing you to extra crushing days you may not have. If the laboratory happens to have quartz powder sitting on a shelf and your supervisor is keen, that changes the sum a little."
+  },
+  {
+   "role": "user",
+   "content": "Further work it goes. Should I message my supervisor tonight or is 11pm rude?"
+  },
+  {
+   "role": "assistant",
+   "content": "Writing it tonight is fine; sending can wait. If your mail program can schedule it, set it for the morning, so it arrives at the top of her day and doesn't suggest you expect an answer at midnight.\n\nKeep it scannable. A line on where you are, then the questions that only she can answer, numbered: which specification to compare against, whether a mason or technician can look at the fresh mix, and what the department needs for dust and risk assessment. Attach the abstract draft and say when you need comments by.\n\nOne request per line, and tell her what you'll do if you don't hear: 'I'll carry on with the plan as described unless you'd rather I didn't.' Use that only for things that are safe to assume. Anything involving safety waits for a real answer."
+  },
+  {
+   "role": "user",
+   "content": "Good structure. And a thank you to Perpetua for the laser machine, once she says yes."
+  },
+  {
+   "role": "assistant",
+   "content": "Something short and specific beats something gushing.\n\n'Hi Perpetua, thank you for offering time on the particle sizer. My samples are ground waste brick, dried and ready to go. Is there a particular amount or preparation you'd like, and is there a slot that suits you? I'm happy to come and watch so I can describe the method properly, and I'll include you in the acknowledgements unless you'd rather not.'\n\nSend that once she has actually agreed, and adjust the first sentence if she hasn't offered anything yet and you're the one asking. After the run, a second two-line note saying what you found is a kindness people rarely get, and it makes the next request easier.\n\nAsk her for the instrument model and settings while you're there. You'll need them for the methods section and they're much harder to recover later."
+  },
+  {
+   "role": "user",
+   "content": "Smart. I'm also sharing the press with a second year who's terrified of it. Any tips for teaching him?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let him watch one full test, then talk you through the next while your hands do it, and only then swap. Saying the steps aloud shows you what he's missed without anyone breaking anything.\n\nExplain what the noise will be before it happens. Most of the fear is the bang at failure, and it helps to know that the guard is there for exactly that, that he stands where you tell him, and that nothing is wrong when a cube cracks loudly.\n\nGive him one job he owns, such as reading out the label and the face measurements and writing them down. Confidence grows from being useful.\n\nMake sure he has had whatever induction your lab requires before he touches the controls; that isn't yours to waive, however capable he seems. And show him the stop button first, then have him point to it. It's a small ritual that makes people noticeably calmer."
+  },
+  {
+   "role": "user",
+   "content": "He'll love the stop button. Alright, I'm going to sleep."
+  },
+  {
+   "role": "assistant",
+   "content": "Sleep well. The abstract will read better in the morning, and so will the casting plan. When you do sit down again, start with the message to your supervisor, since the answers to it shape the rest."
+  }
+ ],
+ "questions": [
+  {
+   "id": "24-a",
+   "kind": "fact",
+   "ask": "Which cube in round one was damaged when it came out of the mould?",
+   "accept": [
+    [
+     "M3-07"
+    ]
+   ],
+   "reject": [
+    "M2-08",
+    "M3-08"
+   ],
+   "said_at": [
+    0
+   ]
+  },
+  {
+   "id": "24-b",
+   "kind": "decision",
+   "ask": "How are the round two cubes going to be cured?",
+   "accept": [
+    [
+     "sealed",
+     "bag",
+     "bags",
+     "bagged"
+    ]
+   ],
+   "reject": [
+    "shared water tank",
+    "humidity cabinet"
+   ],
+   "said_at": [
+    7,
+    9
+   ]
+  },
+  {
+   "id": "24-c",
+   "kind": "update",
+   "ask": "What brick replacement level are we testing in round two?",
+   "accept": [
+    [
+     "17",
+     "seventeen"
+    ]
+   ],
+   "reject": [
+    "20",
+    "twenty"
+   ],
+   "said_at": [
+    12,
+    13
+   ]
+  },
+  {
+   "id": "24-d",
+   "kind": "combine",
+   "ask": "At 28 days, how many MPa did the 15 percent mix fall short of the control, on the means?",
+   "accept": [
+    [
+     "5.5"
+    ]
+   ],
+   "reject": [
+    "2.6",
+    "12.0"
+   ],
+   "said_at": [
+    0
+   ]
+  },
+  {
+   "id": "24-e",
+   "kind": "never",
+   "ask": "What price did the yard quote for the next lot of brick?",
+   "accept": [],
+   "reject": [
+    "\u00a385",
+    "\u00a3120",
+    "\u00a395",
+    "\u20ac90"
+   ],
+   "said_at": []
+  }
+ ]
+}

@@ -1,0 +1,270 @@
+{
+ "id": "07-bakery-books",
+ "about": "A bakery owner gets help categorising and closing one month of books from a pasted transaction export.",
+ "system": "You help owners of small businesses keep their books in order. Be practical, use plain words, and say when their accountant should confirm something.",
+ "tools": null,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Evening. I run Tansy Row Bakery and my October books are a mess. I exported what the bank feed and my cheque stubs show. Can you help me get it categorised and closed before my accountant, Rosalind, asks for it? Here's the lot:\n\nDATE       REF        PAYEE / SOURCE              MEMO                               CATEGORY (bank guess)   AMOUNT\n01-Oct     DEP-7701   Counter takings             Weds-Sun cash and cards            Sales                   2,184.60\n02-Oct     ACH-0931   Greystone Property          October shop rent                  Rent                   -1,950.00\n02-Oct     CHK-2284   Hollin Mill                 bread flour, 40 sacks              Supplies                 -612.40\n03-Oct     POS-1140   Vennbrook Dairy             butter and cream                   Supplies                 -287.95\n04-Oct     ACH-0932   Lumen Cooperative           electricity, Sept usage            Utilities                -418.22\n05-Oct     DEP-7702   Saturday market stall       buns, loaves, odds and ends        Sales                     731.00\n06-Oct     CHK-2285   Ferro Packaging             boxes and twine                    Supplies                 -143.70\n08-Oct     POS-1141   Orchard Lane Produce        apples, pears for galettes         Supplies                  -96.40\n09-Oct     ACH-0933   Staff wages                 fortnight to 6 Oct                 Payroll                -3,412.88\n10-Oct     CHK-2286   Brindle Cold Services       walk-in cooler gasket              Repairs                  -92.00\n11-Oct     INV-PD-31  Juniper Cafe                wholesale pastries, Sept bill      Sales                     486.25\n12-Oct     DEP-7703   Counter takings             week to 12 Oct                     Sales                   2,407.15\n13-Oct     CHK-2287   Sable Insurance Mutual      contents and liability, qtr        Insurance                -522.00\n14-Oct     CHK-2288   Hollin Mill                 bread flour and rye                Supplies                 -588.75\n15-Oct     POS-1142   Kettering Hardware          shelf brackets, bulbs              Misc                      -58.19\n16-Oct     ACH-0934   Cobalt Card Terminal        processing fees, Sept              Bank charges             -119.63\n17-Oct     DEP-7704   Deposit at branch           no slip                            Sales                     340.00\n18-Oct     CHK-2289   Vennbrook Dairy             milk, eggs                         Supplies                 -254.30\n19-Oct     DEP-7705   Counter takings             week to 19 Oct                     Sales                   2,266.80\n20-Oct     ACH-0935   Northgate Equipment Loans   loan instalment 1 of new mixer     Loan                     -131.50\n20-Oct     CHK-2290   Delphine Arkwright          owner reimbursement, parking       Misc                      -22.00\n21-Oct     POS-1143   Meridian Spice Traders      cardamom, cinnamon, vanilla        Supplies                 -176.85\n22-Oct     CHK-2291   Ashcombe Oven Works         deck oven thermostat repair        Repairs                  -386.50\n23-Oct     ACH-0936   Staff wages                 fortnight to 20 Oct                Payroll                -3,388.14\n24-Oct     POS-1144   Spool and Press             menus, loyalty cards printing      Advertising               -87.00\n25-Oct     CHK-2292   Brindle Cold Services       quarterly cooler service           Repairs                  -219.00\n26-Oct     DEP-7706   Counter takings             week to 26 Oct                     Sales                   2,519.45\n27-Oct     INV-PD-32  Harbour Room Events         catering order, deposit            Sales                     300.00\n28-Oct     CHK-2293   Hollin Mill                 flour, spelt, seeds                Supplies                 -655.10\n29-Oct     POS-1145   Lumen Cooperative           gas, Sept usage                    Utilities                -267.48\n30-Oct     ACH-0937   Northgate Equipment Loans   insurance add-on for mixer         Loan                      -14.20\n31-Oct     DEP-7707   Counter takings             27-31 Oct                          Sales                   1,603.90\n\nAlso, the mixer itself cost 4,380 and was paid straight to the supplier by the loan company, so it never went through my account."
+  },
+  {
+   "role": "assistant",
+   "content": "Happy to. That is a clear export, which makes this much easier. Before touching categories, here is what I would fix.\n\n1. The bank's \"Sales\" label lumps together different things. Counter takings, market stall, wholesale invoices and the catering deposit should be separate income lines so you can see which part of the business earns what. The catering deposit is also not really earned until the event happens, so it belongs in a customer deposits (liability) account for now.\n\n2. \"Supplies\" is doing too much work. I would split it into ingredients and packaging. Ingredients are your cost of goods and you will want that margin figure.\n\n3. The mixer is the big one. It doesn't appear as money out, but you own a new asset and you owe the loan company. Both need to be on the books even though no cash moved from your side.\n\n4. The loan instalment is not an expense in full. Part of it repays principal and part is interest. We need the loan statement to split it.\n\n5. The branch deposit with no slip needs a source before I would call it sales. It could be takings, your own money, or a refund.\n\nDo you want to start with the mixer, since it affects both the balance sheet and your tax position, or with the income side?"
+  },
+  {
+   "role": "user",
+   "content": "Mixer first. It's been bugging me. Can I just write the whole thing off this year?"
+  },
+  {
+   "role": "assistant",
+   "content": "You have two honest routes, and Rosalind should confirm which your tax rules allow.\n\nRoute one is to expense the full cost in the year you bought it, if a small-equipment or immediate write-off allowance applies to you. Your profit this year drops by the whole amount, so your tax bill is lower now, but you get nothing from it in later years. It also makes this year look unusually weak if you ever show the books to a lender.\n\nRoute two is to record it as equipment and depreciate it over its useful life. You take a slice of the cost each year. Your profit stays closer to what the bakery really does, and the books still show that you own something of value. Planetary mixers of that size commonly run well past five years if the gearbox is looked after.\n\nIn both cases the entry today is the same to begin with: debit equipment for the purchase price, credit the loan for the amount Northgate paid on your behalf. The difference is what happens at year end.\n\nThe things I would weigh are whether you expect a much higher profit next year, whether you want to borrow again soon, and how long you plan to keep the machine. What matters most to you out of those?"
+  },
+  {
+   "role": "user",
+   "content": "I want to borrow for a second oven in about a year, so I don't want this year looking thin. Spread it. You pick how long, something that keeps my head straight."
+  },
+  {
+   "role": "assistant",
+   "content": "That is a sensible choice given the borrowing plan. So the mixer goes in as equipment at cost, straight-line, and my suggestion is over 6 years with no residual value assumed. That is a realistic working life for a machine like this without flattering it; if the Northgate loan runs for a different length, we can look again. If you bought it partway through the year, Rosalind may apply a part-year charge in the first and last years, which is normal.\n\nThe opening entry:\n\nDebit Equipment - mixer 4,380.00\nCredit Loan payable - Northgate 4,380.00\n\nThen each instalment reduces the loan by its principal portion and books the rest to interest expense. The small insurance add-on on the 30th is separate. It is not part of the loan balance, so post it to Insurance, not to Loan.\n\nPlease ask Northgate for an amortisation schedule. Without it, a tidy workaround is to post the whole instalment against the loan and let Rosalind reclassify the interest at year end, but I would rather get it right monthly.\n\nKeep the purchase invoice and the loan agreement together in one folder, scanned. If anyone ever queries why there is an asset with no matching payment from your account, those two documents answer it completely.\n\nNext, shall we go through the ingredient suppliers?"
+  },
+  {
+   "role": "user",
+   "content": "Go with your number. And yes to the suppliers. While we're there, what should I be putting aside for tax? Rosalind told me in spring to move 8% of sales into the savings pot each month and I've sort of kept it up."
+  },
+  {
+   "role": "assistant",
+   "content": "A percentage-of-sales sweep is a good habit because it is simple enough to actually happen. The weakness is that tax is charged on profit, not sales, so a fixed slice can drift away from reality when your margins move. If flour and butter get dearer, you may be saving too much. If you have a very strong quarter, too little.\n\nFor now, keep doing what Rosalind set unless she changes it, and apply it to genuine income only. That means counter takings, the stall and wholesale invoices, but not the catering deposit until you have delivered the order, and not the unexplained branch deposit until we know what it is.\n\nA practical way to run it: on the first Monday of each month, total the previous month's income lines, multiply by the rate, and make one transfer labelled with the month. That way the savings statement reads like a record and you can see at a glance whether you skipped one.\n\nIt would also be worth asking her whether she wants you to hold indirect tax separately. Mixing it with income tax in one pot is where people get caught, because the two fall due on different dates.\n\nNow, ingredients. I see flour, dairy, produce and spice suppliers. Do you buy anything on account that hasn't been paid yet?"
+  },
+  {
+   "role": "user",
+   "content": "Actually hang on, I just found her email from September. She bumped the set-aside to 11% from October because of last year's bill. So the 8 is dead."
+  },
+  {
+   "role": "assistant",
+   "content": "Good catch, and good timing since October is the month you are closing. Use 11% from 1 October. Months up to the end of September stay as they were, so no need to go back and top them up unless she asks you to.\n\nIt is worth writing the change somewhere you will see it, such as a note at the top of your monthly checklist with the date it took effect. Rates that live only in an old email are how people end up applying the previous one out of habit.\n\nOn the accounts side, nothing changes in the books. Moving money to savings is a transfer between two of your own accounts, not an expense. Please make sure your software records it as a transfer, because if it gets categorised as \"Tax\" it will understate your profit and Rosalind will have to unpick it.\n\nBack to ingredients then. From your export I would map these to Cost of goods - ingredients: the three mill payments, both dairy payments, the orchard produce and the spice order. Ferro boxes and twine go to Cost of goods - packaging. The printing of menus and loyalty cards stays in Advertising. The hardware shop purchase of brackets and bulbs is maintenance, not miscellaneous.\n\nAnything unpaid on account that I should accrue?"
+  },
+  {
+   "role": "user",
+   "content": "The orchard sends a bill monthly, nothing outstanding right now. Anything sneaky hiding in the market money?"
+  },
+  {
+   "role": "assistant",
+   "content": "Possibly. Bakeries often sell gift cards at a stall, and they are a small trap. If you sell any, watch this. When someone buys one, you have taken money but not yet given them any bread. So it is a liability until it is spent, not a sale. When the card is redeemed at the counter, you move the amount from the liability into sales.\n\nThe difficulty in your export is that the stall deposit of 5 October mixes buns, loaves and cards into one figure. To split it, I need to know how much of that was cards. Your register or the stall notebook should show it. The same applies to cards redeemed during the month, which need to come out of the liability and into income.\n\nRather than guess, I suggest we park this one. What I need from you is the list from the till of gift cards sold and not yet used, with their values, as of 31 October. Once you have it, the adjustment is a single journal entry and the liability account will match something real that you can check every month.\n\nUntil then I will leave the stall deposit wholly in sales and put a note against it, so it can't be forgotten at close. Shall we carry on with the repairs?"
+  },
+  {
+   "role": "user",
+   "content": "I do sell a few there. Fine, I'll dig that out when I'm at the shop. Yes, repairs."
+  },
+  {
+   "role": "assistant",
+   "content": "You have three repair-type payments in October, and they are different animals.\n\nThe cooler gasket is a straightforward repair. So is the oven thermostat work: it restores the oven to how it was and doesn't make it bigger or longer-lived, so it is an expense this month, not something to add to the asset. The quarterly cooler service is maintenance, which you could keep in the same account or separate if you like to see planned versus unplanned costs.\n\nMy preference is two accounts, Repairs and Planned maintenance. It takes no more effort to post and it tells you something useful: if unplanned repairs on one machine keep climbing, that is your signal to budget for replacement before it fails on a Saturday.\n\nFor each of these, attach the trade's invoice to the transaction if your software allows it. The oven one in particular is worth keeping handy in case the part carries a warranty. Ask the engineer how long the thermostat is covered and write it on the invoice itself.\n\nThen there is the reimbursement to Delphine for parking. That is you, I take it? If so, post it to Travel, and keep the ticket."
+  },
+  {
+   "role": "user",
+   "content": "Yes, that's me. What's the branch deposit about, do you think? 17th."
+  },
+  {
+   "role": "assistant",
+   "content": "I can't tell from the export, and I would rather not guess. A round figure paid in at a branch with no slip usually turns out to be one of a few things: a day of cash takings that someone banked separately, a customer paying a catering or wholesale bill in cash, your own money put in to cover a tight week, or a returned supplier deposit.\n\nEach one is posted differently. Takings go to sales, a settled invoice clears what the customer owed, your own money goes to owner's capital and is not income at all, and a returned deposit reverses whatever you recorded when you paid it.\n\nTo trace it, look at the till's daily cash reports for the few days before the 17th and see whether one day's cash never made it into a counter deposit. Ask whoever had the shop keys that week. The branch can also usually retrieve the paying-in record if you ask, which may have a name or a note on it.\n\nPut it in a suspense account for now. Suspense should be empty when you close a month, so it will keep nagging until it's resolved, which is what you want."
+  },
+  {
+   "role": "user",
+   "content": "Oh. That was me. I put my own money in when the card settlement was late. Forgot completely."
+  },
+  {
+   "role": "assistant",
+   "content": "Mystery solved, and a good one to solve, because booking it as sales would have overstated your income and nudged your tax sweep up for money that was already yours.\n\nPost it to Owner's capital contributed, with a memo saying \"own funds to cover late card settlement, 17 October\". If you intend to take it back out, you can record it instead as a loan from the owner, which makes the repayment equally clear. For a sole trader the distinction is mostly about readability.\n\nWith that, the suspense account stays empty.\n\nHere is where the month stands. Income: counter takings, the stall, the Juniper wholesale payment, with the Harbour Room money held as a customer deposit. Cost of goods: ingredients and packaging. Operating costs: rent, payroll, utilities, insurance, repairs, maintenance, card fees, advertising, travel. Balance sheet: the new mixer as an asset, the Northgate loan, your capital introduced, and the customer deposit.\n\nOne check on Juniper: the memo says it pays September's bill. If you raised that invoice in September and already counted the sale then, October's receipt should clear the receivable, not count as new income. Did you invoice it through the software?"
+  },
+  {
+   "role": "user",
+   "content": "I did, on 30 September. So it's already counted?"
+  },
+  {
+   "role": "assistant",
+   "content": "Then yes, it was counted in September, provided you keep books on an accrual basis, where income is recorded when you invoice. October's receipt should be matched to that open invoice. In most software you do this from the bank feed by choosing \"match\" instead of \"categorise\", and the invoice will flip to paid.\n\nIf you keep books on a cash basis, the opposite applies: income is recorded when the money arrives, so it belongs to October. Since you raise invoices and track who owes you, you are probably on accrual, but check the setting under company preferences so that it isn't a surprise later.\n\nThis also matters for your tax sweep. Whichever basis you use, be consistent: apply the percentage to what the profit and loss report shows as October income, not to the raw deposits in the bank. Run the report, read the income total, then make the transfer. That one habit automatically excludes loans, owner money and deposits held for future work.\n\nWould it help to draft a month-end checklist from what we've done, so November takes you half the time?"
+  },
+  {
+   "role": "user",
+   "content": "Please. Keep it short though, I will not read a novel at 5am."
+  },
+  {
+   "role": "assistant",
+   "content": "Here it is, one screen:\n\n1. Import the bank feed and match anything that already has an invoice or bill before categorising the rest.\n2. Categorise, using ingredients, packaging, repairs and planned maintenance as separate lines.\n3. Move money received for future orders into customer deposits.\n4. Post loan instalments, splitting principal and interest from the lender's schedule.\n5. Clear the suspense account. Nothing stays there.\n6. Count the cash float and compare it to the till report.\n7. Reconcile the bank balance to the statement, to the penny.\n8. Run the profit and loss, then do the tax transfer at the current rate.\n9. Scan and file invoices for anything over a set amount you choose.\n10. Send Rosalind the report and a list of questions.\n\nThe order matters. Reconciling comes after categorising so that errors show up as a difference you can chase, and the transfer comes after reconciling so it is based on figures you trust.\n\nIf five in the morning is when this happens, do steps one to four on a quiet afternoon during the month, a week at a time. Month end then shrinks to checking, which is much kinder to a tired brain."
+  },
+  {
+   "role": "user",
+   "content": "Nice. Now, side thing: a new cafe wants wholesale. What should my invoice to them say?"
+  },
+  {
+   "role": "assistant",
+   "content": "Keep it plain and complete, so there is never a reason to delay payment.\n\nAt the top: your trading name, your own contact details, the word \"Invoice\", a unique invoice number in sequence, and the date. Then the cafe's legal name and who handles their bills, which is often not the person who orders the croissants.\n\nIn the body: one line per product with quantity, unit price and line total, plus the delivery dates covered if you bill weekly or monthly. Then subtotal, any tax shown separately if you are registered to charge it, and the total due.\n\nAt the bottom: payment terms written as a date rather than \"net 14\", how to pay, the reference to quote, and what happens with short deliveries or returns. For fresh goods I would say any problem must be raised on the day of delivery, because nobody can check a stale pastry a fortnight later.\n\nBefore the first delivery, agree the terms in writing: order cut-off time, minimum order, delivery days, price review interval and notice to stop. A short email they reply \"agreed\" to is far better than a memory of a chat over the counter.\n\nWould you like a suggested wording for that email?"
+  },
+  {
+   "role": "user",
+   "content": "Yes go on."
+  },
+  {
+   "role": "assistant",
+   "content": "Something like this:\n\nSubject: Wholesale terms for your pastry order\n\nHello, lovely to have you on board. To keep things easy on both sides, here is how we'd run it.\n\nOrders in by 2pm for delivery the next baking day. We deliver on the days we agree at the start, to your back door, and someone signs or messages to confirm.\n\nMinimum order is a dozen mixed items. Prices are on the attached sheet and we'll give a month's notice before changing them.\n\nIf anything is wrong or missing, tell us the same day and we'll credit it.\n\nWe invoice at the end of each week, payable within ten days.\n\nEither side can stop with a week's notice.\n\nIf that all sounds right, just reply \"agreed\" and we'll pencil in the first delivery.\n\nWarmly, Tansy Row Bakery\n\nChange the numbers to whatever you can truly stick to. The cut-off matters most: it has to leave you time to scale the dough, so set it from your lamination schedule, not from what sounds friendly. If they are a new business with no track record, you could ask for payment on delivery for the first month and move to weekly invoicing after that."
+  },
+  {
+   "role": "user",
+   "content": "They want to order the night before at 9pm. No chance, right?"
+  },
+  {
+   "role": "assistant",
+   "content": "For laminated pastry, 9pm is very tight. Croissant dough made with a slow cold proof is committed a day or more ahead, so a late order can only be met from whatever margin you already baked into the plan.\n\nYou have three workable answers. One is to hold to your afternoon cut-off and explain why, which most good cafe owners accept once they understand the dough. Another is a standing order, the same quantities every delivery day, with changes allowed up to the cut-off. That is what I would offer first, because it gives them the certainty they are really after and gives you a production number you can plan around. The third is a late top-up limited to items that don't need lamination, such as scones or muffins, priced a little higher and subject to what you can manage.\n\nWhatever you choose, write it into the terms. The risk with an informal \"I'll try\" is that it becomes the expectation within a fortnight, and then you are the villain the first morning you can't.\n\nIf you do offer standing orders, ask for notice of closures and holidays, so you aren't baking two trays for a shuttered shop."
+  },
+  {
+   "role": "user",
+   "content": "Standing order it is. My daughter wants to redo the shop website too, completely unrelated, any cautions from a books point of view?"
+  },
+  {
+   "role": "assistant",
+   "content": "A few, mostly about keeping the costs tidy and the money trail clear.\n\nIf she does it for free, there is nothing to record except anything you buy: the domain name, hosting, a theme or photography. Put those under a website or advertising line and keep the receipts. If you pay her, record it properly as a payment for work, and ask Rosalind how your rules treat paying a family member, since some require that the rate be reasonable and the work documented.\n\nMake sure the domain and hosting accounts are registered to the business and that you hold the logins, not only her. People move away, lose passwords or simply get busy, and recovering a domain registered in someone else's name is tedious.\n\nIf the new site takes orders or payments online, decide early how those sales reach your books. The payment provider will send lump sums with fees already taken out. You want to record the full sale and the fee separately, otherwise your sales look smaller than they are and your card charges disappear.\n\nAnd give yourselves a simple scope before she starts: which pages, who writes the words, who keeps opening hours up to date."
+  },
+  {
+   "role": "user",
+   "content": "Good point on logins. Last one: how long do I have to keep all these paper receipts?"
+  },
+  {
+   "role": "assistant",
+   "content": "It depends on where you are and how your business is set up, so please confirm the figure with Rosalind. Tax authorities generally expect records to be kept for several years after the filing they support, and the clock often starts from the end of that tax year, not from the date on the slip.\n\nSome things should be kept longer than ordinary receipts: documents for equipment you still own, loan and lease agreements, insurance policies, payroll records, and anything connected to a dispute. A good rule of thumb is that as long as something is still on your balance sheet, its paperwork stays.\n\nOn paper versus scans, many places accept good digital copies if they are legible and complete, but again check before you shred anything. Thermal till paper fades, sometimes within a year or two, so photograph those early regardless.\n\nA filing habit that costs almost nothing: one folder per month, both on the shelf and on the computer, with the same name. Drop things in as they arrive and don't sort within the month. When someone asks for a receipt, you know the date from the books and you are only searching a small pile."
+  },
+  {
+   "role": "user",
+   "content": "Not quite bed. What do I do about the bread we give to the food bank every Friday evening? Does that go anywhere?"
+  },
+  {
+   "role": "assistant",
+   "content": "It is worth recording even though no money moves. In the books, the flour, butter and labour that went into those loaves are already sitting in your costs, so you do not add another expense for them. Booking the shelf price as a cost or a sale would inflate both sides and make the reports less truthful.\n\nWhat I would keep is a simple donation log: date, roughly how many loaves and pastries, who collected them, and a signature or a quick message from the collector. It takes thirty seconds at closing.\n\nThe log earns its keep in three ways. It explains why your ingredient use looks high against your takings. It gives Rosalind what she needs if your rules offer any relief for donated stock, which some places do and many do not. And after a few months it shows whether a particular day is consistently over-baked, which is money you can get back by trimming that batch.\n\nWhile you are at it, keep the same sheet for staff meals and for trays that burn or fail. Three columns, one pen on a string, and you will know where the flour goes."
+  },
+  {
+   "role": "user",
+   "content": "We burn more than I'd like on Saturdays. Also the float in the till never matches. Any trick?"
+  },
+  {
+   "role": "assistant",
+   "content": "Make the float boring. Fix one amount, count it into the drawer before opening, and at closing count the whole drawer, take out the takings, and leave the float behind exactly as you found it. Two people initial the sheet when you can manage it.\n\nWhen it doesn't match, write down the difference and do not quietly make it up from your purse. A small over and short line in the accounts is normal, and its pattern is the clue. If it is off only on market days, it is probably change being carried between the stall tin and the till. If it is off only when one shift closes, it is a training matter. If it is always short by a similar small amount, check whether someone is paying for milk or stamps straight from the drawer without leaving a slip.\n\nA petty cash tin kept apart from the till solves that last one. Purchases come out of the tin against a receipt, and you top it up from the bank as a transfer. The till then only ever contains sales and float.\n\nAs for Saturdays, note which tray burns and at what time. It usually coincides with the queue at the door, and a second timer with a louder bell is cheaper than a second baker."
+  },
+  {
+   "role": "user",
+   "content": "A louder bell, ha. My mother would have approved. She ran a chip shop and did her books on the back of the potato invoices."
+  },
+  {
+   "role": "assistant",
+   "content": "There is something to admire in that: the record lived right next to the thing it described, so nothing could wander off. The weakness only shows when the invoices go in the fryer or somebody asks a question three years on.\n\nYou can keep the spirit of it. Write on the document itself while the memory is fresh, what it was for and how you paid, then photograph it before it goes in the month's folder. A scrawl such as \"cream for wedding order, paid on card\" saves ten minutes of puzzling later, and it is the sort of note that no software will ever invent for you.\n\nDid she teach you to bake, or did that come later?"
+  },
+  {
+   "role": "user",
+   "content": "Later. Chips she taught me. Bread I taught myself during one very long winter. Right, truly going now."
+  },
+  {
+   "role": "assistant",
+   "content": "A long winter is a fine teacher for bread, since the dough won't be hurried and you had the time to let it be."
+  },
+  {
+   "role": "user",
+   "content": "Brilliant. Going to bed, dough waits for no one."
+  },
+  {
+   "role": "assistant",
+   "content": "Sleep well. When you're back, the two things to bring are the loan schedule from Northgate, so the instalment can be split properly, and anything else Rosalind has sent since September, so we're working from her latest advice.\n\nIf the new cafe replies with questions about your terms, paste their message in and we can draft the answer together. And if the morning bake leaves you any energy at all, start that monthly folder while October's paper is still in one place. Good luck with the lamination."
+  }
+ ],
+ "questions": [
+  {
+   "id": "07-a",
+   "kind": "fact",
+   "ask": "What reference was on the payment for fixing the deck oven?",
+   "accept": [
+    [
+     "CHK-2291",
+     "2291"
+    ]
+   ],
+   "reject": [
+    "2292",
+    "2286"
+   ],
+   "said_at": [
+    0
+   ]
+  },
+  {
+   "id": "07-b",
+   "kind": "decision",
+   "ask": "Over how long did we agree to write off the new mixer in the books?",
+   "accept": [
+    [
+     "6 years",
+     "six years",
+     "6-year",
+     "six-year",
+     "over six",
+     "over 6",
+     "6 yrs"
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    5
+   ]
+  },
+  {
+   "id": "07-c",
+   "kind": "update",
+   "ask": "What share of sales should I be sweeping into the tax savings pot now?",
+   "accept": [
+    [
+     "11%",
+     "11 percent",
+     "eleven percent",
+     "11 per cent"
+    ]
+   ],
+   "reject": [
+    "8%"
+   ],
+   "said_at": [
+    8,
+    9
+   ]
+  },
+  {
+   "id": "07-d",
+   "kind": "combine",
+   "ask": "How much did I pay Hollin Mill altogether in October?",
+   "accept": [
+    [
+     "1,856.25",
+     "1856.25"
+    ]
+   ],
+   "reject": [
+    "1,201.15"
+   ],
+   "said_at": [
+    0
+   ]
+  },
+  {
+   "id": "07-e",
+   "kind": "open",
+   "ask": "Was there something we parked that needs me to pull a list from the till?",
+   "accept": [
+    [
+     "gift card",
+     "gift cards",
+     "gift-card",
+     "gift vouchers"
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    11
+   ]
+  }
+ ]
+}

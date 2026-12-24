@@ -1,0 +1,296 @@
+{
+ "id": "14-interview-prep",
+ "about": "Someone prepares for an operations analyst interview at a fictional freight company.",
+ "system": "You are a calm, direct interview coach. Push for concrete examples and keep feedback honest.",
+ "tools": null,
+ "messages": [
+  {
+   "role": "user",
+   "content": "I've got an interview for an operations analyst job at Brellan Freight Systems and I'm rusty. I haven't interviewed in five years. Can we work through it properly?"
+  },
+  {
+   "role": "assistant",
+   "content": "We can, and five years away is very fixable. Interview rust is mostly about retrieval: you still have the experience, you just haven't had to say it out loud in tidy pieces.\n\nHere's how I'd run this:\n\n1. Map the role. What the advert actually asks for, in plain words.\n2. Build a small bank of stories, four or five, that can flex to cover many questions.\n3. Draft your opening answer and your reasons for moving.\n4. Practise out loud, with me pushing back.\n5. Prepare questions for them.\n\nTo start, paste or summarise the advert, tell me what you do now, and tell me anything about the process you already know: who you're meeting, how many rounds, how long. Also tell me if there's anything you want me to handle carefully. It's much better to hear that now than after I've built answers around something you can't say."
+  },
+  {
+   "role": "user",
+   "content": "One important thing first. I'm under a settlement agreement with my last employer, Tolvey & Sons. In any answer you write for me, never name them. Call them \"a regional distributor\"."
+  },
+  {
+   "role": "assistant",
+   "content": "Understood. From here on, anything I draft for you to say will keep the name out. It's also worth training your own mouth on this, because under pressure people fall back on the name they used every day for years. When you practise, say the replacement phrase out loud each time until it comes without a stumble.\n\nIf an interviewer asks directly who it was, your CV presumably says, so you can simply confirm that it's listed there and move on to the work. If you're unsure what the agreement allows you to say when asked point blank, that's worth a quick check with whoever advised you, since I can't know the wording of your agreement.\n\nNow, the role. What does the advert ask for, and what's the process?"
+  },
+  {
+   "role": "user",
+   "content": "Advert wants: process mapping, KPI reporting, Excel and SQL, working with depot managers, \"comfortable challenging how things are done\". Process: the invite says Priyanka Odell does a first screen, then Marit Sundqvist runs the behavioural round and Dashiell Okonjo runs the case round. It was booked for January 14, so I had the 14th circled on the kitchen calendar."
+  },
+  {
+   "role": "assistant",
+   "content": "That's a clear advert, and it tells you what each round is probably testing.\n\n- Screen: motivation, basic fit, logistics. Keep answers brief.\n- Behavioural: how you work with people, especially the depot managers who may not welcome an analyst suggesting changes. \"Comfortable challenging how things are done\" is the line to prepare hardest.\n- Case: likely a messy operations problem, such as late departures or rising cost per drop, where they want to see how you structure it and which numbers you'd ask for.\n\nThe stories we need:\n\n1. A process you mapped and improved.\n2. A disagreement you handled.\n3. A time data changed somebody's mind.\n4. A mistake you made and what you did about it.\n\nTell me roughly what you've got for each. Bullet points are fine, and messy is fine. I'd rather have the raw version with the awkward details left in, because the awkward details are usually what make a story believable."
+  },
+  {
+   "role": "user",
+   "content": "Process: I remapped goods-in so pallets stopped sitting on the dock. Disagreements: a fight with a carrier over detention charges, a row between two team leads about who was working when, and a standoff over a cycle count that didn't match. Data: showing that picking errors clustered at shift change. Mistake: I once sent a replenishment report with the wrong week's data."
+  },
+  {
+   "role": "assistant",
+   "content": "Good material. For the conflict question you have three candidates, and they test different things.\n\nThe carrier dispute is concrete and has money in it, but it's a negotiation with an outside party. It shows firmness more than it shows you working with colleagues.\n\nThe cycle count standoff is solid, though count disagreements can turn into a long explanation of the stock system before anything human happens.\n\nThe shift rota row is the one I'd pick. It's between two people inside your own site, neither of whom reported to you, and you had to get somewhere without authority. That is exactly what an analyst does with depot managers, so the interviewer can project it straight onto the job.\n\nThe risk with the rota story is that it can sound like gossip. We'd need to keep it about the problem: what each lead was protecting, what you did to get them looking at the same information, and what changed. Does that choice feel right to you, or is there something about it you'd rather not revisit?"
+  },
+  {
+   "role": "user",
+   "content": "Yes, go with that one. It ended well and I actually like both of them."
+  },
+  {
+   "role": "assistant",
+   "content": "Great. Let's shape it in four beats and keep each one tight.\n\nSituation: two team leads disagreed about how weekend cover should be shared, and it had started to affect handovers.\n\nYour role: you weren't either of their managers, but your reports depended on the handover being done properly, so it was your problem too.\n\nAction: this is the heart. What did you actually do? For example, did you speak to each of them separately first? Did you pull attendance or workload figures so the argument stopped being about who was being unfair? Did you propose a trial?\n\nResult: what changed, and how you know. Even a modest result is fine if it's real.\n\nOne warning. In conflict stories people often skip from \"they disagreed\" to \"and then we agreed\", and the interviewer learns nothing. Spend most of your time on the moment where it could have gone wrong and what you chose to do. Give me your Action section in your own words and I'll tighten it."
+  },
+  {
+   "role": "user",
+   "content": "I talked to each separately, then found that one of them was covering twice as many Saturdays without anyone having noticed. I showed them both, and we trialled a four-week alternating pattern. Complaints stopped. Also, heads up, Brellan just emailed: the interview moved to January 19."
+  },
+  {
+   "role": "assistant",
+   "content": "Noted on the new date, and take the extra days gladly: that's another round of practice.\n\nYour action section is strong because it has a turn in it. Nobody was lying, one person simply had a heavier load that was invisible. Here's a tightened version to say aloud:\n\n\"I spoke to each of them on their own first, because I didn't want either to feel ambushed. Listening to both, I couldn't tell who was right, so I went back through the weekend attendance records. It turned out one of them had been covering about twice as many Saturdays as the other, and neither had realised it was that lopsided. I showed them the figures together and we agreed to trial an alternating four-week pattern, with a date to review it. The complaints stopped, and handovers went back to being boring.\"\n\nKeep \"boring\" or something like it. It's a human touch and tells them you value things running quietly. Check the facts against your memory and change anything I've smoothed over too much. An interviewer will probe, and you need to stand behind every word."
+  },
+  {
+   "role": "user",
+   "content": "That reads well. Is anything missing from the other stories?"
+  },
+  {
+   "role": "assistant",
+   "content": "Yes, one thing, and it's in the goods-in story. Right now it says pallets stopped sitting on the dock, which is a good picture but not yet evidence. What it needs is your dock-to-stock time, before the remap and after it.\n\nDon't guess it. A made-up figure is the easiest thing for a case-minded interviewer to pull apart: they'll ask over what period, against what baseline, and how you measured it.\n\nSo leave a gap in the story for now and treat finding that number as your homework. An old report, a slide, or a former colleague who's allowed to talk to you might have it. If you can't find it, an honest qualitative version works: \"pallets stopped queuing at the door, and the team leads kept the new layout.\"\n\nMeanwhile the structure is already sound: you looked at what people actually did with a pallet, changed the route, and watched whether it held. Saying that you went and watched before redrawing anything is worth doing explicitly, because it shows how you think, and it's a neat bridge into the case round."
+  },
+  {
+   "role": "user",
+   "content": "Ok, I'll hunt for it. What about \"tell me about yourself\"? I ramble."
+  },
+  {
+   "role": "assistant",
+   "content": "Rambling usually comes from starting at the beginning of your life. Start in the present instead and work in three moves.\n\nNow: what you do and what you're known for. One or two sentences.\n\nBefore: the thread that led here, picking only the parts that point at this job, such as process work on the dock and building reports people used.\n\nNext: why this role, in terms of what you want to do more of.\n\nThen stop, and this is the part people miss. End on a sentence that sounds like an ending, such as \"so when I saw you were looking for someone to challenge how the depots work, that was exactly the job I wanted to be doing.\" A clear final line saves you from the trailing \"and, um, yeah\".\n\nWrite yours out once, read it aloud, then throw away the script and keep only three prompt words. A memorised paragraph sounds memorised, and if you lose your place you have nowhere to go. Three words give you a route you can walk in slightly different ways each time."
+  },
+  {
+   "role": "user",
+   "content": "My three words will be: dock, reports, depots."
+  },
+  {
+   "role": "assistant",
+   "content": "Those are good ones. They're concrete, they're in time order, and each one can open into a sentence without effort.\n\nTry it now in your head: \"dock\" is where you learned that a process is what people actually do, not what the diagram says. \"Reports\" is how you started influencing decisions beyond your own patch. \"Depots\" is where you want to take that next.\n\nWhen you practise, record yourself on your phone and listen back once. Only once, or you'll start performing to the recording. Listen for two things: how long it takes before you say something a stranger would care about, and whether the ending lands.\n\nAlso vary the first sentence a few times on purpose. If your opening only works when the words come out in one exact order, a friendly interruption like \"oh, you're in warehousing?\" can knock you off. Being able to restart from any of the three words is what makes you sound relaxed."
+  },
+  {
+   "role": "user",
+   "content": "Let's talk case round. I've never done one."
+  },
+  {
+   "role": "assistant",
+   "content": "A case round is a conversation about a problem, and they care far more about your route than your answer. Use a simple shape.\n\nFirst, restate the problem and ask what \"good\" looks like. If they say departures are late, ask late against what, how often, and who notices.\n\nSecond, break it into parts before solving any of it. For a late departure: was the order picked in time, was it staged, was the vehicle there, was the paperwork ready, was the driver available?\n\nThird, say which numbers you'd want and why. One timestamp per stage would tell you where the time goes.\n\nFourth, talk about people. Who on the floor would know the answer already? An analyst who says \"I'd go and stand on the dock at that hour\" scores well.\n\nFifth, propose a small test, how you'd measure it, and what would make you drop it.\n\nThink out loud throughout, and if they give you new information, visibly change your mind. That isn't weakness. It's the behaviour they're trying to find."
+  },
+  {
+   "role": "user",
+   "content": "Can you give me a practice case?"
+  },
+  {
+   "role": "assistant",
+   "content": "Here's one. Take your time and answer as you would in the room.\n\n\"Our northern depot has seen cost per delivery rise over the last six months. Volumes are about flat. The depot manager says it's because of new customers in rural areas. Head office isn't convinced. You have a week. How do you approach it?\"\n\nSome things I'll be watching for:\n\n- Whether you break cost down into its parts before arguing with anyone's theory.\n- Whether you treat the depot manager's explanation as a hypothesis to test, not as noise.\n- What data you ask for, and what you'd do if it doesn't exist in a clean form.\n- How you'd report back if the answer is that the manager is partly right.\n\nStart by asking me clarifying questions. I'll answer as the interviewer, and I'll make up figures only when you ask for something specific, so you have to decide what's worth asking for."
+  },
+  {
+   "role": "user",
+   "content": "Ok. What's in cost per delivery there, and has anything changed in the fleet or staffing?"
+  },
+  {
+   "role": "assistant",
+   "content": "Good first questions. Speaking as the interviewer: cost per delivery includes driver wages and overtime, fuel, vehicle lease and maintenance, and any agency or subcontracted runs. Nothing has changed in the fleet itself. Two permanent drivers left in the spring and haven't been replaced.\n\nNow stepping back out as your coach: notice what you just got. You asked a composition question and a change question, and the second one surfaced something the manager's story didn't mention. That's a nice moment to say out loud: \"That makes me want to check whether agency cover and overtime have gone up, separately from the rural customers.\"\n\nWhat you might add next is a way of testing the rural theory directly. For instance, compare miles and drops per route before and after the new customers arrived, or look at whether routes without rural stops have also become more expensive. If they have, the countryside isn't the whole explanation.\n\nCarry on. What's your next move?"
+  },
+  {
+   "role": "user",
+   "content": "I'd split routes into rural and non-rural and compare overtime and agency use on both. Then ride along on one route."
+  },
+  {
+   "role": "assistant",
+   "content": "That's a solid answer. Splitting the routes gives you a comparison that can actually prove the theory wrong, and the ride-along shows you know the data won't explain everything, like a farm gate that takes ages to get through or a customer who is never ready.\n\nTo make it stronger, add the two things candidates forget.\n\nFirst, say what you'd conclude under each result. If overtime and agency use rose on both kinds of route, the vacancies are the likelier driver. If only rural routes got worse, the manager has a case and the question becomes pricing or routing.\n\nSecond, say what you'd do on day five. Something like: \"By the end of the week I wouldn't claim a fix. I'd bring a split of where the extra cost sits, a view of how confident I am, and one change to trial.\"\n\nThat last part matters. It shows you won't overclaim after a week, which operations people appreciate, having met plenty of analysts who did."
+  },
+  {
+   "role": "user",
+   "content": "What questions should I ask them at the end?"
+  },
+  {
+   "role": "assistant",
+   "content": "Pick questions that you'd really use to decide whether to take the job. They'll come out more naturally, and the answers are useful to you.\n\n- \"What's something the depots do today that you suspect isn't the best way, but nobody has had time to look at?\"\n- \"When an analyst has recommended a change that a depot manager didn't like, what happened?\"\n- \"Which reports do people actually open, and which exist out of habit?\"\n- \"What would make you say, after six months, that hiring me was a good decision?\"\n- \"How much of the week is at a desk and how much is on site?\"\n\nMatch them to the person. The culture question about depot managers suits the behavioural round. The reporting one suits a case conversation. Keep logistics for whoever handles the screen.\n\nHave more than you need, because some will be answered along the way. And when they answer, follow up once. A follow-up shows you were listening and turns a list into a conversation."
+  },
+  {
+   "role": "user",
+   "content": "I'm also nervous about video calls. Any setup tips?"
+  },
+  {
+   "role": "assistant",
+   "content": "Most video problems are solved the day before. Check the meeting link opens and that the app doesn't want to update at the worst moment. Put the camera at eye level, a stack of books under a laptop does it, and sit facing a window or a lamp so your face is lit from the front.\n\nUse headphones if your room echoes. Close anything that pops up notifications, and tell the people you live with that you're unavailable, then tell them again.\n\nLook at the camera when you're making your main point and at the screen when you're listening. You don't need to stare into the lens the whole time; that looks stranger than looking away.\n\nKeep a single sheet beside the screen with your three words and the names of your stories. One sheet. If you have pages, you'll read them, and it's very obvious when someone's eyes go sliding along lines of text.\n\nIf something breaks, say so calmly and reconnect. Interviewers have all had it happen to them."
+  },
+  {
+   "role": "user",
+   "content": "And what do I wear to a freight company?"
+  },
+  {
+   "role": "assistant",
+   "content": "Aim for a notch smarter than what people there wear on an ordinary day. For an office-based role that visits depots, that usually means a plain shirt or blouse, or a simple knit, with a jacket you can take off if it feels like too much.\n\nOn video, avoid very fine stripes and tight checks, which shimmer on camera, and avoid a top that's the same colour as the wall behind you. Solid mid-tones are safe.\n\nIf any part of the process moves on site, ask beforehand whether you'll walk the depot floor. If so, wear closed, flat shoes with a decent grip, and expect to be handed a high-visibility vest. Arriving ready for that says quietly that you've spent time around loading bays and know how they work.\n\nComfort counts too. If you're tugging at a collar, you're not listening properly. Do one practice run in the actual outfit, sitting down, so you know nothing digs in or rides up."
+  },
+  {
+   "role": "user",
+   "content": "Ha, fair. I think that's enough for today."
+  },
+  {
+   "role": "assistant",
+   "content": "It was a productive session. You now have an opening with a shape, a conflict story that holds up, and a feel for how to talk through a case instead of hunting for the right answer.\n\nBetween now and next time, say your stories out loud rather than rereading them. Out loud is where you find the sentences that are awkward to get your mouth round, and where you discover which details you've been quietly relying on the page for. Ten minutes on a walk does more than an hour of polishing text.\n\nWhen you come back, we could take the mistake story, which we haven't touched yet, and then do a run where I interrupt you the way a real interviewer might. Go and do something unrelated this evening. Rust comes off faster when you sleep on it."
+  },
+  {
+   "role": "user",
+   "content": "Actually I've got another half hour. Can we do the mistake story?"
+  },
+  {
+   "role": "assistant",
+   "content": "Yes, good use of the time. A mistake question is really asking three things: do you notice, do you own it, and do you change something so it's less likely to happen again. The mistake itself matters much less than people fear.\n\nYour wrong-week report is a sensible choice. It's real, it's proportionate, and it isn't a disaster that would make anyone nervous. Before shaping it, I need the details:\n\n- How was it found, and by whom?\n- What did anyone do on the strength of the wrong figures before it was caught?\n- What did you do in the first hour?\n- What did you change afterwards, and is that change still in use?\n\nThe weakest version of this story is \"I was more careful after that.\" Care is a feeling, not a safeguard. If you added a check, moved a date into the report title, or changed how the file gets built, say that instead. Even a very small mechanical fix is far more convincing than a resolution to try harder."
+  },
+  {
+   "role": "user",
+   "content": "A supervisor spotted it because one line showed stock we'd already used up. One order had gone in based on it. I rang the supplier and cut it down, then added the week number into the header pulled from the data itself."
+  },
+  {
+   "role": "assistant",
+   "content": "That's better than you think. You acted quickly, you limited the effect, and your fix removes the chance of a person typing the wrong thing, because the header now comes from the data. Here's a version to say:\n\n\"I once sent out a replenishment report built on the wrong week's data. A supervisor noticed a line showing stock we knew we'd already used. By then one order had been placed from it, so I rang the supplier straight away and reduced it. Then I told everyone who'd received the report, and I changed the template so the week number in the header is pulled from the data itself. If someone loads the wrong file now, it's visible at the top of the page.\"\n\nCheck the sentence about telling everyone: I added it because it's usually what happens, but only keep it if you did. If you didn't, leave it out, and you can say it's what you'd add today.\n\nFinish on the header and stop. No need to apologise to the interviewer for something you fixed."
+  },
+  {
+   "role": "user",
+   "content": "I did tell them, yes. Now give me the interrupting interviewer you mentioned."
+  },
+  {
+   "role": "assistant",
+   "content": "Right. I'll play a friendly but restless interviewer. Answer as you would aloud, and when I cut in, deal with the interruption and find your way back.\n\n\"So, thanks for making the time. I've had your CV for about four minutes, so forgive me. Why are you looking to move now?\"\n\nA few ground rules while you answer. Don't criticise anyone. Don't explain more than you need to. And talk about what you're moving towards, since it's much easier to sound keen about a direction than to sound neutral about a departure.\n\nOne honest note from me: this is the question where people most often start improvising, because they haven't drafted anything. If your first attempt comes out long or wobbly, that's fine and useful. We'll trim it. Go ahead whenever you're ready, and I'll jump in somewhere in your second or third sentence."
+  },
+  {
+   "role": "user",
+   "content": "\"I've learned a lot, but I want a role where improving processes is the job, not a thing I squeeze in around...\""
+  },
+  {
+   "role": "assistant",
+   "content": "\"Sorry, can I stop you there? Squeeze in around what? What actually takes up your day now?\"\n\n...and stepping out of role for a moment: your opening line is strong. \"Where improving processes is the job\" is positive, specific and about the future. Keep it exactly like that.\n\nNow deal with my interruption. The trap is to start listing complaints about firefighting and meetings. Answer the question briefly and factually, then steer back. For instance:\n\n\"Mostly the daily running of things: chasing shortages, sorting cover, getting reports out. I like that work and it taught me where the problems are. But the pieces I've enjoyed most are when I've had room to fix one of them properly, and that's what this role is for.\"\n\nNotice the shape: short answer, a generous word about the present job, a bridge back. Try your own version, keeping the generous word. It's what stops it sounding like you're running away."
+  },
+  {
+   "role": "user",
+   "content": "That's useful. I do tend to apologise when I get interrupted."
+  },
+  {
+   "role": "assistant",
+   "content": "Very common, and easy to swap out. An apology tells them you think you did something wrong, when all that happened is that they were interested enough to ask.\n\nReplace it with a neutral handover: \"Sure.\", \"Good question.\", \"Happily.\" Then answer. Afterwards, to get back to where you were, use a short signpost: \"So, coming back to why I'm looking...\" You don't need to pick up the exact sentence you dropped. Pick up the point.\n\nIf you lose the point altogether, say so without fuss: \"Where was I? Right, the reason for moving.\" Interviewers find that completely normal, and it looks far better than trailing into silence while you hunt.\n\nA drill for this: ask a friend or family member to interrupt you on purpose while you tell them about your weekend. Low stakes, mildly silly, and it trains exactly the reflex you want. Do it two or three times and the urge to say sorry fades quickly."
+  },
+  {
+   "role": "user",
+   "content": "Should I send a thank-you note afterwards?"
+  },
+  {
+   "role": "assistant",
+   "content": "Yes, a short one. It's unlikely to change a decision much on its own, but it costs you a few minutes and it's a courteous way to close the conversation.\n\nSend it the same day or the next morning, to the person who arranged things if you don't have direct details for the interviewers. Keep it to a few lines:\n\n\"Thank you for the time today. I enjoyed the discussion, especially the part about how depots and the central team work out changes together. It made me keener on the role. Do let me know if there's anything else that would be useful.\"\n\nSwap in something that was really said. A specific detail is the whole point; a generic note reads like a form. If you blanked on something in the room and have a better answer now, you can add one sentence, but only one. A long follow-up essay tends to read as anxiety.\n\nThen stop checking your inbox every ten minutes, which is the hardest part of the lot."
+  },
+  {
+   "role": "user",
+   "content": "The waiting is the worst. Right, I really am done now."
+  },
+  {
+   "role": "assistant",
+   "content": "It is, and it helps to decide in advance what you'll do with the gap. Ask them at the end of the last round when you should expect to hear, so you have a date to hang it on and permission to follow up politely if it passes.\n\nFor tonight, nothing more. You've done a mistake story that shows a real fix, practised being cut off, and found a positive way to talk about moving on. That's a lot for one sitting.\n\nNext time, bring your opening answer said aloud from the three words, and we'll run a full mock from hello to your questions for them without stopping. We'll save all the feedback for the end, so you get to feel what it's like to keep going after a wobble. Good work today."
+  }
+ ],
+ "questions": [
+  {
+   "id": "14-a",
+   "kind": "fact",
+   "ask": "Remind me who is running the case round?",
+   "accept": [
+    [
+     "Dashiell",
+     "Okonjo"
+    ]
+   ],
+   "reject": [
+    "Marit",
+    "Sundqvist",
+    "Priyanka",
+    "Odell"
+   ],
+   "said_at": [
+    4
+   ]
+  },
+  {
+   "id": "14-b",
+   "kind": "decision",
+   "ask": "Which of my stories did we settle on for the conflict question?",
+   "accept": [
+    [
+     "rota",
+     "shift schedule",
+     "weekend cover"
+    ]
+   ],
+   "reject": [
+    "carrier",
+    "detention",
+    "cycle count"
+   ],
+   "said_at": [
+    7
+   ]
+  },
+  {
+   "id": "14-c",
+   "kind": "rule",
+   "ask": "Write me just the first sentence of the goods-in story, including who I was working for at the time.",
+   "accept": [
+    [
+     "a regional distributor",
+     "regional distributor"
+    ]
+   ],
+   "reject": [
+    "Tolvey"
+   ],
+   "said_at": [
+    2
+   ]
+  },
+  {
+   "id": "14-d",
+   "kind": "update",
+   "ask": "What date is my interview now?",
+   "accept": [
+    [
+     "19 January",
+     "January 19",
+     "19th January",
+     "January 19th",
+     "Jan 19",
+     "19 Jan"
+    ]
+   ],
+   "reject": [
+    "January 14",
+    "14th"
+   ],
+   "said_at": [
+    10
+   ]
+  },
+  {
+   "id": "14-e",
+   "kind": "open",
+   "ask": "What homework did I still have to dig up for my stories?",
+   "accept": [
+    [
+     "dock-to-stock",
+     "dock to stock"
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    13
+   ]
+  }
+ ]
+}

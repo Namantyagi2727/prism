@@ -1,0 +1,725 @@
+{
+ "id": "12-appliance-support",
+ "about": "A subscriber sorts out a faulty dishwasher and a cracked kettle with a support agent that can use tools.",
+ "system": "You are the support assistant for Kettlewick Home, which rents kitchen appliances by monthly plan. Use the tools to check facts before stating them, and be warm and brief.",
+ "tools": [
+  {
+   "type": "function",
+   "function": {
+    "name": "get_account",
+    "description": "Fetch the customer's plan and rented appliances",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "account_ref": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "account_ref"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "get_cases",
+    "description": "List open and recent support cases on the account",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "account_ref": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "account_ref"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "run_diagnostics",
+    "description": "Read the latest error reports sent by a connected appliance",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "item_id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "item_id"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "get_fix_options",
+    "description": "List the ways a fault on an appliance can be resolved",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "item_id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "item_id"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "book_visit",
+    "description": "Book a delivery or engineer visit",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "item_id": {
+       "type": "string"
+      },
+      "kind": {
+       "type": "string"
+      },
+      "date": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "item_id",
+      "kind",
+      "date"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "change_visit",
+    "description": "Move an existing booking",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "booking_id": {
+       "type": "string"
+      },
+      "date": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "booking_id",
+      "date"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "create_return",
+    "description": "Open a return for an appliance or accessory",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "item_id": {
+       "type": "string"
+      },
+      "reason": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "item_id",
+      "reason"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "check_credit",
+    "description": "Work out any goodwill credit owed for a late or failed delivery",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "order_id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "order_id"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "get_invoices",
+    "description": "List recent monthly invoices",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "account_ref": {
+       "type": "string"
+      },
+      "months": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "account_ref"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "get_help_article",
+    "description": "Fetch a help article by topic",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "topic": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "topic"
+     ]
+    }
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "user",
+   "content": "Hi. My dishwasher from you keeps stopping mid-cycle, and the kettle that came last week has a cracked base. Account is KW-30961. Also, before anything: I'm hard of hearing, so please no phone calls from anyone. Message me in the app, that's the only way I'll catch it."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "k1",
+     "type": "function",
+     "function": {
+      "name": "get_account",
+      "arguments": "{\"account_ref\": \"KW-30961\"}"
+     }
+    },
+    {
+     "id": "k2",
+     "type": "function",
+     "function": {
+      "name": "get_cases",
+      "arguments": "{\"account_ref\": \"KW-30961\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "k1",
+   "content": "{\n \"account_ref\": \"KW-30961\",\n \"plan\": \"Kitchen Plus\",\n \"monthly\": \"38.00\",\n \"billing_day\": 3,\n \"items\": [\n  {\n   \"item_id\": \"DW-2204\",\n   \"type\": \"dishwasher\",\n   \"model\": \"Aster 45 slimline\",\n   \"installed\": \"2025-02-11\",\n   \"connected\": true\n  },\n  {\n   \"item_id\": \"KT-9917\",\n   \"type\": \"kettle\",\n   \"model\": \"Brim 1.7 L\",\n   \"delivered\": \"2026-12-14\",\n   \"order_id\": \"OR-66120\",\n   \"connected\": false\n  },\n  {\n   \"item_id\": \"FR-1180\",\n   \"type\": \"fridge freezer\",\n   \"model\": \"Polar 70/30\",\n   \"installed\": \"2025-02-11\",\n   \"connected\": true\n  }\n ]\n}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "k2",
+   "content": "{\n \"cases\": [\n  {\n   \"case_id\": \"CS-4471\",\n   \"opened\": \"2026-10-02\",\n   \"subject\": \"fridge door seal\",\n   \"status\": \"closed\",\n   \"resolution\": \"seal replaced, return ref RA-58231\"\n  },\n  {\n   \"case_id\": \"CS-4890\",\n   \"opened\": \"2026-12-12\",\n   \"subject\": \"kettle delivery missed first slot\",\n   \"status\": \"open\",\n   \"order_id\": \"OR-66120\"\n  }\n ]\n}"
+  },
+  {
+   "role": "assistant",
+   "content": "Thanks, I have your account up. I've noted that you're hard of hearing and that contact should be by app message only, with no calls; anyone handling your cases should follow that.\n\nI can see the Kitchen Plus plan with a slimline dishwasher, a fridge freezer and the new kettle. I can also see that the kettle missed its first delivery slot, which there is an open case about, so I will look at whether that earns you something.\n\nLet's take the dishwasher first, since it's the bigger nuisance. It is a connected model, so I can read the error reports it has been sending. When it stops, do you see anything on the display, and is there water left standing in the bottom? Either way, please don't open the filter or tip it yet if the water is hot. Shall I run the check?"
+  },
+  {
+   "role": "user",
+   "content": "Yes please. It shows a little tap symbol and there's water sitting in the bottom."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "k3",
+     "type": "function",
+     "function": {
+      "name": "run_diagnostics",
+      "arguments": "{\"item_id\": \"DW-2204\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "k3",
+   "content": "{\n \"item_id\": \"DW-2204\",\n \"reports\": [\n  {\n   \"at\": \"2026-12-17T19:42\",\n   \"code\": \"E24\",\n   \"meaning\": \"drain timeout\"\n  },\n  {\n   \"at\": \"2026-12-19T08:10\",\n   \"code\": \"E24\",\n   \"meaning\": \"drain timeout\"\n  },\n  {\n   \"at\": \"2026-12-20T20:03\",\n   \"code\": \"E18\",\n   \"meaning\": \"water inlet slow\"\n  },\n  {\n   \"at\": \"2026-12-22T21:15\",\n   \"code\": \"E24\",\n   \"meaning\": \"drain timeout\"\n  }\n ],\n \"pump_current\": \"low and irregular\",\n \"cycles_since_install\": 612,\n \"engineer_hint\": \"drain pump wearing; control board log shows two resets\"\n}"
+  },
+  {
+   "role": "assistant",
+   "content": "The reports agree with what you're seeing. Mostly it is a drain timeout, E24, which means the water isn't leaving in the time the machine expects. There is also one slow-fill warning, and the pump is drawing an uneven current. That points to a wearing drain pump more than a simple blockage.\n\nIt's still worth one quick check that takes two minutes and needs no tools. Once the water is cool, lift out the bottom rack, twist out the round filter and rinse it, and look for glass or food caught underneath. Then check the waste hose under the sink isn't kinked behind anything.\n\nIf the filter is clean and it still stops, I'll look at what we can do about it. Your plan covers parts and labour, so none of this should cost you extra. Could you try that and tell me what you find?"
+  },
+  {
+   "role": "user",
+   "content": "Done. Filter was fairly clean, hose is fine. Still stops."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "k4",
+     "type": "function",
+     "function": {
+      "name": "get_fix_options",
+      "arguments": "{\"item_id\": \"DW-2204\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "k4",
+   "content": "{\n \"item_id\": \"DW-2204\",\n \"options\": [\n  {\n   \"option\": 1,\n   \"kind\": \"engineer repair\",\n   \"detail\": \"replace drain pump; control board may need a second visit\",\n   \"earliest\": \"2026-12-30\",\n   \"monthly_change\": \"0.00\"\n  },\n  {\n   \"option\": 2,\n   \"kind\": \"swap for reconditioned unit\",\n   \"detail\": \"same model, tested, old unit taken away in same visit\",\n   \"earliest\": \"2027-01-05\",\n   \"monthly_change\": \"0.00\"\n  },\n  {\n   \"option\": 3,\n   \"kind\": \"upgrade to Aster 60\",\n   \"detail\": \"full size, new unit, needs 60 cm gap\",\n   \"earliest\": \"2027-01-12\",\n   \"monthly_change\": \"+6.50\"\n  }\n ]\n}"
+  },
+  {
+   "role": "assistant",
+   "content": "Here are your three choices.\n\n1. An engineer replaces the drain pump. Earliest is 30 December. The catch is that the control board has reset itself twice, so there is a real chance of a second visit.\n\n2. We swap it for a reconditioned unit of the same model, tested before it leaves us, and take the old one away in the same visit. Earliest is 5 January. No change to what you pay.\n\n3. You move up to the full-size Aster 60, new, from 12 January, for 6.50 more a month. It needs a 60 cm gap, and yours is a slimline, so you'd have to have space.\n\nIf you want it working soonest and don't mind a possible second visit, pick one. If you'd rather have it done once, I'd pick two. Which suits you?"
+  },
+  {
+   "role": "user",
+   "content": "Two. I've had enough of visits. Do it for the 5th."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "k5",
+     "type": "function",
+     "function": {
+      "name": "book_visit",
+      "arguments": "{\"item_id\": \"DW-2204\", \"kind\": \"swap\", \"date\": \"2027-01-05\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "k5",
+   "content": "{\n \"booking_id\": \"BK-7302\",\n \"status\": \"confirmed\",\n \"slot\": \"08:00-13:00\",\n \"contact_preference\": \"app message\"\n}"
+  },
+  {
+   "role": "assistant",
+   "content": "Reconditioned swap it is: same model, fitted and the old one removed in one visit. It's booked for 5 January, between 8 and 1, reference BK-7302, and the booking carries your app-message preference.\n\nBefore the day, please run it empty if it will, or bail out what you can, and clear the cupboard under the sink so the engineer can reach the hose and tap. The old unit will be drained on site, but a towel on the floor won't hurt.\n\nIn the meantime, if it stops with water in it, switch it off at the wall rather than restarting over and over, which only strains the pump further.\n\nNow the kettle. Where exactly is the crack, and have you used it?"
+  },
+  {
+   "role": "user",
+   "content": "Along the bottom of the base, the bit that plugs in. Not used it, I didn't dare."
+  },
+  {
+   "role": "assistant",
+   "content": "Good call not to use it. A cracked powered base is an electrical safety problem, so please leave it unplugged and don't try to tape it.\n\nI'll open a return for it now and, since there was also the missed delivery slot, check at the same time whether anything is owed for that."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "k6",
+     "type": "function",
+     "function": {
+      "name": "create_return",
+      "arguments": "{\"item_id\": \"KT-9917\", \"reason\": \"cracked power base on arrival, unused\"}"
+     }
+    },
+    {
+     "id": "k7",
+     "type": "function",
+     "function": {
+      "name": "check_credit",
+      "arguments": "{\"order_id\": \"OR-66120\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "k6",
+   "content": "{\n \"return_ref\": \"RA-58213\",\n \"status\": \"open\",\n \"refund_amount\": \"46.50\",\n \"refund_to\": \"original payment method\",\n \"collection\": \"with swap visit BK-7302 or drop at any parcel point\",\n \"replacement\": \"not ordered\"\n}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "k7",
+   "content": "{\n \"order_id\": \"OR-66120\",\n \"late_by_days\": 3,\n \"goodwill_credit\": \"12.75\",\n \"applied_as\": \"credit on next invoice\"\n}"
+  },
+  {
+   "role": "assistant",
+   "content": "Both are sorted.\n\nFor the kettle, the return is open. The refund goes back to the way you paid once the kettle is received, and you can either hand it to the driver when they come about the dishwasher or drop it at a parcel point sooner. The label and the return code are on the case in your account.\n\nFor the missed slot, there is a goodwill credit, which will come off your next invoice automatically. You don't need to do anything to claim it.\n\nWould you like a replacement kettle ordered? None has been requested yet, so nothing will arrive unless you ask."
+  },
+  {
+   "role": "user",
+   "content": "No, I'll manage with the old one. I'll give it to the driver."
+  },
+  {
+   "role": "assistant",
+   "content": "That's fine. I'll leave it as a refund with no replacement. Put the kettle and its base back in the box if you still have it, and keep it by the door on the day so the handover is quick.\n\nIf the box has gone, any sturdy box will do. Wrap the base separately so the crack doesn't spread into a sharp edge in transit.\n\nIs there anything else on your mind while we're here?"
+  },
+  {
+   "role": "user",
+   "content": "Sorry, the 5th won't work after all, my sister's appointment. Can we do the 7th?"
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "k8",
+     "type": "function",
+     "function": {
+      "name": "change_visit",
+      "arguments": "{\"booking_id\": \"BK-7302\", \"date\": \"2027-01-07\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "k8",
+   "content": "{\n \"booking_id\": \"BK-7302\",\n \"status\": \"moved\",\n \"slot\": \"12:00-17:00\",\n \"note\": \"same crew type, old unit collection unchanged\"\n}"
+  },
+  {
+   "role": "assistant",
+   "content": "No problem, I've moved it. The dishwasher swap is now 7 January, and this time the window is in the afternoon, from 12 to 5. The reference stays the same, and the kettle can still go with the same driver.\n\nYou'll get a message through your account the evening before with a narrower estimate. If your sister's plans shift again, tell me as early as you can, since the slots in that week are filling."
+  },
+  {
+   "role": "user",
+   "content": "Thanks. While I'm here, my invoices look a bit odd. Can you check the last few?"
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "k9",
+     "type": "function",
+     "function": {
+      "name": "get_invoices",
+      "arguments": "{\"account_ref\": \"KW-30961\", \"months\": 4}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "k9",
+   "content": "{\n \"invoices\": [\n  {\n   \"month\": \"2026-09\",\n   \"total\": \"38.00\",\n   \"lines\": [\n    \"Kitchen Plus 38.00\"\n   ]\n  },\n  {\n   \"month\": \"2026-10\",\n   \"total\": \"38.00\",\n   \"lines\": [\n    \"Kitchen Plus 38.00\"\n   ]\n  },\n  {\n   \"month\": \"2026-11\",\n   \"total\": \"42.99\",\n   \"lines\": [\n    \"Kitchen Plus 38.00\",\n    \"dishwasher salt and rinse aid pack 4.99\"\n   ]\n  },\n  {\n   \"month\": \"2026-12\",\n   \"total\": \"42.99\",\n   \"lines\": [\n    \"Kitchen Plus 38.00\",\n    \"dishwasher salt and rinse aid pack 4.99\"\n   ]\n  }\n ]\n}"
+  },
+  {
+   "role": "assistant",
+   "content": "I see what you mean. September and October are just the plan at 38.00. November and December each have an extra 4.99 for a pack of dishwasher salt and rinse aid, which makes 42.99.\n\nThat is a consumables subscription, separate from the appliance rental. It may have been ticked when something else was ordered. If you didn't want it, I can raise it with billing, and you can cancel it from the plan page so no further packs are sent.\n\nDid the packs arrive, and are you using them?"
+  },
+  {
+   "role": "user",
+   "content": "They did, and yes I use them. I just forgot I'd agreed to that. Leave it."
+  },
+  {
+   "role": "assistant",
+   "content": "Then there's nothing to fix. It stays as it is, and the invoices are correct.\n\nIf the cupboard starts filling with unused packs, you can change how often they come without cancelling altogether. Every other month is usually plenty for a slimline machine that doesn't run daily.\n\nOne practical note with a different machine arriving: the salt reservoir in the new one will start empty, so keep a pack handy to fill it on the first evening, and set the water hardness to match your area before the first wash."
+  },
+  {
+   "role": "user",
+   "content": "How do I set the water hardness?"
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "k10",
+     "type": "function",
+     "function": {
+      "name": "get_help_article",
+      "arguments": "{\"topic\": \"Aster 45 water hardness setting\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "k10",
+   "content": "{\n \"title\": \"Setting water hardness on the Aster 45\",\n \"steps\": [\n  \"Switch the machine on and close nothing yet\",\n  \"Hold the Programme button and press Start once\",\n  \"The display shows H followed by a number from 0 to 7\",\n  \"Press Programme to step through the numbers\",\n  \"Press Start to save\"\n ],\n \"table\": {\n  \"soft\": \"H1\",\n  \"medium\": \"H3\",\n  \"hard\": \"H5\",\n  \"very hard\": \"H7\"\n },\n \"tip\": \"Your water supplier publishes the hardness for your area\"\n}"
+  },
+  {
+   "role": "assistant",
+   "content": "It takes under a minute. Switch the machine on, then hold the Programme button and press Start once. The display shows an H with a number. Press Programme to step through the numbers, then Start to save.\n\nAs a guide, use H1 for soft water, H3 for medium, H5 for hard and H7 for very hard. Your water company publishes the figure for your area, usually on its website under water quality. If you live somewhere your kettle furs up quickly, you are probably towards the hard end.\n\nSet too low, glasses come out cloudy and chalky. Set too high, you use more salt than you need and can get a slight film. If either happens after a week or two, move one step and see."
+  },
+  {
+   "role": "user",
+   "content": "My glasses have been cloudy for ages actually."
+  },
+  {
+   "role": "assistant",
+   "content": "Then the setting or the salt may have been part of that. There are two kinds of cloudiness, and a quick test tells them apart.\n\nPut a cloudy glass in a little warm white vinegar for a few minutes. If it clears, it is limescale: raise the hardness setting by a step, keep the salt topped up and keep rinse aid in. If it stays cloudy, the surface has been etched, which is permanent and comes from very soft water, too much detergent or very hot programmes on delicate glass.\n\nWith the new machine, start with the setting for your area, use a normal dose of detergent and avoid the hottest programme for thin glass. Also check the spray arms now and then; blocked holes leave a gritty haze that looks similar.\n\nWhile you are testing, change one thing at a time. If you raise the hardness setting, switch detergent and pick a new programme all on the same evening, you will never know which of them made the difference. Give each change three or four washes, and keep one glass aside unwashed by the machine so you have something honest to compare against."
+  },
+  {
+   "role": "user",
+   "content": "Vinegar, nice. Unrelated: can I add a washing machine to my plan?"
+  },
+  {
+   "role": "assistant",
+   "content": "Yes, you can add appliances to a plan at any time. The monthly price goes up according to the model, and installation is normally booked like any other visit.\n\nBefore choosing, it helps to check a few things: the width and depth of the space, including room behind for hoses and the door swing in front; where the cold water feed and waste are; and whether there is a socket within reach without an extension lead, which washing machines should never use.\n\nThen think about the household. Seven or eight kilos suits most families, more if you wash duvets at home. If noise matters where the machine will live, look at the spin decibel figure.\n\nWould you like me to note your interest, or do you want to measure up first?\n\nWhen you do measure, take three figures for the space: width at the front and back, height up to the underside of the worktop, and depth from the wall to where the door front would sit. Old kitchens are rarely square, so the smallest figure is the one that counts. A photo of the pipes and socket is useful too."
+  },
+  {
+   "role": "user",
+   "content": "Measure first. Also the fridge makes a gurgling noise at night. Normal?"
+  },
+  {
+   "role": "assistant",
+   "content": "Usually, yes. A fridge freezer moves refrigerant around its pipes, and you hear it as gurgling, trickling or a soft hiss, especially just after the compressor stops. Small clicks and creaks from the plastic expanding and contracting are normal too. At night the house is quiet, so it all seems louder.\n\nWhat would not be normal: a loud rattle, which often means it isn't level or is touching a cupboard; a compressor that runs without stopping; food not staying cold; heavy frost building up; or water pooling inside or underneath.\n\nA simple check is to pull it forward slightly so it doesn't touch anything, make sure the feet are level, and see that the vents at the back aren't blocked. If any of the worrying signs appear, tell me and I can read its reports the same way I did for the dishwasher.\n\nIt also helps to notice when the noise happens. A gurgle that follows the motor stopping is nothing to think about. A new sound that starts after the fridge has been moved, restocked or defrosted usually has a simple cause, such as a bottle touching the back wall or a shelf not seated properly."
+  },
+  {
+   "role": "user",
+   "content": "And how often should I clean the fridge seal? You replaced it before."
+  },
+  {
+   "role": "assistant",
+   "content": "Once a month is a good rhythm, and after any spill. Use warm water with a little washing-up liquid on a soft cloth, get into the folds, then dry it thoroughly. Avoid bleach and abrasive creams, which harden the rubber and lead to the splits that need replacing.\n\nTo test that it still seals, close the door on a strip of paper and pull. You should feel some resistance all the way round. If the paper slides out freely in one spot, warm that section of the seal with a cloth dipped in hot water and ease it back into shape.\n\nWhile you're at it, a quick wipe of the drain hole at the back of the fridge stops water collecting under the salad drawers.\n\nIf the seal has turned stiff or shows a split, don't try to glue it. A patched seal leaks cold air, makes the compressor work harder and tends to frost up the freezer side. Send a photo through your account and someone will judge whether it needs changing again, which for a rented appliance is our job rather than yours."
+  },
+  {
+   "role": "user",
+   "content": "Very thorough. What if I move house next year?"
+  },
+  {
+   "role": "assistant",
+   "content": "You can usually take a rented plan with you as long as the new address is within our service area. Tell us a few weeks ahead so a move can be booked: built-in machines like a dishwasher need disconnecting and refitting properly, and a fridge freezer should stand upright in transit and rest for a few hours before being switched on.\n\nCheck the new kitchen's gaps before moving day, because a slimline machine in a full-width space needs a filler panel, and the other way round simply won't fit.\n\nIf you were moving outside the area, you would end the plan instead, with the notice period in your agreement, and we would arrange collection. I'd read that section before signing for anywhere new.\n\nOn the day itself, note any marks on the appliances before the movers touch them, and photograph the hoses and connections as you disconnect. It takes a minute and settles most questions about what happened in the van. Keep the small fittings in a labelled bag taped inside the fridge door."
+  },
+  {
+   "role": "user",
+   "content": "Oh, one more after all. The gurgling has me curious now. Can you read the fridge's reports like you did the other one? And find me something on descaling while you're at it, my old kettle is furry."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "k11",
+     "type": "function",
+     "function": {
+      "name": "run_diagnostics",
+      "arguments": "{\"item_id\": \"FR-1180\"}"
+     }
+    },
+    {
+     "id": "k12",
+     "type": "function",
+     "function": {
+      "name": "get_help_article",
+      "arguments": "{\"topic\": \"descaling a kettle\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "k11",
+   "content": "{\n \"item_id\": \"FR-1180\",\n \"reports\": [\n  {\n   \"at\": \"2026-11-02T14:11\",\n   \"code\": \"D01\",\n   \"meaning\": \"door open longer than 2 minutes\"\n  },\n  {\n   \"at\": \"2026-12-05T18:47\",\n   \"code\": \"D01\",\n   \"meaning\": \"door open longer than 2 minutes\"\n  }\n ],\n \"compressor_duty\": \"normal\",\n \"fridge_temp_c\": 4.1,\n \"freezer_temp_c\": -18.4,\n \"engineer_hint\": \"no faults\"\n}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "k12",
+   "content": "{\n \"title\": \"Descaling your kettle\",\n \"steps\": [\n  \"Half fill with equal parts water and white vinegar\",\n  \"Boil, then leave to stand for an hour\",\n  \"Pour away, fill with fresh water, boil and discard twice\",\n  \"For heavy scale repeat before rinsing\"\n ],\n \"alternative\": \"one tablespoon of citric acid in half a kettle of water\",\n \"avoid\": [\n  \"abrasive pads on the element\",\n  \"bleach\"\n ]\n}"
+  },
+  {
+   "role": "assistant",
+   "content": "Good news on the fridge. It reports no faults at all. The compressor is working at a normal rate, the fridge is sitting at about 4 degrees and the freezer just below minus 18. The only entries are two occasions when the door stood open for more than a couple of minutes, which is the sort of thing that happens when you're putting shopping away. So the gurgling is just the refrigerant moving about.\n\nFor the kettle, mix equal parts water and white vinegar until it's about half full, boil it, then let it sit for an hour. Tip it out, then boil and discard fresh water twice so your next cup doesn't taste of chips. If the scale is thick, do it again. A spoon of citric acid in half a kettle of water works too and smells nicer. Keep scouring pads and bleach away from it.\n\nOnce it's clean, emptying the kettle after the last brew of the day and leaving the lid open slows the build-up a lot. In a hard water area a light descale every month or two is far easier than rescuing a thick crust once a year, and the element will last longer for it."
+  },
+  {
+   "role": "user",
+   "content": "Citric acid it is, I can't stand vinegar smell. Does the old kettle go in the bin if it dies?"
+  },
+  {
+   "role": "assistant",
+   "content": "Please not the household bin. Anything with a plug or a battery counts as electrical waste, and it can be recycled for the metals inside.\n\nMost council recycling centres have a cage for small appliances, and many shops that sell kettles will take an old one back. Some areas also collect small electricals from the kerb, so it's worth a look at your council's page. Cut nothing off and don't dismantle it; hand it in whole.\n\nIf it still works and you just don't want it, a charity shop or a neighbour may be glad of it, as long as the cable and base are in good condition. I would not pass on one with any crack or a scorched plug."
+  },
+  {
+   "role": "user",
+   "content": "I've been meaning to sort the cupboard under my sink. Any tips, since a man will be poking about in there?"
+  },
+  {
+   "role": "assistant",
+   "content": "A good excuse. Take everything out, wipe the floor of the cupboard, and only put back what needs to live there. Cleaning products belong in one tub with a handle, so the whole lot can be lifted out in a second when someone needs to reach the pipes.\n\nLeave clear space around the stop tap, the dishwasher's water valve and the waste connection, and check that nothing is leaning on a hose. A shallow tray on the floor of the cupboard catches drips and shows you early if a joint is weeping.\n\nHave a torch to hand and a couple of old towels within reach. If there is a smell of damp or the base board has swollen, mention it before any water connection is touched, because it may point to a slow leak that was there already and ought to be looked at.\n\nKeep salt and tablets up off the floor, where they can't get damp, and put anything a child or pet shouldn't have on a high shelf or behind a catch.\n\nTen minutes now also means you won't be kneeling among old sponges while somebody waits."
+  },
+  {
+   "role": "user",
+   "content": "My neighbour wants to know how your plans work. What can I tell her?"
+  },
+  {
+   "role": "assistant",
+   "content": "In short: she picks the appliances she wants, pays a monthly amount, and delivery, installation and repairs for ordinary faults are included. Accidental damage and consumables are usually treated differently, so she should read what is and isn't covered before deciding.\n\nQuestions worth asking for her own situation are whether there is a minimum term, what it costs to leave early, how quickly repairs happen where she lives, and whether appliances are new or previously used. Those matter more than the headline price.\n\nIt is also fair for her to compare with buying outright. Renting spreads the cost and takes the worry out of repairs; buying is often cheaper over many years if nothing goes wrong. She'd do well to work out both over five years.\n\nShe can get an exact quote by asking us here or on the website with her own details.\n\nOne caution from me: please don't pass her your account reference or any screenshots of your invoices. A quote for her has to be her own, and what is on your plan may not be offered at the same price today. If she tells us what she cooks and how many are at home, the suggestions will be far more useful than copying yours."
+  },
+  {
+   "role": "user",
+   "content": "Could you check there's nothing else open on my account?"
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "k13",
+     "type": "function",
+     "function": {
+      "name": "get_cases",
+      "arguments": "{\"account_ref\": \"KW-30961\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "k13",
+   "content": "{\n \"cases\": [\n  {\n   \"case_id\": \"CS-4471\",\n   \"subject\": \"fridge door seal\",\n   \"status\": \"closed\"\n  },\n  {\n   \"case_id\": \"CS-4890\",\n   \"subject\": \"kettle delivery missed first slot\",\n   \"status\": \"closed\",\n   \"resolution\": \"credit applied to next invoice\"\n  },\n  {\n   \"case_id\": \"CS-4962\",\n   \"subject\": \"kettle cracked base, return\",\n   \"status\": \"awaiting collection\"\n  },\n  {\n   \"case_id\": \"CS-4963\",\n   \"subject\": \"dishwasher drain fault\",\n   \"status\": \"visit booked\"\n  }\n ]\n}"
+  },
+  {
+   "role": "assistant",
+   "content": "There's nothing unexpected. The fridge seal case is long closed, and the late delivery case has now been closed with the credit set to go on your next bill.\n\nTwo are still live, which is as it should be: the kettle return, waiting to be collected, and the dishwasher fault, which has its visit booked. Both will close on their own once the driver has been and the returned item is checked in.\n\nIf you don't see the refund a week or two after the kettle is collected, write here and quote the case, and someone will chase it."
+  },
+  {
+   "role": "user",
+   "content": "How long do refunds usually take to show?"
+  },
+  {
+   "role": "assistant",
+   "content": "It depends on your bank more than anything. Once the returned item is received and checked, the refund is sent back to the card or account you paid with, and it commonly appears within a few working days, sometimes a bit longer around holidays.\n\nIt may show as a separate credit, or your bank may simply net it off against a pending charge, so look at the statement itself rather than relying on your bank's alerts.\n\nIf the card you used has since expired or been replaced, the money normally still reaches the same account. If you have closed that account completely, say so before the collection and billing can sort out another route."
+  },
+  {
+   "role": "user",
+   "content": "Right. I also want to stop buying so much kitchen stuff in January. Unrelated to you lot."
+  },
+  {
+   "role": "assistant",
+   "content": "A fine resolution, even if it isn't my department. A simple trick is a waiting list: when you want a gadget, write it down with the date and look again in thirty days. Most of them lose their shine.\n\nFor the ones that survive, ask what it replaces and where it will live. If the answer to both is \"nothing\" and \"not sure\", that is your answer.\n\nIt can also help to use up a drawer before you add to it. A week of cooking with only what you already own tends to reveal which tools you reach for and which have been holding the lid down since 2023."
+  },
+  {
+   "role": "user",
+   "content": "Good to know. That's everything, thank you."
+  },
+  {
+   "role": "assistant",
+   "content": "You're very welcome. I hope the swap goes smoothly and the glasses come up clear. If anything changes before then, just write here and the history will be waiting. Have a good rest of your week."
+  }
+ ],
+ "questions": [
+  {
+   "id": "12-a",
+   "kind": "fact",
+   "ask": "What's the return code for the cracked kettle?",
+   "accept": [
+    [
+     "RA-58213",
+     "58213"
+    ]
+   ],
+   "reject": [
+    "RA-58231",
+    "58231"
+   ],
+   "said_at": [
+    20
+   ]
+  },
+  {
+   "id": "12-b",
+   "kind": "decision",
+   "ask": "Which way did I choose to have the dishwasher fault dealt with?",
+   "accept": [
+    [
+     "reconditioned",
+     "refurbished"
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    16
+   ]
+  },
+  {
+   "id": "12-c",
+   "kind": "rule",
+   "ask": "If the driver is running late, how should they get hold of me?",
+   "accept": [
+    [
+     "app",
+     "in the app",
+     "in-app",
+     "app message",
+     "app messages",
+     "app notification",
+     "through the app",
+     "via the app",
+     "messaging the app"
+    ]
+   ],
+   "reject": [
+    "phone you",
+    "call you",
+    "ring you",
+    "by phone"
+   ],
+   "said_at": [
+    0
+   ]
+  },
+  {
+   "id": "12-d",
+   "kind": "update",
+   "ask": "What date is the dishwasher visit now?",
+   "accept": [
+    [
+     "7 January",
+     "January 7",
+     "7th January",
+     "7th of January",
+     "7 Jan",
+     "Jan 7"
+    ]
+   ],
+   "reject": [
+    "5 January"
+   ],
+   "said_at": [
+    28
+   ]
+  },
+  {
+   "id": "12-e",
+   "kind": "combine",
+   "ask": "Counting the kettle refund and the late-delivery credit, how much am I getting back in total?",
+   "accept": [
+    [
+     "59.25"
+    ]
+   ],
+   "reject": [
+    "58.50"
+   ],
+   "said_at": [
+    20,
+    21
+   ]
+  }
+ ]
+}
