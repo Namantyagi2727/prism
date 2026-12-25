@@ -206,8 +206,9 @@ name. `mock-fast` returns canned replies for load tests; nothing else ever does.
 `OPENAI_BASE_URL` can point at another service that speaks the OpenAI format,
 but its models don't work by name yet: any model that isn't in `prices.toml`
 gets a 404 until you add a row for it to the `model_routes` table by hand. There
-is no admin route for that. Its price then counts as unknown, so it doesn't use
-up a team's budget.
+is no admin route for that. Prism doesn't know what it costs, so a team with a
+budget can't use it. New teams start with a budget of $50; set it to `null` to
+allow such a model.
 
 Cloud deployment (EKS, Terraform, RDS, ElastiCache) was scoped out of this
 build on purpose — see the deployment row in
@@ -232,5 +233,6 @@ goals than a teardown-able cloud environment would have added.
   the limit is looser when several processes run.
 - **Budgets can be overshot slightly.** The check happens before a request
   starts, so requests already running when the money runs out will finish.
-  Requests at an unknown price can't be counted, and the dashboard says how
+  A team with a budget can't use a model whose price isn't known. For other
+  teams those requests can't be counted, and the dashboard says how
   many there were.

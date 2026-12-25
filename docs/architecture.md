@@ -60,10 +60,11 @@ flowchart TD
   as one. It includes Claude's own running estimate of how much it has thought.
 - If the app hangs up on a request that isn't streamed, the model finishes the
   reply anyway, and the full cost is logged.
-- A paid request that times out is logged with an estimate of what reading the
-  prompt cost.
-- A team with a budget can't ask for a non-standard `service_tier`, whose price
-  Prism doesn't know.
+- A paid request that times out is logged with an estimate: the prompt, plus what
+  the model could write in that time at 100 tokens a second.
+- A team with a budget can't use what Prism doesn't know the price of: a
+  non-standard `service_tier`, or a model without a price. Such a model is
+  skipped if the route has others.
 - Redis is optional. Without it there is no cache, and each Prism process counts
   rate limits by itself.
 
