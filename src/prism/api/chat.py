@@ -47,6 +47,7 @@ from prism.observability.metrics import (
     request_latency,
     unpriced_requests_total,
 )
+from prism.providers.anthropic_format import DEFAULT_MAX_TOKENS
 from prism.providers.base import Chunk, ProviderError, Usage
 from prism.providers.openai_compatible import usage_from_openai
 
@@ -60,6 +61,9 @@ _HUNG_UP = 499  # what nginx logs when a client leaves before the reply is done
 # How long to keep reading a paid reply after the app has left. Providers say
 # what it cost at the very end, and leaving early mustn't be a way to hide that.
 _CATCH_UP_S = 15
+# For replies Prism stopped waiting for. Claude Opus 5.6 wrote about this many
+# tokens a second on 2026-12-24, measured over 416 replies. Others will differ.
+_TOKENS_PER_SECOND = 100
 
 
 class Message(BaseModel):
@@ -228,6 +232,16 @@ async def chat_completions(
         message = "A team with a budget can only use the default service_tier"
         await call.finish(400, "none", error=message)
         raise ApiError(400, message, param="service_tier")
+    if budget is not None:
+        # The same goes for a route without a known price.
+        routes = [r for r in routes if cost_of(r, Usage(0, 0)) is not None]
+        if not routes:
+            message = (
+                f"Prism doesn't know the price of '{body.model}', "
+                "so a team with a budget can't use it. Remove the budget to allow it"
+            )
+            await call.finish(400, "none", error=message)
+            raise ApiError(400, message, param="model")
 
     try:
         checked = await check_messages_for(
@@ -324,15 +338,31 @@ def _count_timed_out(
     messages: list[dict[str, Any]],
     params: dict[str, Any],
 ) -> list[tuple[Attempt, Decimal | None]]:
-    """Add what paid attempts that timed out cost at least: reading the prompt."""
+    """Add roughly what paid attempts that timed out cost: the prompt, and what
+    the provider could write in that time."""
     abandoned = [a for a in attempts if a.abandoned and not is_free(a.provider)]
     if not abandoned:
         return []
-    prompt = Usage(_prompt_tokens(messages, params), 0)
-    lost = [(a, cost_of(Route(a.provider, a.model), prompt)) for a in abandoned]
+    prompt = _prompt_tokens(messages, params)
+    lost = [
+        (a, cost_of(Route(a.provider, a.model), Usage(prompt, written)))
+        for a in abandoned
+        # A stream that timed out never got to its first word.
+        for written in [0 if call.streamed else _written_unseen(a, params)]
+    ]
     call.timed_out = True
     call.lost = sum((cost or Decimal(0) for _, cost in lost), Decimal(0))
     return lost
+
+
+def _written_unseen(attempt: Attempt, params: dict[str, Any]) -> int:
+    written = attempt.latency_ms * _TOKENS_PER_SECOND // 1000
+    limit = params.get("max_completion_tokens") or params.get("max_tokens")
+    if isinstance(limit, int) and limit > 0:
+        return min(written, limit)
+    if attempt.provider == "anthropic":
+        return min(written, DEFAULT_MAX_TOKENS)
+    return written
 
 
 async def _routes_for(db: AsyncSession, model: str) -> list[Route]:

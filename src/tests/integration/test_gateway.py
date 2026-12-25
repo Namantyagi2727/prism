@@ -18,7 +18,7 @@ from sqlalchemy.orm import joinedload
 from prism.api import chat
 from prism.config import OPENAI_URL, settings
 from prism.core import redis_client
-from prism.core.router import PROVIDERS, Route
+from prism.core.router import PROVIDERS, Attempt, Route
 from prism.core.security import hash_key
 from prism.db.models import ApiKey, ModelRoute, RequestLog, TeamSpend
 from prism.providers.anthropic_provider import AnthropicProvider
@@ -108,7 +108,7 @@ async def test_failover_is_reported_and_logged(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _use(monkeypatch, anthropic=FakeProvider())
-    response = await _ask(client, await new_key())
+    response = await _ask(client, await new_key(budget=None))
     assert response.json()["prism_metadata"]["provider_used"] == "anthropic"
     assert response.json()["prism_metadata"]["fallback_triggered"] is True
     log = await _last_log(db)
@@ -255,7 +255,7 @@ async def test_unknown_price_is_said_so_and_never_zero(
         )
     )
     await db.commit()
-    meta = (await _ask(client, await new_key(), model="unpriced")).json()
+    meta = (await _ask(client, await new_key(budget=None), model="unpriced")).json()
     assert meta["prism_metadata"]["cost_usd"] is None
     assert meta["prism_metadata"]["cost_note"] == "price unknown"
     assert (await _last_log(db)).cost_usd is None
@@ -266,7 +266,7 @@ async def test_openai_prices_do_not_apply_to_another_address(
 ) -> None:
     # The tests point openai_base_url away from api.openai.com.
     _use(monkeypatch, openai=FakeProvider())
-    data = (await _ask(client, await new_key(), model="gpt-4o-mini")).json()
+    data = (await _ask(client, await new_key(budget=None), model="gpt-4o-mini")).json()
     assert data["prism_metadata"]["cost_usd"] is None
 
 
@@ -321,6 +321,57 @@ async def test_a_budget_cannot_be_dodged_with_a_dearer_tier(
     assert standard.status_code == 200
 
 
+async def test_a_budget_cannot_be_dodged_with_an_unknown_price(
+    client: AsyncClient,
+    new_key: NewKey,
+    db: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # openai is at an address of its own in tests, so its price isn't known.
+    openai = FakeProvider()
+    _use(monkeypatch, openai=openai)
+    key = await new_key()
+    response = await _ask(client, key, model="gpt-4o-mini")
+    assert response.status_code == 400
+    assert response.json()["error"]["param"] == "model"
+    assert "price" in response.json()["detail"]
+    assert (await _last_log(db)).status_code == 400
+    # A backup without a price is passed over. The rest still work.
+    assert (await _ask(client, key)).status_code == 503
+    assert openai.seen == []
+    assert (await _ask(client, await new_key(budget=None))).status_code == 200
+
+
+@pytest.mark.parametrize("limit", [None, 40])
+async def test_a_reply_nobody_waited_for_is_estimated_too(
+    client: AsyncClient,
+    new_key: NewKey,
+    db: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+    limit: int | None,
+) -> None:
+    _time_out_first(monkeypatch, Route("anthropic", OPUS, timeout_ms=1000))
+    _use(monkeypatch, anthropic=FakeProvider(delay_s=5))
+    asked = {} if limit is None else {"max_tokens": limit}
+    assert (await _ask(client, await new_key(), **asked)).status_code == 503
+    cost = (await _last_log(db)).cost_usd
+    assert cost is not None
+    # The prompt is about 12 tokens. A second of writing is about 100 more, at $20
+    # a million, unless the app asked for less.
+    written = limit or 100
+    assert Decimal(written * 20) / 1_000_000 <= cost < Decimal("0.003")
+    if limit:
+        assert cost < Decimal("0.001")
+
+
+async def test_the_estimate_stops_at_the_longest_reply_prism_asks_for() -> None:
+    # Prism asks Claude for 16,000 tokens at most when the app doesn't say.
+    ten_minutes = Attempt("anthropic", OPUS, "took too long", 600_000, True)
+    assert chat._written_unseen(ten_minutes, {}) == 16_000
+    assert chat._written_unseen(ten_minutes, {"max_tokens": 50}) == 50
+    assert chat._written_unseen(ten_minutes, {"max_tokens": -5}) == 16_000
+
+
 @pytest.mark.parametrize("backup", [True, False])
 async def test_a_paid_request_that_timed_out_still_costs_something(
     client: AsyncClient,
@@ -365,11 +416,14 @@ async def test_a_timed_out_request_counts_even_if_the_next_price_is_unknown(
     openai = FakeProvider(delay_s=0 if backup else 5)
     _use(monkeypatch, anthropic=FakeProvider(delay_s=5), openai=openai)
     messages = [{"role": "user", "content": _question()[0]["content"] * 100}]
-    key = await new_key(budget=0.0001)
-    first = await _ask(client, key, messages=messages)
-    assert first.status_code == (200 if backup else 503)
+    before = await db.scalar(select(func.sum(TeamSpend.spent_usd))) or 0
+    await db.commit()
+    key = await new_key(budget=None)
+    response = await _ask(client, key, messages=messages)
+    assert response.status_code == (200 if backup else 503)
     assert (await _last_log(db)).cost_usd is None
-    assert (await _ask(client, key)).status_code == 429
+    after = await db.scalar(select(func.sum(TeamSpend.spent_usd)))
+    assert after is not None and after > before
 
 
 async def test_a_timed_out_request_at_an_unknown_price_is_not_called_exact(
@@ -381,7 +435,7 @@ async def test_a_timed_out_request_at_an_unknown_price_is_not_called_exact(
     first = Route("openai", "gpt-4o-mini", timeout_ms=30)
     _time_out_first(monkeypatch, first, Route("anthropic", OPUS))
     _use(monkeypatch, openai=FakeProvider(delay_s=5), anthropic=FakeProvider())
-    data = (await _ask(client, await new_key())).json()
+    data = (await _ask(client, await new_key(budget=None))).json()
     assert "timed out" in data["prism_metadata"]["cost_note"]
     assert (await _last_log(db)).usage_estimated is True
 
@@ -553,7 +607,7 @@ async def test_stream_fails_over_before_it_starts(
     client: AsyncClient, new_key: NewKey, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _use(monkeypatch, openai=FakeProvider())
-    events = _events(await _ask(client, await new_key(), stream=True))
+    events = _events(await _ask(client, await new_key(budget=None), stream=True))
     assert events[0]["prism_metadata"]["provider_used"] == "openai"
     assert events[0]["prism_metadata"]["fallback_triggered"] is True
 
