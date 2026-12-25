@@ -1,9 +1,10 @@
 """Resume: a cheaper way back into a long chat the provider has forgotten.
 
-Providers keep a chat's prompt for a few minutes and charge little to read it
-again. After that the next message pays for the whole history at full price. For
-keys that ask for it, Prism then has a cheap model summarise the old part, once,
-and from there on sends the summary and the recent messages instead.
+Providers keep a chat's prompt for a while, five minutes for Claude, and charge
+little to read it again. After that the next message pays for the whole history at
+full price. For keys that ask for it, Prism then has a cheap model summarise the
+old part, once, and from there on sends the summary and the recent messages
+instead.
 
 Nothing here may break a chat: whatever goes wrong, the app's own messages are
 sent as they are.

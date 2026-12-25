@@ -120,7 +120,8 @@ flowchart TD
   result.
 - **Keeping it stable.** The summary is stored and the same bytes are sent every
   time after that, so the provider's cache can warm up again.
-- **When it goes wrong.** If the summary fails, the app's own messages are sent. If
+- **When it goes wrong.** If the summary fails, the app's own messages are sent, or
+  the earlier summary and everything after it, if the chat already had one. If
   the summary model read the chat but couldn't do it, that chat isn't tried again
   with the same model. Outages, refused requests and timeouts are tried again the
   next time it comes back cold. A summary that arrives too late is kept for
@@ -128,11 +129,12 @@ flowchart TD
   everything is sent once more. That chat isn't shortened again if the same model
   then takes all of it. An outage changes nothing: the app gets the error it would
   get without Resume, and the summary stays in use.
-- **What is stored.** Fingerprints, counts and times for each request, and the
-  summary with its quotes. The summary holds chat content, with personal data
-  already replaced unless the key turned that off. Both are deleted 30 days after
+- **What is stored.** Fingerprints, provider, model, counts and times for each
+  request, and the summary with its quotes. The summary holds chat content, with
+  personal data already replaced unless the key turned that off. Both are deleted 30 days after
   the chat was last used, by a check that runs every hour. Turning Resume off or
-  revoking the key doesn't delete them sooner.
+  revoking the key doesn't delete them sooner. The request log keeps its counts and
+  costs after that.
 - **What it costs.** A summary has its own line in `request_log`, with
   `purpose = 'summary'`, and counts towards the team's budget.
 - **More than one Prism process.** Two could write the same summary at the same

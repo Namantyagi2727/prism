@@ -37,17 +37,19 @@ summarises the old part once, the recent messages stay word for word, and the
 shorter chat is sent from then on. The app keeps sending its full history and
 changes nothing.
 
-It's off by default. Turn it on for a key:
+It's off by default. Once Prism is [running](#running-it-locally), turn it on for
+a key, with the `id` you got when you made it:
 
 ```bash
-curl -X PATCH localhost:8000/admin/keys/<key id> -H "Authorization: Bearer $ADMIN_SECRET" \
+ADMIN_SECRET="<the value from .env>"
+curl -X PATCH "localhost:8000/admin/keys/<key id>" -H "Authorization: Bearer $ADMIN_SECRET" \
   -H "Content-Type: application/json" -d '{"resume_mode": "on_return"}'
 ```
 
 | `resume_mode` | When the summary is written | The catch |
 |---|---|---|
 | `off` | Never | |
-| `on_return` | When a cold chat gets a new message | That message waits for the summary. After 30 seconds Prism stops waiting and sends the whole chat, at full price |
+| `on_return` | When a cold chat gets a new message | That message waits for the summary. After 30 seconds Prism stops waiting and sends the chat as it was, at full price |
 | `ahead` | As soon as a long chat goes cold | No wait, but it's paid for even if nobody comes back |
 
 Every reply says in `prism_metadata.resume` whether a summary was used. If one was,
@@ -66,9 +68,9 @@ Send the header `X-Prism-Resume: off` to skip it for one request.
   with a small request every 55 minutes keeps the next message cheaper for longer, by
   the list prices about two hours for a chat of 200,000 tokens and more for a shorter
   one. Prism doesn't offer either yet.
-- **Short chats, cheap models and local models.** There's too little to save. If a
-  local model comes first for a request, Prism sends it everything, even when Claude
-  ends up answering.
+- **Short chats, local models and most chats with a cheap model.** There's too
+  little to save. If a local model comes first for a request, Prism sends it
+  everything, even when Claude ends up answering.
 - **Chats with images or files in the old part.** A summary would lose them, so
   they are sent whole.
 - **When every detail matters.** A summary loses things. The user's own short
@@ -247,7 +249,8 @@ well-known passwords. Redis, Prometheus, Jaeger and Prism's own `/metrics` and
 `/docs` have no login at all. Change that before opening any port to a network.
 With Resume on, the database also holds summaries of chats.
 
-Then make a team and a key, using the `ADMIN_SECRET` from your `.env`:
+Prism needs a few seconds to start. Then make a team and a key, using the
+`ADMIN_SECRET` from your `.env`:
 
 ```bash
 ADMIN_SECRET="<the value from .env>"
