@@ -472,7 +472,13 @@ def _redact(text: str, matches: list[RecognizerResult]) -> str:
     pieces: list[str] = []
     batch: list[RecognizerResult] = []
     start = end = 0
-    for m in sorted(matches, key=lambda m: m.start):
+    # Equal finds come in a random order. Without a fixed one, the same text gets
+    # another label after a restart, and no cache or summary fits the chat.
+    seen: set[tuple[int, int]] = set()
+    for m in sorted(matches, key=lambda m: (m.start, m.end, -m.score, m.entity_type)):
+        if (m.start, m.end) in seen:
+            continue
+        seen.add((m.start, m.end))
         if len(batch) >= _BATCH and m.start >= end:
             pieces.append(_anonymize(text[start:end], batch))
             batch, start = [], end

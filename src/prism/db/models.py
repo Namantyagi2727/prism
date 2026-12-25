@@ -3,7 +3,16 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, Numeric, String
+from sqlalchemy import (
+    Boolean,
+    Date,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    Numeric,
+    String,
+)
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
@@ -47,6 +56,8 @@ class ApiKey(Base):
     guardrail_mode: Mapped[str] = mapped_column(
         String, nullable=False, default="redact"
     )
+    # One of prism.core.chats.ResumeMode
+    resume_mode: Mapped[str] = mapped_column(String, nullable=False, default="off")
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
@@ -119,8 +130,61 @@ class RequestLog(Base):
     guardrail_flag: Mapped[str | None] = mapped_column(String, nullable=True)
     error: Mapped[str | None] = mapped_column(String, nullable=True)
     attempts: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB, nullable=True)
+    # "chat" for an app's request, "summary" for one Resume made by itself.
+    purpose: Mapped[str] = mapped_column(String, nullable=False, default="chat")
+    # What Resume did for this request, as the app saw it in prism_metadata.
+    resume: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
 
     api_key: Mapped["ApiKey"] = relationship("ApiKey", back_populates="request_logs")
+
+
+class ChatVisit(Base):
+    """One request in a chat, so that Resume can tell when the chat comes back.
+
+    The chat is only known by a fingerprint. Its text isn't stored.
+    """
+
+    __tablename__ = "chat_visits"
+
+    # Covers the team, the model and every message the app sent.
+    fingerprint: Mapped[str] = mapped_column(String, primary_key=True)
+    team_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("teams.id"), nullable=False
+    )
+    follows: Mapped[str | None] = mapped_column(String, nullable=True)
+    messages: Mapped[int] = mapped_column(Integer, nullable=False)
+    provider: Mapped[str] = mapped_column(String, nullable=False)
+    real_model: Mapped[str] = mapped_column(String, nullable=False)
+    # The provider's token count divided by Prism's rough one.
+    scale: Mapped[float] = mapped_column(Float, nullable=False)
+    # The longest break after which this chat was still in the provider's cache.
+    warm_gap_s: Mapped[float] = mapped_column(Float, nullable=False, default=0)
+    used_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, index=True
+    )
+
+
+class ChatSummary(Base):
+    """What stands in for the first `cut` messages of a chat."""
+
+    __tablename__ = "chat_summaries"
+
+    # The fingerprint of exactly those messages, so it can't fit any other chat.
+    covers: Mapped[str] = mapped_column(String, primary_key=True)
+    team_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("teams.id"), nullable=False
+    )
+    cut: Mapped[int] = mapped_column(Integer, nullable=False)
+    text: Mapped[str] = mapped_column(String, nullable=False)
+    # "ready" until a cold chat needs it, then "in use" for good. "refused" if the
+    # provider wouldn't take the shorter chat. "gave up", with no text, if the
+    # summary model can't do this chat.
+    state: Mapped[str] = mapped_column(String, nullable=False, default="ready")
+    written_by: Mapped[str] = mapped_column(String, nullable=False)
+    cost_usd: Mapped[Decimal | None] = mapped_column(Numeric(16, 10), nullable=True)
+    used_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, index=True
+    )

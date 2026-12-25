@@ -30,6 +30,14 @@ class Settings(BaseSettings):
     anthropic_base_url: str = "https://api.anthropic.com"
     anthropic_api_key: SecretStr = SecretStr("")
 
+    # Resume, which each key turns on for itself. "provider/model" for the summary.
+    resume_summary_model: str = "anthropic/claude-haiku-5-5"
+    resume_min_tokens: int = 20_000  # shorter chats are cheap to send again
+    resume_keep_tokens: int = 10_000  # recent messages kept word for word
+    resume_quote_tokens: int = 4_000  # the user's own earlier messages, likewise
+    resume_wait_s: float = 30  # after this the whole chat is sent instead
+    resume_chunk_tokens: int = 80_000  # read by the summary model in one go
+
     admin_secret: str = ""  # the admin pages stay closed without a good one
     otel_endpoint: str = ""
 

@@ -10,6 +10,7 @@ wrong request would trip over, so the provider can be tested without a key:
   https://platform.claude.com/docs/en/build-with-claude/thinking/reference/blocks
 
 It has no model. Token counts are the length of the JSON divided by four.
+create_app(write=...) lets something else, such as a local model, find the words.
 Put a command in the last user message to get a particular outcome:
 [[status:529]], [[refuse]], [[cutoff]], [[break]] (fails mid-stream),
 [[slow:2]] (seconds before answering), [[drop]] (cuts the connection mid-stream),
@@ -22,7 +23,7 @@ import hashlib
 import json
 import re
 import time
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import Any
 
 from fastapi import FastAPI, Request
@@ -33,6 +34,10 @@ THINKING_COUNT = "thinking-token-count-2026-05-13"
 CACHE_LIFETIME_S = 300
 MIN_CACHED_TOKENS = 512
 LOOKBACK_BLOCKS = 20
+
+# Given the system text, the messages as plain text and max_tokens, returns the
+# reply and whether max_tokens cut it short.
+Writer = Callable[[str, list[dict[str, str]], int], Awaitable[tuple[str, bool]]]
 
 _FIELDS = {
     "model",
@@ -238,6 +243,31 @@ def _reply(body: dict[str, Any], text: str) -> tuple[list[dict[str, Any]], str]:
     return [thinking, answer], "end_turn"
 
 
+def _as_text(block: dict[str, Any]) -> str:
+    if block["type"] == "tool_use":
+        return f"[Called {block['name']} with {json.dumps(block['input'])}]"
+    if block["type"] == "tool_result":
+        result = "".join(b.get("text", "") for b in _blocks(block.get("content") or []))
+        return f"[Result: {result}]"
+    return str(block.get("text", ""))
+
+
+async def _written(
+    write: Writer, body: dict[str, Any]
+) -> tuple[list[dict[str, Any]], str]:
+    def text(content: Any) -> str:
+        return "\n".join(map(_as_text, _blocks(content)))
+
+    messages = [
+        {"role": m["role"], "content": text(m["content"])} for m in body["messages"]
+    ]
+    said, cut_off = await write(
+        text(body.get("system") or []), messages, body["max_tokens"]
+    )
+    content = [{"type": "text", "text": said}] if said else []
+    return content, "max_tokens" if cut_off else "end_turn"
+
+
 async def _events(
     message: dict[str, Any],
     broken: bool,
@@ -308,7 +338,9 @@ async def _events(
     yield event("message_stop", {})
 
 
-def create_app(clock: Callable[[], float] = time.time) -> FastAPI:
+def create_app(
+    clock: Callable[[], float] = time.time, write: Writer | None = None
+) -> FastAPI:
     app = FastAPI()
     app.state.requests = []  # every request body, oldest first
     cache = _Cache()
@@ -339,7 +371,13 @@ def create_app(clock: Callable[[], float] = time.time) -> FastAPI:
         if slow := re.search(r"\[\[slow:([\d.]+)\]\]", text):
             await asyncio.sleep(float(slow[1]))
 
-        content, stop_reason = _reply(body, text)
+        if write is None:
+            content, stop_reason = _reply(body, text)
+        else:
+            try:
+                content, stop_reason = await _written(write, body)
+            except Exception as exc:
+                return JSONResponse(_error(500, f"The writer failed: {exc}"), 500)
         think = re.search(r"\[\[think:([\d.]+)\]\]", text)
         thinks = round(float(think[1]) * 10) if think else 0
         message = {

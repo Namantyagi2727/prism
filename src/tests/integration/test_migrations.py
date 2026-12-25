@@ -93,6 +93,28 @@ async def test_going_back_never_loses_limits_or_spend(
     await database.execute("SELECT * FROM team_spend")  # nothing was undone
 
 
+async def test_keys_and_logs_from_before_resume_stay_as_they_were(
+    database: asyncpg.Connection,
+) -> None:
+    assert _alembic("upgrade", "c8d2e3f4a5b6").returncode == 0
+    await database.execute(
+        "INSERT INTO teams (id, name) VALUES (gen_random_uuid(), 'a');"
+        "INSERT INTO api_keys (id, team_id, key_hash, key_prefix, rate_limit_rpm, "
+        "is_active, guardrail_mode) "
+        "SELECT gen_random_uuid(), id, 'h', 'p', 60, true, 'redact' FROM teams;"
+        "INSERT INTO request_log (id, api_key_id, virtual_model, provider_used, "
+        "status_code, fallback_triggered, cache_hit) "
+        "SELECT gen_random_uuid(), id, 'fast', 'ollama', 200, false, false "
+        "FROM api_keys"
+    )
+    done = _alembic("upgrade", "head")
+    assert done.returncode == 0, done.stderr
+    assert await database.fetchval("SELECT resume_mode FROM api_keys") == "off"
+    assert await database.fetchval("SELECT purpose FROM request_log") == "chat"
+    same = _alembic("check")
+    assert same.returncode == 0, same.stdout + same.stderr
+
+
 async def test_an_older_database_loses_its_cache_table_and_nothing_else(
     database: asyncpg.Connection,
 ) -> None:

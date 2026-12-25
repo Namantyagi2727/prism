@@ -318,6 +318,27 @@ async def test_a_request_prism_gave_up_on_is_marked(opens: Any) -> None:
     assert [x.abandoned for x in answer.attempts] == [True, False]
 
 
+@pytest.mark.parametrize("opens", [route, open_stream])
+@pytest.mark.parametrize(
+    ("error", "said_no", "status"),
+    [
+        (REFUSED, {("a", "model-a")}, 400),
+        (DOWN, set(), 503),
+        (RuntimeError("a bug"), set(), 503),
+    ],
+)
+async def test_only_a_provider_that_was_called_counts_as_saying_no(
+    opens: Any, error: Exception, said_no: set[tuple[str, str]], status: int
+) -> None:
+    b = _Provider(lacks="seed")  # skipped, so it never saw the messages
+    providers = {"a": _Provider(error, chunks=[]), "b": b}
+    with pytest.raises(RoutingFailed) as exc:
+        await opens(ROUTES, providers, MESSAGES, {"seed": 1}, CircuitBreaker())
+    assert exc.value.said_no == said_no
+    assert exc.value.status == status
+    assert b.calls == 0
+
+
 async def test_an_unknown_provider_never_claims_the_test_slot() -> None:
     cb = CircuitBreaker(open_duration_s=0.01)
     for _ in range(3):

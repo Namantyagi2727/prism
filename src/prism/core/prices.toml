@@ -8,6 +8,9 @@
 # output       tokens written by the model
 # cache_read   prompt tokens served from the provider's cache
 # cache_write  prompt tokens stored in the provider's cache (5-minute lifetime)
+#
+# cache_minutes is how long a provider keeps a prompt after its last use, and
+# cache_source says where that came from. Resume leaves a chat alone until then.
 
 [ollama]
 source = "Runs on your own machine, so there is no per-token charge."
@@ -27,6 +30,8 @@ free = true
 [anthropic]
 source = "https://platform.claude.com/docs/en/about-claude/pricing"
 checked = 2026-12-22
+cache_minutes = 5
+cache_source = "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
 
 [anthropic.models]
 claude-fable-5-2 = { input = 8.00, output = 40.00, cache_read = 0.20, cache_write = 10.00 }
@@ -51,6 +56,9 @@ long_prompt = { above = 100000, input = 0.50, output = 2.50, cache_read = 0.05, 
 [openai]
 source = "https://developers.openai.com/api/docs/pricing"
 checked = 2026-12-22
+# Usually about 30 minutes for these models, but up to 24 hours, so wait that long.
+cache_minutes = 1440
+cache_source = "https://developers.openai.com/api/docs/guides/prompt-caching"
 
 [openai.models]
 gpt-4o-mini = { input = 0.15, output = 0.60, cache_read = 0.075 }
