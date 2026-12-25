@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prism — LLM Gateway &amp; Control Plane</title>
-<meta name="description" content="A production-shaped LLM gateway: multi-provider routing with automatic failover, PII/prompt-injection guardrails, exact caching, cost tracking, and full observability.">
+<meta name="description" content="An LLM gateway: multi-provider routing with automatic failover, PII/prompt-injection guardrails, exact caching, cost tracking, and full observability.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -308,12 +308,12 @@
 
   <section class="hero">
     <h1>PRISM</h1>
-    <p class="pitch">A production-shaped LLM gateway: multi-provider routing with automatic failover, PII/prompt-injection guardrails, exact caching, cost tracking, and full observability — built solo, benchmarked with real numbers.</p>
+    <p class="pitch">An LLM gateway: multi-provider routing with automatic failover, PII/prompt-injection guardrails, exact caching, cost tracking, and full observability.</p>
 
     <div class="title-block">
       <div class="field"><div class="label">System</div><div class="value">LLM Gateway &amp; Control Plane</div></div>
       <div class="field"><div class="label">Stack</div><div class="value">FastAPI · Postgres · Redis</div></div>
-      <div class="field"><div class="label">Status</div><div class="value">Production-shaped, portfolio build</div></div>
+      <div class="field"><div class="label">Status</div><div class="value">Portfolio build, runs locally</div></div>
       <div class="field"><div class="label">Author</div><div class="value">Naman Tyagi</div></div>
     </div>
 
@@ -326,13 +326,14 @@
   <section class="block">
     <div class="eyebrow">The problem</div>
     <h2>Ungoverned LLM access breaks the same five ways</h2>
-    <p>Every team that scales past "call OpenAI directly from the app" runs into the same five problems at once: unpredictable cost, no visibility into failures, security exposure (PII leakage, prompt injection), no resilience when a provider degrades, and no way to swap models without touching application code. Commercial products in this exact category — LiteLLM, Portkey, Helicone, Kong AI Gateway — are venture-funded because the problem is real. Prism is a real, working version of that same idea, with the tradeoffs made explicit rather than hidden.</p>
+    <p>Teams that call LLM providers directly from their apps can run into the same problems: unpredictable cost, no view of failures, personal data and prompt injection reaching a provider, no backup when a provider goes down, and no way to swap models without touching application code. LiteLLM, Portkey, Helicone and Kong AI Gateway work on the same problem. Prism is a small, working version of the idea, with its tradeoffs written down.</p>
   </section>
 
   <section class="block">
     <div class="eyebrow">Architecture</div>
     <h2>Two views of the system</h2>
-    <p>Every call to <code>/v1/chat/completions</code> passes through the same pipeline. Two paths exit early — a guardrail block and an exact-cache hit — both skipping the provider call (and its cost) entirely.</p>
+    <p>Every call to <code>/v1/chat/completions</code> passes through the same pipeline. Three paths exit early: a used-up budget, a guardrail block and an exact-cache hit. All of them skip the provider call and its cost.</p>
+    <p><strong>What has been checked:</strong> on 2026-12-24, 16 checks with the unmodified <code>openai</code> package passed against the real Claude API and a real Ollama. They cover replies, streams, tool calls, failover, a used-up budget and Redis going down. The provider for OpenAI-format APIs is covered by unit tests only.</p>
 
     <div class="plate">
       <pre class="mermaid">
@@ -340,14 +341,16 @@ flowchart TD
     Client(["Client (openai SDK, base_url=prism)"]) -->|"POST /v1/chat/completions"| Auth
     Auth["Auth: hash key + Redis rate limit"] -->|invalid key| Reject401(["401 Unauthorized"])
     Auth -->|over limit| Reject429(["429 Rate Limited"])
-    Auth -->|ok| Guardrail
-    Guardrail["Guardrail pre-check: PII + injection scan"] -->|flagged| Block(["400 Blocked"])
-    Guardrail -->|clean| CacheLookup
+    Auth -->|ok| Budget
+    Budget{"Monthly budget left?"} -->|no| Reject429b(["429 Budget used up"])
+    Budget -->|yes| Guardrail
+    Guardrail["Guardrails: replace personal data, look for injection"] -->|refused| Block(["400 Blocked"])
+    Guardrail -->|ok| CacheLookup
     CacheLookup{"Exact cache hit?"}
     CacheLookup -->|yes| CacheHit(["200: cache_hit=true, cost=$0"])
     CacheLookup -->|no| Router
     Router["Router: fallback chain + circuit breaker"] --> Provider
-    Provider["Provider call: Ollama / OpenAI-mock / Anthropic-mock"]
+    Provider["Provider call: Ollama / OpenAI-compatible / Claude"]
     Provider -->|success| CostLog
     Provider -->|failure, try next| Router
     Provider -->|all exhausted| Reject503(["503 All providers failed"])
@@ -375,6 +378,7 @@ graph LR
     App -->|cache + rate limit| Redis
     App -->|OTLP spans| Jaeger
     App -.->|chat| Ollama
+    App -.->|chat| Cloud["Claude API, OpenAI-compatible APIs"]
     Prometheus -->|scrape| App
     Grafana -->|query| Prometheus
       </pre>
@@ -385,7 +389,7 @@ graph LR
   <section class="block">
     <div class="eyebrow">In practice</div>
     <h2>The admin dashboard and observability stack</h2>
-    <p>A four-tab admin dashboard (<code>/admin/dashboard</code>) — Overview, Cost &amp; Teams, Performance, Safety — built with hand-rolled vanilla JS and inline SVG charts, no chart library, no build step. Alongside it, a Grafana operational dashboard fed by Prometheus and OpenTelemetry.</p>
+    <p>A four-tab admin dashboard (<code>/admin/dashboard</code>) — Overview, Cost &amp; Teams, Performance, Safety — built with hand-rolled vanilla JS and inline SVG charts, no chart library, no build step. Alongside it, a Grafana operational dashboard fed by Prometheus, and request traces in Jaeger. The screenshots are from July 2026, when "openai" was a mock provider: the costs shown were never spent, and some labels have changed since. The 15.4% error rate in the Overview is 4 of 26 requests that the guardrails blocked on purpose.</p>
 
     <div class="plate-grid">
       <div>
@@ -412,19 +416,19 @@ graph LR
 
   <section class="block">
     <div class="eyebrow">Real numbers</div>
-    <h2>Load-tested, not estimated</h2>
-    <p>From a Locust load test (<code>src/tests/load/</code>) — see the repo for the exact run procedure. Machine: M4 Pro, single <code>uvicorn</code> process, no distributed workers.</p>
+    <h2>Load-tested in July 2026</h2>
+    <p>From a Locust load test (<code>src/tests/load/</code>) — see the repo for the exact run procedure. Measured on 14 July 2026, before Claude and OpenAI-compatible APIs replaced mock providers, and not yet repeated. Machine: M4 Pro, single <code>uvicorn</code> process, no distributed workers.</p>
 
     <div class="stats">
-      <div class="stat"><span class="num">~250 req/s</span><span class="desc">combined throughput, 0% unintended error rate</span></div>
-      <div class="stat"><span class="num">p50 ~130ms</span><span class="desc">gateway overhead at 50 concurrent users (isolated from provider latency)</span></div>
-      <div class="stat"><span class="num">~20%</span><span class="desc">cache hit rate, real $ saved per run</span></div>
-      <div class="stat"><span class="num">0.00%</span><span class="desc">error rate with Ollama fully down — fallback chain absorbed it</span></div>
+      <div class="stat"><span class="num">245 req/s</span><span class="desc">combined throughput with 50 users, no failed requests out of 29,357</span></div>
+      <div class="stat"><span class="num">p50 130ms</span><span class="desc">response time at 50 concurrent users with instant mock replies</span></div>
+      <div class="stat"><span class="num">p95 250ms</span><span class="desc">in the same run. The target was under 50ms, and it was missed</span></div>
+      <div class="stat"><span class="num">164 of 165</span><span class="desc"><code>fast</code> requests still answered with Ollama down, by a mock provider</span></div>
     </div>
 
-    <p>Real Ollama inference averaged 595ms (p95 1134ms) vs. the mock providers' 12.6ms and the exact cache's 7.9ms — the actual gateway-overhead-vs-provider-latency isolation these numbers are built to show.</p>
+    <p>In the combined run, requests answered by real Ollama averaged 750ms (p95 1300ms), over 144 requests.</p>
 
-    <div class="callout">One real bug this load test found and fixed: the rate limiter and exact cache each opened a new Redis connection per request instead of reusing a shared pool. At ~300 req/s that produced a 77% error rate under load — fixed with one shared client, mirroring the pattern the Postgres engine already used correctly.</div>
+    <div class="callout">One real bug this load test found and fixed: the rate limiter and exact cache each opened a new Redis connection per request instead of reusing a shared pool. Under load Redis closed connections and requests failed. Fixed with one shared client, mirroring the pattern the Postgres engine already used correctly.</div>
   </section>
 
   <section class="block">
@@ -446,6 +450,11 @@ graph LR
           <td>No GPU needed; runs via Metal on Apple Silicon with an OpenAI-compatible API out of the box.</td>
         </tr>
         <tr>
+          <td>Caching</td>
+          <td>Exact matches only</td>
+          <td>An earlier semantic cache was never switched on and has been removed: a similar question isn't the same question, so it can return a wrong answer.</td>
+        </tr>
+        <tr>
           <td>Circuit breaker</td>
           <td>Hand-rolled state machine</td>
           <td>Built from scratch deliberately to demonstrate understanding of the pattern, not just import it. Standard libraries everywhere else.</td>
@@ -453,7 +462,7 @@ graph LR
         <tr>
           <td>Injection detection</td>
           <td>Regex/heuristic scorer</td>
-          <td>Honest about its limits, fast, no added inference cost. Named "v1" with a clear upgrade path.</td>
+          <td>Honest about its limits, fast, no added inference cost. A first version.</td>
         </tr>
         <tr>
           <td>Admin UI</td>
