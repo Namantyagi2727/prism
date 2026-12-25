@@ -8,7 +8,7 @@ import json
 import math
 import re
 import time
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
@@ -18,6 +18,7 @@ from typing import Any, Literal
 
 import spacy
 from presidio_analyzer import AnalyzerEngine, RecognizerResult
+from presidio_analyzer.context_aware_enhancers import LemmaContextAwareEnhancer
 from presidio_analyzer.nlp_engine import SpacyNlpEngine
 from presidio_analyzer.predefined_recognizers import EmailRecognizer
 from presidio_anonymizer import AnonymizerEngine
@@ -119,6 +120,11 @@ _UNSPACED_TEXT = re.compile(
     rf"(?P<address>[\w.+-]++@(?:[\w-]+\.)+(?:(?:(?!{_UNSPACED})[\w-])+|{_UNSPACED}+))"
     rf"|(?P<dash>(?<=\d)ー(?=\d))|{_UNSPACED}+"
 )
+# In JSON and code a line break is written \n, so its n would touch what follows.
+# JSON inside JSON has more than one backslash.
+_ESCAPE = re.compile(
+    r"(?<!\\)\\++(?:u(?P<u>[0-9a-fA-F]{4})|x(?P<x>[0-9a-fA-F]{2})|[abefnrtv])"
+)
 # Half of an emoji cut in two, which the scanner crashes on.
 _HALF_CHARACTER = re.compile(r"[\ud800-\udfff]")
 
@@ -138,6 +144,38 @@ def _readings(text: str) -> list[str]:
     return [text] if apart == text else [text, apart]
 
 
+# Where each escape ended up in the decoded text, and how many characters the
+# text has lost by then.
+type _Escapes = tuple[list[int], list[int]]
+
+
+def _decoded(text: str) -> tuple[str, _Escapes]:
+    """The text with one character for each escape. Any but \\u and \\x are breaks."""
+    pieces: list[str] = []
+    places: list[int] = []
+    lost: list[int] = []
+    end = shorter = 0
+    for m in _ESCAPE.finditer(text):
+        code = m["u"] or m["x"]
+        pieces += text[end : m.start()], chr(int(code, 16)) if code else "\n"
+        places.append(m.start() - shorter)
+        shorter += len(m[0]) - 1
+        lost.append(shorter)
+        end = m.end()
+    return "".join([*pieces, text[end:]]), (places, lost)
+
+
+def _put_back(matches: list[RecognizerResult], escapes: _Escapes) -> None:
+    """Move matches from the decoded text to the original, around whole escapes."""
+    places, lost = escapes
+    if not places:
+        return
+    for m in matches:
+        before, inside = bisect_left(places, m.start), bisect_left(places, m.end)
+        m.start += lost[before - 1] if before else 0
+        m.end += lost[inside - 1] if inside else 0
+
+
 def _without_letters(match: re.Match[str]) -> str:
     kept = match["address"] or ("-" if match["dash"] else "")
     return "\n" * (len(match[0]) - len(kept)) + kept
@@ -145,12 +183,35 @@ def _without_letters(match: re.Match[str]) -> str:
 
 _TOKEN = re.compile(r"(\w+|[^\w\s]+|\s+)( ?)")
 
+# Bare digits only count as a passport, a licence or an SSN close to a word that
+# says so. It has to be the whole word: "us" is in "user", "lic" is in "policy".
+# These are the longer names it goes by, mostly in code, such as passport_number.
+_HINTS = [
+    (re.compile(r"passport"), "passport"),
+    (
+        re.compile(
+            r"(?:^|_)ssn|ssn(?:$|\d|_?n(?:um|o|umber)(?:$|_|\d))|social_?(?:sec|ins)"
+        ),
+        "ssn",
+    ),
+    (
+        re.compile(
+            r"^licen[cs]es?$|^drivers$|licen[cs]es?_?(?:numbers?|num|no|nr)$"
+            r"|driv\w*lic(?:$|_|en[cs]e)"
+        ),
+        "license",
+    ),
+]
+# Too common next to other numbers: "locale": "en-US", "document": 123456789.
+_WEAK_HINTS = {"us", "united", "states", "document"}
+
 
 @Language.component("lowercase_lemmas")
 def _lowercase_lemmas(doc: Doc) -> Doc:
     # Presidio compares lemmas with context words such as "passport".
     for token in doc:
-        token.lemma_ = token.lower_
+        word = token.lower_
+        token.lemma_ = next((hint for name, hint in _HINTS if name.search(word)), word)
     return doc
 
 
@@ -176,7 +237,18 @@ class _TokenizerOnly(SpacyNlpEngine):
         pass
 
 
-_analyzer = AnalyzerEngine(nlp_engine=_TokenizerOnly(), supported_languages=["en"])
+_analyzer = AnalyzerEngine(
+    nlp_engine=_TokenizerOnly(),
+    supported_languages=["en"],
+    context_aware_enhancer=LemmaContextAwareEnhancer(
+        context_matching_mode="whole_word"
+    ),
+)
+for _recognizer in _analyzer.registry.recognizers:
+    if "US_PASSPORT" in _recognizer.supported_entities:
+        _recognizer.context = [
+            word for word in _recognizer.context or [] if word not in _WEAK_HINTS
+        ]
 _anonymizer = AnonymizerEngine()  # type: ignore[no-untyped-call]
 
 
@@ -281,10 +353,11 @@ def _scan_together(
     for group in _groups(texts, len(separator)):
         _check_time(deadline)
         starts = [0]
-        for text in group[:-1]:
+        decoded = [_decoded(text) for text in group]
+        for text, _ in decoded[:-1]:
             starts.append(starts[-1] + len(text) + len(separator))
         found: defaultdict[int, list[RecognizerResult]] = defaultdict(list)
-        for joined in _readings(separator.join(group)):
+        for joined in _readings(separator.join(text for text, _ in decoded)):
             matches = [m for m in _analyze(joined, kinds) if _is_plausible(joined, m)]
             for m in matches + _find_emails(joined):
                 i = bisect_right(starts, m.start) - 1
@@ -292,6 +365,7 @@ def _scan_together(
                 m.end -= starts[i]
                 found[i].append(m)
         for i, text in enumerate(group):
+            _put_back(found[i], decoded[i][1])
             results[text] = _result(text, found[i])
     return results
 
@@ -315,7 +389,10 @@ def _scan_long(text: str, deadline: float) -> _Result:
     key = hashlib.sha256(text.encode("utf-8", "surrogatepass")).digest()
     known = _seen.get(key)
     if known is None:
-        known = _result(text, _find_matches(text, deadline))
+        decoded, escapes = _decoded(text)
+        matches = _find_matches(decoded, deadline)
+        _put_back(matches, escapes)
+        known = _result(text, matches)
         with _seen_lock:
             if len(_seen) >= _SEEN_LIMIT:
                 _seen.pop(next(iter(_seen)))
@@ -324,9 +401,60 @@ def _scan_long(text: str, deadline: float) -> _Result:
 
 
 def _result(text: str, matches: list[RecognizerResult]) -> _Result:
+    json_ = bool(matches) and _is_json(text)
+    if json_:
+        matches = _inside_values(text, matches)
     if not matches:
         return (), None
-    return tuple(sorted({m.entity_type for m in matches})), _redact(text, matches)
+    redacted = _redact(text, matches)
+    if json_:
+        redacted = _STRING_OR_NUMBER.sub(_quoted, redacted)
+    return tuple(sorted({m.entity_type for m in matches})), redacted
+
+
+_STRING = r'"(?:[^"\\]|\\.)*+"'
+_VALUE = re.compile(rf"{_STRING}|-?\d[\d.eE+-]*")
+_NUMBER = r"[\d.eE+-]*+"
+_STRING_OR_NUMBER = re.compile(rf"{_STRING}|{_NUMBER}(?:<[A-Z_]+>{_NUMBER})?")
+
+
+def _quoted(match: re.Match[str]) -> str:
+    """A number that a label took the place of has to become a string."""
+    piece = match[0]
+    return f'"{piece}"' if "<" in piece and piece[0] != '"' else piece
+
+
+def _is_json(text: str) -> bool:
+    if not text.lstrip().startswith(("{", "[")):
+        return False
+    try:
+        json.loads(text)
+    except (ValueError, RecursionError):
+        return False
+    return True
+
+
+def _inside_values(
+    text: str, matches: list[RecognizerResult]
+) -> list[RecognizerResult]:
+    """The matches without any brackets, commas or quotes of the JSON around them."""
+    values = [
+        (m.start() + (m[0][0] == '"'), m.end() - (m[0][0] == '"'))
+        for m in _VALUE.finditer(text)
+    ]
+    ends = [end for _, end in values]
+    inside: list[RecognizerResult] = []
+    for m in matches:
+        for i in range(bisect_right(ends, m.start), len(values)):
+            start, end = values[i]
+            if start >= m.end:
+                break
+            # Phones aren't stored as numbers, but coordinates and IDs are.
+            if m.entity_type == "PHONE_NUMBER" and text[start - 1] != '"':
+                continue
+            start, end = max(start, m.start), min(end, m.end)
+            inside.append(RecognizerResult(m.entity_type, start, end, m.score))
+    return inside
 
 
 def _analyze(text: str, kinds: list[str]) -> list[RecognizerResult]:

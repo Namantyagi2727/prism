@@ -1,6 +1,7 @@
 import asyncio
 import json
 import random
+import re
 import threading
 import time
 import uuid
@@ -618,3 +619,165 @@ def test_joined_addresses_are_found_in_long_texts(text: str, clean: str) -> None
 )
 def test_an_at_sign_alone_is_not_an_address(text: str) -> None:
     assert find_pii(text) == ((), text)
+
+
+# --- JSON, as tools return it ---
+
+SECRETS = {
+    "US_SSN": "219-09-9999",
+    "PHONE_NUMBER": "212-555-1234",
+    "CREDIT_CARD": "4111 1111 1111 1111",
+    "IP_ADDRESS": "93.184.216.34",
+    "IBAN_CODE": "GB33BUKB20201555555555",
+    "EMAIL_ADDRESS": "mary@example.com",
+}
+
+
+def _tool(text: str) -> list[dict[str, object]]:
+    return [{"role": "tool", "tool_call_id": "1", "content": text}]
+
+
+@pytest.mark.parametrize("kind", SECRETS)
+@pytest.mark.parametrize("gap", ["\n", "\t", "\r\n", "\\", '"', "<", " é ", "電話"])
+@pytest.mark.parametrize("depth", [1, 2, 3])
+@pytest.mark.parametrize("padding", ["", "word " * 200], ids=["short", "long"])
+def test_pii_after_a_json_escape_is_found(
+    kind: str, gap: str, depth: int, padding: str
+) -> None:
+    text: str = f"{padding}Notes:{gap}{SECRETS[kind]}{gap}end"
+    for _ in range(depth):  # tools often put JSON inside JSON
+        text = json.dumps({"file": text})
+        text = text.replace("<", "\\u003c")  # as Go writes it
+    assert (
+        check_messages(_tool(text), "block").blocked_reason == f"PII detected: {kind}"
+    )
+    outcome = check_messages(_tool(text), "redact")
+    assert outcome.redacted == (kind,)
+    clean: Any = outcome.messages[0]["content"]
+    for _ in range(depth):
+        clean = json.loads(clean)["file"]
+    assert clean == f"{padding}Notes:{gap}<{kind}>{gap}end"
+
+
+def test_an_escaped_letter_in_an_address_is_part_of_it() -> None:
+    text = json.dumps({"to": "josé@example.com"})
+    assert "\\u00e9" in text
+    assert json.loads(find_pii(text)[1]) == {"to": "<EMAIL_ADDRESS>"}
+
+
+@pytest.mark.parametrize(
+    ("text", "clean"),
+    [
+        ('{"card": 4111111111111111, "n": 1}', {"card": "<CREDIT_CARD>", "n": 1}),
+        ('[-4111111111111111.0, "<b>"]', ["-<CREDIT_CARD>.0", "<b>"]),
+        ('{"passport": 912803456}', {"passport": "<US_PASSPORT>"}),
+        ('{"a@example.com": [1, 2]}', {"<EMAIL_ADDRESS>": [1, 2]}),
+        ('{"ids": [2125551234]}', {"ids": [2125551234]}),
+        ('{"lng": -122.41941555}', {"lng": -122.41941555}),
+        ('{"p": "\\u002B12125551234"}', {"p": "<PHONE_NUMBER>"}),  # as .NET writes it
+        ('{"p": "\\u002B44 20 7946 0958 x"}', {"p": "<PHONE_NUMBER> x"}),
+        ('{"p": "212\\u00a0555\\u20111234\\n"}', {"p": "<PHONE_NUMBER>\n"}),
+        ('{"a": "b\\u0040example.com"}', {"a": "<EMAIL_ADDRESS>"}),
+    ],
+)
+@pytest.mark.parametrize("padding", ["", " " * 400], ids=["short", "long"])
+def test_redacting_json_keeps_it_valid(text: str, clean: object, padding: str) -> None:
+    assert json.loads(find_pii(text + padding)[1]) == clean
+
+
+def test_redacting_random_json_keeps_it_valid() -> None:
+    rng = random.Random(7)
+    pieces = [
+        *SECRETS.values(),
+        "+12125551234",
+        "passport",
+        "\n",
+        "\\",
+        '"',
+        "é",
+        "電話",
+        "😀",
+        " ",
+        "x",
+    ]
+    numbers = [4111111111111111, 123456789, -5, 1.5e9, 2125551234, True, None]
+
+    def value(depth: int = 0) -> Any:
+        kind = rng.randrange(4 if depth < 3 else 2)
+        if kind == 0:
+            return rng.choice(numbers)
+        if kind == 1:
+            return "".join(rng.choices(pieces, k=rng.randrange(6)))
+        if kind == 2:
+            return [value(depth + 1) for _ in range(rng.randrange(4))]
+        return {str(value(9)): value(depth + 1) for _ in range(rng.randrange(4))}
+
+    for _ in range(300):
+        text = json.dumps([value()], ensure_ascii=rng.random() < 0.5)
+        if rng.random() < 0.5:
+            text = re.sub(r"(?<![\de])\+", r"\\u002B", text)
+        json.loads(find_pii(text)[1])
+
+
+# --- hint words ---
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        '{"user_id": 123456789, "name": "Ann"}',
+        '{"status": "ok", "order_id": 123456789}',
+        '{"locale": "en-US", "user_id": 123456789}',
+        '{"document_id": 123456789}',
+        "The policy pays out 250000 dollars",
+        "The public total is 250000",
+        "Click here: 12345678",
+        "class name 123456789",
+        "className: 123456789",
+        "classNumber: 123456789",
+        '{"license_id": 12345678}',
+    ],
+)
+@pytest.mark.parametrize("mode", ["redact", "block"])
+def test_ordinary_ids_are_left_alone(text: str, mode: str) -> None:
+    outcome = check_messages(_tool(text), mode)
+    assert outcome.blocked_reason is None
+    assert outcome.messages == _tool(text)
+
+
+@pytest.mark.parametrize(
+    ("text", "kind"),
+    [
+        ("US passport 912803456", "US_PASSPORT"),
+        ("Passport no. A12803456", "US_PASSPORT"),
+        ("their passports: 912803456", "US_PASSPORT"),
+        ('{"passport_number": "912803456"}', "US_PASSPORT"),
+        ('{"passportNumber": "912803456"}', "US_PASSPORT"),
+        ('{"type": "passport", "number": "912803456"}', "US_PASSPORT"),
+        ("driver's license 12345678", "US_DRIVER_LICENSE"),
+        ("driving licence D1234567", "US_DRIVER_LICENSE"),
+        ('{"driver_license": "D1234567"}', "US_DRIVER_LICENSE"),
+        ('{"licenseNumber": "D1234567"}', "US_DRIVER_LICENSE"),
+        ("SSN 536221234", "US_SSN"),
+        ("social security number 536221234", "US_SSN"),
+        ('{"ssn": 536221234}', "US_SSN"),
+        ('{"customer_ssn": "536221234"}', "US_SSN"),
+        ('{"userSsnNumber": "536221234"}', "US_SSN"),
+        ('{"applicantSsn1": "536221234"}', "US_SSN"),
+        ('{"social_sec_num": "536221234"}', "US_SSN"),
+        ('{"state_license_number": "D1234567"}', "US_DRIVER_LICENSE"),
+        ('{"driverLic": "D1234567"}', "US_DRIVER_LICENSE"),
+        ('{"socialSecurityNumber": "536221234"}', "US_SSN"),
+    ],
+)
+def test_hint_words_still_find_the_real_thing(text: str, kind: str) -> None:
+    assert find_pii(text)[0] == (kind,)
+
+
+@pytest.mark.parametrize("unit", ["\\", "\\u", "\\n", '"\\', "-1,"])
+@pytest.mark.parametrize("start", ["", "["])
+def test_odd_json_is_checked_quickly(unit: str, start: str) -> None:
+    text = f'{start}{unit * (100_000 // len(unit))}"a@example.com"]'
+    started = time.thread_time()
+    assert find_pii(text)[0] == ("EMAIL_ADDRESS",)
+    assert time.thread_time() - started < 10  # about 2 at worst; it was minutes
