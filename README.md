@@ -132,9 +132,9 @@ labels and the way errors are counted have changed since.*
 | Self-hosted model | Ollama, not vLLM | vLLM | No GPU needed; runs via Metal on Apple Silicon with an OpenAI-compatible API out of the box. |
 | Caching | Exact matches only, kept per team | A semantic cache that also matches similar questions | An earlier version had one, never switched on, and it has been removed. A similar question isn't the same question, so it can return a wrong answer with full confidence. |
 | Unsupported fields | Refuse, and name the field | Drop them quietly | Claude, for example, no longer accepts `temperature`. An app that sends it should hear that, not get different behaviour without knowing. |
-| Personal data | Replace it by default; each key can choose `redact`, `block` or `off` | Refuse every request that has any | Refusing breaks ordinary work. People's names are left alone, because finding them reliably takes a slow model that also flags ordinary words. |
-| Prices | One file with the source and date checked ([`prices.toml`](src/prism/core/prices.toml)) | Numbers in the code | A model that isn't in it shows "price unknown", never $0. |
-| Circuit breaker | Hand-rolled state machine (closed/open/half-open, 3-failure threshold, 30s cooldown) | `pybreaker` library | Built this one component from scratch deliberately, to demonstrate understanding of the pattern rather than just importing it. Everywhere else in the stack uses standard libraries. |
+| Personal data | Replace it by default; each key can choose `redact`, `block` or `off`, which also turns off the prompt-injection check | Refuse every request that has any | Refusing breaks ordinary work. People's names are left alone, because finding them reliably takes a slow model that also flags ordinary words. |
+| Prices | One file with the source and date checked ([`prices.toml`](src/prism/core/prices.toml)) | Numbers in the code | Local Ollama models are free. Any other model that isn't in the file shows "price unknown", never $0. |
+| Circuit breaker | Hand-rolled state machine (closed/open/half-open, 3-failure threshold, 30s cooldown, then one test request) | `pybreaker` library | Built this one component from scratch deliberately, to demonstrate understanding of the pattern rather than just importing it. Everywhere else in the stack uses standard libraries. |
 | Prompt-injection detection | Regex/heuristic scorer | Fine-tuned classifier / LLM-as-judge | Honest about its limits, fast, no added inference cost. A first version, not a permanent choice. |
 | Admin UI | Custom server-rendered dashboard (Jinja2 + vanilla JS + inline SVG) | Streamlit | Ended up more built-out than the original "minimal, don't let it eat the timeline" plan — four tabs, real aggregation queries, hand-rolled charts — because it doubles as a demonstration of frontend fundamentals without a framework or build step. |
 
@@ -164,24 +164,31 @@ the pattern the Postgres engine already used correctly.
 ## Running it locally
 
 ```bash
-cp .env.example .env          # add your provider keys, and an ADMIN_SECRET of 16+ characters
+cp .env.example .env
+```
+
+Open `.env` and add your provider keys and an `ADMIN_SECRET` of at least 16
+characters. A provider without a key is skipped. Then start everything and
+create the tables:
+
+```bash
 docker-compose up -d
-uv run alembic upgrade head   # create or update the tables
+uv run alembic upgrade head
 ```
 
 This brings up the app, Postgres, Redis, Jaeger, Prometheus, and Grafana.
 Ollama runs separately on the host (`ollama serve`, with `llama3.2:3b` pulled)
 since it isn't containerized. On Linux it also has to listen where containers
 can reach it, which is Docker's own address, usually `OLLAMA_HOST=172.17.0.1`.
-A provider without a key is skipped.
 
-Everything is reachable from this computer only. The databases and Grafana use
-well-known passwords, and `/metrics` and `/docs` have no login, so change that
-before opening any port to a network.
+Everything is reachable from this computer only. Postgres and Grafana use
+well-known passwords. Redis, Prometheus, Jaeger and Prism's own `/metrics` and
+`/docs` have no login at all. Change that before opening any port to a network.
 
 Then make a team and a key, using the `ADMIN_SECRET` from your `.env`:
 
 ```bash
+ADMIN_SECRET="<the value from .env>"
 curl -X POST localhost:8000/admin/teams -H "Authorization: Bearer $ADMIN_SECRET" \
   -H "Content-Type: application/json" -d '{"name": "me"}'
 curl -X POST localhost:8000/admin/keys -H "Authorization: Bearer $ADMIN_SECRET" \
@@ -207,8 +214,8 @@ name. `mock-fast` returns canned replies for load tests; nothing else ever does.
 but its models don't work by name yet: any model that isn't in `prices.toml`
 gets a 404 until you add a row for it to the `model_routes` table by hand. There
 is no admin route for that. Prism doesn't know what it costs, so a team with a
-budget can't use it. New teams start with a budget of $50; set it to `null` to
-allow such a model.
+budget can't use it. New teams start with a budget of $50. To allow such a
+model, send `{"monthly_budget_usd": null}` to `PATCH /admin/teams/<team id>`.
 
 Cloud deployment (EKS, Terraform, RDS, ElastiCache) was scoped out of this
 build on purpose — see the deployment row in

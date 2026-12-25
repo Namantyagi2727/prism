@@ -378,6 +378,7 @@ graph LR
     App -->|cache + rate limit| Redis
     App -->|OTLP spans| Jaeger
     App -.->|chat| Ollama
+    App -.->|chat| Cloud["Claude API, OpenAI-compatible APIs"]
     Prometheus -->|scrape| App
     Grafana -->|query| Prometheus
       </pre>

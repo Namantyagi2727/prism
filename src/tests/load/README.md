@@ -42,8 +42,8 @@ This compares error rates with Ollama up and down. It's a manual two-run procedu
 
 1. Run the **combined** scenario normally (see above) — record the error
    rate and RPS from the Locust report.
-2. Stop `ollama serve` (or point `OLLAMA_BASE_URL` at an unreachable port
-   and restart the app).
+2. Stop `ollama serve`. Changing `OLLAMA_BASE_URL` in `.env` does nothing here,
+   because `docker-compose.yml` sets it for the app.
 3. Re-run the **combined** scenario with the same parameters.
 4. Compare the two reports' error rates. `RealInferenceUser` requests
    should now fall back to OpenAI, if its key is set. Those replies cost money.
@@ -55,6 +55,5 @@ This compares error rates with Ollama up and down. It's a manual two-run procedu
 ## After each run
 
 Check `/admin/dashboard` (HTTP Basic Auth, any username, `admin_secret`
-as the password) for cache-hit-rate and cost-by-team numbers — these
-aren't Locust-native metrics but matter for the README's benchmark table
-(cache hit rate %).
+as the password) for the cache hit rate and the cost by team, which Locust
+doesn't measure.
