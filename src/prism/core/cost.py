@@ -74,6 +74,15 @@ def price_sources() -> dict[str, PriceSource]:
     return dict(_SOURCES)
 
 
+def provider_for_model(model: str) -> str | None:
+    """The provider that sells this exact model, if it's in the price list."""
+    return next((p for p, m in _PRICES if m == model), None)
+
+
+def is_free(provider: str) -> bool:
+    return provider in _FREE_PROVIDERS
+
+
 def calculate_cost(
     provider: str,
     model: str,

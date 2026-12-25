@@ -3,7 +3,7 @@ from decimal import Decimal
 
 import pytest
 
-from prism.core.cost import calculate_cost, price_sources
+from prism.core.cost import calculate_cost, price_sources, provider_for_model
 
 MILLION = 1_000_000
 
@@ -88,3 +88,9 @@ def test_every_price_names_its_source_and_date() -> None:
     assert sources["anthropic"].source.startswith("https://platform.claude.com/")
     assert sources["openai"].source.startswith("https://developers.openai.com/")
     assert all(isinstance(s.checked, date) for s in sources.values())
+
+
+def test_provider_for_model_finds_a_priced_model() -> None:
+    assert provider_for_model("claude-opus-5-6") == "anthropic"
+    assert provider_for_model("gpt-4o-mini") == "openai"
+    assert provider_for_model("mystery-model") is None

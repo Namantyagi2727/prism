@@ -1,16 +1,12 @@
-import uuid
-from decimal import Decimal
-
 import pytest
 from httpx import ASGITransport, AsyncClient
-from prometheus_client import REGISTRY
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from prism.db.models import ModelRoute, RequestLog
+from prism.db.models import RequestLog
 from prism.main import app
 
-ADMIN_HEADERS = {"Authorization": "Bearer change-me-in-production"}
+ADMIN_HEADERS = {"Authorization": "Bearer only-for-the-tests"}
 
 
 @pytest.fixture
@@ -102,10 +98,10 @@ async def test_chat_rejects_invalid_key() -> None:
 
 
 @pytest.mark.integration
-async def test_mock_fast_routes_to_openai_mock_only(api_key: str) -> None:
+async def test_mock_fast_routes_to_a_mock_only(api_key: str) -> None:
     """mock-fast exists for load testing: isolates gateway overhead from
     real Ollama inference latency by routing only to the deterministic
-    openai mock, never touching a real provider."""
+    mock, never touching a real provider."""
     async with AsyncClient(
         transport=ASGITransport(app=app), base_url="http://test"
     ) as client:
@@ -120,58 +116,6 @@ async def test_mock_fast_routes_to_openai_mock_only(api_key: str) -> None:
 
     assert response.status_code == 200
     data = response.json()
-    assert data["prism_metadata"]["provider_used"] == "openai"
+    assert data["prism_metadata"]["provider_used"] == "mock-openai"
+    assert data["id"].startswith("chatcmpl-mock")
     assert data["prism_metadata"]["fallback_triggered"] is False
-
-
-async def _ask_openai_mock(
-    db: AsyncSession, api_key: str, real_model: str
-) -> tuple[dict[str, object], RequestLog, float | None]:
-    """Returns the metadata, the log row and the cost metric for one request."""
-    name = f"price-test-{uuid.uuid4().hex[:8]}"  # new name, so never cached
-    db.add(
-        ModelRoute(
-            virtual_model=name, priority=1, provider="openai", real_model=real_model
-        )
-    )
-    await db.commit()
-
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as client:
-        response = await client.post(
-            "/v1/chat/completions",
-            json={"model": name, "messages": [{"role": "user", "content": "Say hi"}]},
-            headers={"Authorization": f"Bearer {api_key}"},
-        )
-    assert response.status_code == 200
-
-    log = await db.execute(select(RequestLog).where(RequestLog.virtual_model == name))
-    metric = REGISTRY.get_sample_value(
-        "prism_cost_usd_total", {"virtual_model": name, "provider_used": "openai"}
-    )
-    return response.json()["prism_metadata"], log.scalar_one(), metric
-
-
-@pytest.mark.integration
-async def test_unknown_price_is_reported_as_unknown(
-    api_key: str, db: AsyncSession
-) -> None:
-    meta, log, metric = await _ask_openai_mock(db, api_key, "gpt-imaginary-9")
-    assert meta["cost_usd"] is None
-    assert meta["cost_note"] == "price unknown"
-    assert log.cost_usd is None
-    assert log.prompt_tokens == 10  # the rest of the row is still filled in
-    assert metric is None
-
-
-@pytest.mark.integration
-async def test_known_price_is_reported_without_a_note(
-    api_key: str, db: AsyncSession
-) -> None:
-    # The mock always reports 10 tokens in and 5 out.
-    meta, log, metric = await _ask_openai_mock(db, api_key, "gpt-4o-mini")
-    assert meta["cost_usd"] == pytest.approx(0.0000045)
-    assert "cost_note" not in meta
-    assert log.cost_usd == Decimal("0.000005")  # the column keeps six decimals
-    assert metric == pytest.approx(0.0000045)

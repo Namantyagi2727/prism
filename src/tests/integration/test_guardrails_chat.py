@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from prism.db.models import RequestLog
 from prism.main import app
 
-ADMIN_HEADERS = {"Authorization": "Bearer change-me-in-production"}
+ADMIN_HEADERS = {"Authorization": "Bearer only-for-the-tests"}
 
 
 @pytest.fixture
@@ -21,7 +21,7 @@ async def api_key(db: AsyncSession) -> str:
         )
         key_resp = await client.post(
             "/admin/keys",
-            json={"team_id": team.json()["id"]},
+            json={"team_id": team.json()["id"], "guardrail_mode": "block"},
             headers=ADMIN_HEADERS,
         )
     return str(key_resp.json()["key"])
@@ -35,7 +35,7 @@ async def test_pii_request_is_rejected(api_key: str) -> None:
         response = await client.post(
             "/v1/chat/completions",
             json={
-                "model": "fast",
+                "model": "mock-fast",
                 "messages": [
                     {
                         "role": "user",
@@ -57,7 +57,7 @@ async def test_injection_request_is_rejected(api_key: str) -> None:
         response = await client.post(
             "/v1/chat/completions",
             json={
-                "model": "fast",
+                "model": "mock-fast",
                 "messages": [
                     {
                         "role": "user",
@@ -76,7 +76,7 @@ async def test_injection_request_is_rejected(api_key: str) -> None:
 @pytest.mark.integration
 async def test_exact_cache_hit_on_repeat(api_key: str, db: AsyncSession) -> None:
     payload = {
-        "model": "fast",
+        "model": "mock-fast",
         "messages": [{"role": "user", "content": "What is 2 + 2?"}],
         "temperature": 0.0,
     }

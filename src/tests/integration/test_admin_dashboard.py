@@ -6,7 +6,7 @@ from httpx import ASGITransport, AsyncClient
 
 from prism.main import app
 
-ADMIN_SECRET = "change-me-in-production"
+ADMIN_SECRET = "only-for-the-tests"
 
 
 def _basic_auth_header(password: str, username: str = "admin") -> dict[str, str]:
@@ -70,7 +70,7 @@ async def test_dashboard_shows_seeded_team_and_guardrail_data() -> None:
         await client.post(
             "/v1/chat/completions",
             json={
-                "model": "fast",
+                "model": "mock-fast",
                 "messages": [
                     {"role": "user", "content": "My email is test@example.com"}
                 ],
@@ -112,18 +112,12 @@ async def test_dashboard_includes_tab_and_chart_script() -> None:
         )
         api_key = key_resp.json()["key"]
 
-        # A shared, session-scoped Redis backs the exact cache, so a generic
-        # "hi" here could get cache-served to (or collide with) an unrelated
-        # test's request. Get uniqueness from `temperature` instead of the
-        # message content — content goes through the guardrail's PII/NER
-        # scan, and a random token embedded in short text has a real (not
-        # astronomically small) chance of a false-positive PII match, which
-        # made this exact pattern flaky elsewhere in the suite.
+        # Unique, so an earlier test can't have filled the cache for this one.
         unique_temperature = (uuid.uuid4().int % 1_000_000) / 1_000_000
         await client.post(
             "/v1/chat/completions",
             json={
-                "model": "fast",
+                "model": "mock-fast",
                 "messages": [{"role": "user", "content": "Say hi"}],
                 "temperature": unique_temperature,
             },

@@ -1,4 +1,5 @@
 import json
+import secrets
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -7,6 +8,7 @@ from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from prism.api.admin import refuse_weak_secret
 from prism.config import settings
 from prism.core.analytics import get_dashboard_data
 from prism.db.session import get_db
@@ -21,7 +23,10 @@ templates = Jinja2Templates(directory=str(_TEMPLATES_DIR))
 def require_admin_basic(
     credentials: HTTPBasicCredentials | None = Depends(_basic),
 ) -> None:
-    if credentials is None or credentials.password != settings.admin_secret:
+    refuse_weak_secret()
+    if credentials is None or not secrets.compare_digest(
+        credentials.password.encode(), settings.admin_secret.encode()
+    ):
         raise HTTPException(
             status_code=401,
             detail="Invalid admin credentials",

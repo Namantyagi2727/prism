@@ -86,3 +86,30 @@ def test_abandoned_test_request_frees_its_slot() -> None:
     assert cb.allow("ollama") is True
     cb.release("ollama")  # the caller hung up before we learned anything
     assert cb.allow("ollama") is True
+
+
+def test_a_slow_test_request_does_not_hold_the_slot_forever() -> None:
+    cb = _tripped(0.05)
+    time.sleep(0.06)
+    assert cb.allow("ollama") is True
+    assert cb.allow("ollama") is False
+    time.sleep(0.06)
+    assert cb.allow("ollama") is True  # the first is still out, so try another
+
+
+def test_answering_closes_the_circuit_but_one_more_failure_opens_it() -> None:
+    cb = _tripped(0.05)
+    time.sleep(0.06)
+    assert cb.allow("ollama") is True
+    cb.record_start("ollama")
+    assert cb.allow("ollama") is True
+    cb.record_failure("ollama")
+    assert cb.is_open("ollama") is True
+
+
+def test_starting_to_answer_does_not_forget_earlier_failures() -> None:
+    cb = CircuitBreaker()
+    for _ in range(3):
+        cb.record_start("ollama")
+        cb.record_failure("ollama")
+    assert cb.is_open("ollama") is True

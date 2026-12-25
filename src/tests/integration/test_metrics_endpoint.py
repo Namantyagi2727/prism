@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from prism.main import app
 
-ADMIN_HEADERS = {"Authorization": "Bearer change-me-in-production"}
+ADMIN_HEADERS = {"Authorization": "Bearer only-for-the-tests"}
 
 
 @pytest.fixture
@@ -21,7 +21,7 @@ async def api_key(db: AsyncSession) -> str:
         )
         key_resp = await client.post(
             "/admin/keys",
-            json={"team_id": team.json()["id"]},
+            json={"team_id": team.json()["id"], "guardrail_mode": "block"},
             headers=ADMIN_HEADERS,
         )
     return str(key_resp.json()["key"])
@@ -55,7 +55,7 @@ async def test_guardrail_block_increments_counter(api_key: str) -> None:
         resp = await client.post(
             "/v1/chat/completions",
             json={
-                "model": "fast",
+                "model": "mock-fast",
                 "messages": [
                     {
                         "role": "user",
@@ -79,25 +79,25 @@ async def test_guardrail_block_increments_counter(api_key: str) -> None:
 async def test_cache_miss_then_hit_records_metrics(api_key: str) -> None:
     from prometheus_client import REGISTRY
 
-    # Uniqueness comes from `temperature`, not message content: a random
-    # token embedded in short scanned text has a real chance of tripping
-    # the guardrail's PII/NER false-positive rate (confirmed empirically —
-    # ~3.7% of uuid4().hex values got flagged as PERSON/MEDICAL_LICENSE),
-    # which made this test intermittently fail with a 400 instead of 200.
+    # Unique, so an earlier test can't have filled the cache for this one.
     unique_temperature = (uuid.uuid4().int % 1_000_000) / 1_000_000
     payload = {
-        "model": "fast",
+        "model": "mock-fast",
         "messages": [{"role": "user", "content": "What is 7 times 8?"}],
         "temperature": unique_temperature,
     }
     headers = {"Authorization": f"Bearer {api_key}"}
 
     hits_before = (
-        REGISTRY.get_sample_value("prism_cache_hits_total", {"virtual_model": "fast"})
+        REGISTRY.get_sample_value(
+            "prism_cache_hits_total", {"virtual_model": "mock-fast"}
+        )
         or 0.0
     )
     misses_before = (
-        REGISTRY.get_sample_value("prism_cache_misses_total", {"virtual_model": "fast"})
+        REGISTRY.get_sample_value(
+            "prism_cache_misses_total", {"virtual_model": "mock-fast"}
+        )
         or 0.0
     )
 
@@ -114,11 +114,15 @@ async def test_cache_miss_then_hit_records_metrics(api_key: str) -> None:
     assert second.json()["prism_metadata"]["cache_hit"] is True
 
     hits_after = (
-        REGISTRY.get_sample_value("prism_cache_hits_total", {"virtual_model": "fast"})
+        REGISTRY.get_sample_value(
+            "prism_cache_hits_total", {"virtual_model": "mock-fast"}
+        )
         or 0.0
     )
     misses_after = (
-        REGISTRY.get_sample_value("prism_cache_misses_total", {"virtual_model": "fast"})
+        REGISTRY.get_sample_value(
+            "prism_cache_misses_total", {"virtual_model": "mock-fast"}
+        )
         or 0.0
     )
     assert hits_after > hits_before
