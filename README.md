@@ -21,8 +21,8 @@ built from the public API docs, so it's free and needs no key.
 
 With `--live` it calls the real Claude API. **All 16 checks passed on 2026-12-24**,
 with Claude Haiku 5.5 and Opus 5.6, for about three cents. The provider for other
-OpenAI-format APIs is covered by unit tests only. None of these checks use Resume. Its
-own tests run against the stand-in, not the real Claude.
+OpenAI-format APIs is covered by unit tests only. None of these checks use Resume. It
+was measured with the real Claude on its own, see below.
 
 ## Resume: coming back to a long chat
 
@@ -89,10 +89,10 @@ One chat of 204,000 tokens, half talk and half logs, with Prism's default settin
 | 1-hour cache, kept alive every 55 min | $0.006 | $0.006 | $0.015 |
 | Resume | $0.005 | $0.033 | $0.033 |
 
-- **You wouldn't get this second table with the defaults.** Prism leaves chats under
-  20,000 tokens alone, so these would have cost the same as with ordinary caching.
-  For the test the limit was lowered to 12,000 tokens, and less was kept word for
-  word.
+- **You wouldn't get this second table with the defaults.** Prism writes no summary for
+  a chat under 20,000 tokens, so these would have cost the same as with ordinary
+  caching. For the test the limit was lowered to 12,000 tokens, and less was kept
+  word for word.
 - **At 16,000 tokens it lost next to nothing.** 113 of 118 questions about the 24
   chats were answered right with the full history, and 113 with Resume. One answer
   was lost and one gained. The true difference is probably within 2.5 points either
@@ -106,8 +106,9 @@ One chat of 204,000 tokens, half talk and half logs, with Prism's default settin
   summary of the same size has to leave out.
 - **The wait is noticeable.** For the 24 chats, coming back took 17.5 seconds in the
   middle case with Resume and 4.5 without. The long chat took 13.9 and 7.2. The
-  summary itself took 12.4 seconds in the middle case of the 24 and 29.9 at worst. After 30 seconds Prism stops waiting and sends the whole chat
-  at full price. That didn't happen here, but it came close once.
+  summary itself took 12.4 seconds in the middle case of the 24 and 29.9 at worst.
+  After 30 seconds Prism stops waiting and sends the whole chat at full price. That
+  didn't happen here, but it came close once.
 
 The chats, the rules for marking, every answer and the full tables are in
 [`evals/resume`](evals/resume/README.md).

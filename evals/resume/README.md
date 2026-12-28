@@ -99,6 +99,11 @@ read them. The result file holds all the others.
 | `2026-12-24-live-2` | All 24 chats with the real Claude, $4.09 |
 | `2026-12-24-live-3` | One chat of 204,000 tokens, half talk and half logs, $1.42 |
 
+Resume was changed on 2026-12-27, after these runs. All three setups (the 24 chats
+live, the long chat, and the 24 chats with the local model) were then played through
+the code from before and after, with the stand-in as Claude. Every request Prism sent
+was the same, byte for byte, so the runs weren't paid for again.
+
 One more live run, of two chats full of denser filler, reached the limit after $1.32
 and before it had a result.
 
