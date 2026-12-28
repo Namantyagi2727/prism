@@ -58,6 +58,17 @@ jobs:
           push: false
           load: true
           tags: prism:ci
+      - name: Migrate an empty database with the image
+        run: |
+          docker network create ci
+          docker run -d --name postgres --network ci -e POSTGRES_USER=prism \
+            -e POSTGRES_PASSWORD=only-for-ci postgres:16-alpine
+          for _ in $(seq 30); do
+            docker exec postgres pg_isready -h 127.0.0.1 -U prism && break
+            sleep 1
+          done
+          docker run --rm --network ci -e POSTGRES_HOST=postgres \
+            -e POSTGRES_PASSWORD=only-for-ci prism:ci alembic upgrade head
       - name: Trivy vulnerability scan
         uses: aquasecurity/trivy-action@v0.36.0
         with:

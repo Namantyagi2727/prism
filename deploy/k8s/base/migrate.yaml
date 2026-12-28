@@ -1,0 +1,34 @@
+# Brings the database up to date. ../deploy.sh runs it and waits for it before it
+# touches Prism, so a failed migration leaves the running version alone.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate
+  labels: {prism/step: migrate}
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels: {app: migrate, prism/uses-postgres: "yes"}
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: migrate
+          image: prism
+          command: [alembic, upgrade, head]
+          envFrom: [{configMapRef: {name: prism-settings}}]
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: prism-secrets, key: POSTGRES_PASSWORD}}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {memory: 256Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}

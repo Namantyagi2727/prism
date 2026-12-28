@@ -249,7 +249,7 @@ labels and the way errors are counted have changed since.*
 
 | Decision | Choice made | Alternative | Why |
 |---|---|---|---|
-| Deployment target | Docker Compose, local only | Kubernetes (EKS) + Terraform | Deliberately scoped out — see [What I'd change](#what-id-change-at-real-scale). Local keeps the loop fast and the whole system demoable without cloud spend; the tradeoff is real and stated, not hidden. |
+| Deployment target | Docker Compose for development, one small Kubernetes server otherwise | A managed cluster with several copies | [The Kubernetes files](deploy/k8s/README.md) have been tested on a local cluster only, and Prism isn't running publicly yet. One copy, because the circuit breaker and the summaries planned ahead live inside one process. |
 | Self-hosted model | Ollama, not vLLM | vLLM | No GPU needed; runs via Metal on Apple Silicon with an OpenAI-compatible API out of the box. |
 | Caching | Exact matches only, kept per team | A semantic cache that also matches similar questions | An earlier version had one, never switched on, and it has been removed. A similar question isn't the same question, so it can return a wrong answer with full confidence. |
 | Unsupported fields | Refuse, and name the field | Drop them quietly | Claude, for example, no longer accepts `temperature`. An app that sends it should hear that, not get different behaviour without knowing. |
@@ -340,11 +340,15 @@ is no admin route for that. Prism doesn't know what it costs, so a team with a
 budget can't use it. New teams start with a budget of $50. To allow such a
 model, send `{"monthly_budget_usd": null}` to `PATCH /admin/teams/<team id>`.
 
-Cloud deployment (EKS, Terraform, RDS, ElastiCache) was scoped out of this
-build on purpose — see the deployment row in
-[Key design decisions](#key-design-decisions) — not because it wasn't
-considered, but because a fast local loop mattered more for this project's
-goals than a teardown-able cloud environment would have added.
+## Running it on Kubernetes
+
+[`deploy/k8s`](deploy/k8s/README.md) has everything for one server: an entrance that
+only lets the chat address, the health check and a public status page through,
+migrations as a step of their own, nightly backups and alert rules. So far it has run
+on a local cluster only.
+
+`GET /status` works without Kubernetes too. It shows uptime, requests, response times,
+who answered and today's cost, and nothing about teams or keys.
 
 ## What I'd change at real scale
 
@@ -361,8 +365,9 @@ goals than a teardown-able cloud environment would have added.
   requests served. That's deliberate. With Redis down, requests still work:
   the cache is skipped and each process counts rate limits by itself, so
   the limit is looser when several processes run.
-- **Budgets can be overshot slightly.** The check happens before a request
-  starts, so requests already running when the money runs out will finish.
-  A team with a budget can't use a model whose price isn't known. For other
+- **Budgets can be overshot somewhat.** While requests run, Prism sets aside an
+  estimate of what each may cost, and turns down another one if together they might
+  use up the budget. But a request on its own only needs something to be left, even
+  if it costs more than that, and an estimate can be too low. A team with a budget can't use a model whose price isn't known. For other
   teams those requests can't be counted, and the dashboard says how
   many there were.

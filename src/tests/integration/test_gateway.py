@@ -2,8 +2,10 @@
 
 import asyncio
 import json
+import tracemalloc
 import uuid
 from collections.abc import AsyncIterator
+from datetime import date
 from decimal import Decimal
 from typing import Any
 
@@ -11,18 +13,20 @@ import anyio
 import httpx
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import func, select, text
+from sqlalchemy import delete, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
 from prism.api import chat
 from prism.config import OPENAI_URL, settings
-from prism.core import redis_client
+from prism.core import accounting, redis_client
+from prism.core.accounting import cost_of
 from prism.core.router import PROVIDERS, Attempt, Route
 from prism.core.security import hash_key
+from prism.core.tokens import count
 from prism.db.models import ApiKey, ModelRoute, RequestLog, TeamSpend
 from prism.providers.anthropic_provider import AnthropicProvider
-from prism.providers.base import ProviderError
+from prism.providers.base import ChatResult, ProviderError, Usage
 from tests.conftest import ADMIN_HEADERS, NewKey
 from tests.fakes import DOWN, FakeProvider
 from tests.standins import claude
@@ -303,6 +307,223 @@ async def test_no_limit_is_stored_as_no_limit(client: AsyncClient) -> None:
         body = {"name": "t", "monthly_budget_usd": budget}
         made = await client.post("/admin/teams", json=body, headers=ADMIN_HEADERS)
         assert made.json()["monthly_budget_usd"] == budget
+
+
+async def test_a_server_can_insist_on_a_budget(
+    client: AsyncClient, new_key: NewKey, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "max_team_budget_usd", Decimal(5))
+    team = {"name": "t", "monthly_budget_usd": 5}
+    made = await client.post("/admin/teams", json=team, headers=ADMIN_HEADERS)
+    assert made.status_code == 201
+    address = f"/admin/teams/{made.json()['id']}"
+    for budget in (None, 5.01):
+        body = {"name": "t", "monthly_budget_usd": budget}
+        new = await client.post("/admin/teams", json=body, headers=ADMIN_HEADERS)
+        change = await client.patch(address, json=body, headers=ADMIN_HEADERS)
+        for refused in (new, change):
+            assert refused.status_code == 400
+            assert "at most $5" in refused.json()["detail"]
+    # The usual $50 is too much here, so leaving it out is refused as well.
+    new = await client.post("/admin/teams", json={"name": "t"}, headers=ADMIN_HEADERS)
+    assert new.status_code == 400
+
+
+@pytest.mark.parametrize("old_budget", [None, 1000])
+async def test_a_team_from_before_the_limit_is_held_to_it_too(
+    client: AsyncClient,
+    new_key: NewKey,
+    monkeypatch: pytest.MonkeyPatch,
+    old_budget: float | None,
+) -> None:
+    _use(monkeypatch, anthropic=FakeProvider())
+    key = await new_key(budget=old_budget)
+    limit = OPUS_COST * 2
+    monkeypatch.setattr(settings, "max_team_budget_usd", limit)
+    codes = [(await _ask(client, key, model=OPUS)).status_code for _ in range(3)]
+    assert codes == [200, 200, 429]
+
+
+class Reads(FakeProvider):
+    """Charges for what it was sent, four characters a token."""
+
+    async def chat(
+        self, messages: list[dict[str, Any]], model: str, /, **params: Any
+    ) -> ChatResult:
+        done = await super().chat(messages, model, **params)
+        return ChatResult(raw=done.raw, usage=Usage(count(messages), 10))
+
+
+@pytest.mark.parametrize("stream", [False, True])
+async def test_requests_at_the_same_time_cannot_outspend_the_budget(
+    client: AsyncClient,
+    new_key: NewKey,
+    monkeypatch: pytest.MonkeyPatch,
+    db: AsyncSession,
+    stream: bool,
+) -> None:
+    claude = Reads(delay_s=0.5)
+    _use(monkeypatch, anthropic=claude)
+    each = cost_of(Route("anthropic", OPUS), Usage(10_000, 10))
+    assert each
+    key = await new_key(budget=float(each * 7))
+    before = await db.scalar(select(func.sum(TeamSpend.spent_usd))) or Decimal(0)
+
+    async def ask(n: int) -> httpx.Response:
+        messages = [{"role": "user", "content": f"{n:05} " + "word " * 8000}]
+        options = {"messages": messages, "max_tokens": 10, "stream": stream}
+        return await _ask(client, key, model=OPUS, **options)
+
+    replies = await asyncio.gather(*(ask(n) for n in range(20)))
+    codes = [r.status_code for r in replies]
+    assert codes.count(200) == len(claude.seen) in range(3, 9)
+    refused = next(r for r in replies if r.status_code == 429)
+    assert "still running" in refused.json()["detail"]
+    assert refused.headers["retry-after"]
+    assert "x-should-retry" not in refused.headers  # it helps to wait
+    await db.commit()
+    spent = await db.scalar(select(func.sum(TeamSpend.spent_usd))) - before
+    assert spent < each * 8  # the last one may go over, by itself
+    assert not any(tab.held for tab in accounting._tabs.values())
+
+
+class Fails(FakeProvider):
+    """Never answers in time, and may still charge for it."""
+
+    async def chat(
+        self, messages: list[dict[str, Any]], model: str, /, **params: Any
+    ) -> ChatResult:
+        await super().chat(messages, model, **params)
+        raise ProviderError("took too long to answer", abandoned=True)
+
+
+async def test_every_paid_route_counts_because_each_may_charge(
+    client: AsyncClient,
+    new_key: NewKey,
+    monkeypatch: pytest.MonkeyPatch,
+    db: AsyncSession,
+) -> None:
+    claude = Fails(delay_s=0.5)
+    _use(monkeypatch, anthropic=claude)
+    db.add_all(
+        ModelRoute(
+            virtual_model="three", provider="anthropic", real_model=OPUS, priority=n
+        )
+        for n in range(3)
+    )
+    await db.commit()
+    each = cost_of(Route("anthropic", OPUS), Usage(10_000, 50))
+    assert each
+    key = await new_key(budget=float(each * 7))
+
+    async def ask(n: int) -> int:
+        messages = [{"role": "user", "content": f"{n:05} " + "word " * 8000}]
+        options = {"messages": messages, "max_tokens": 10}
+        return (await _ask(client, key, model="three", **options)).status_code
+
+    codes = await asyncio.gather(*(ask(n) for n in range(10)))
+    await db.execute(delete(ModelRoute).where(ModelRoute.virtual_model == "three"))
+    await db.commit()
+    assert codes.count(429) == 9
+
+
+async def test_a_lone_request_only_needs_something_left(
+    client: AsyncClient, new_key: NewKey, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """It may cost more than that. Otherwise a small budget would allow nothing."""
+    _use(monkeypatch, anthropic=FakeProvider())
+    key = await new_key(budget=0.0001)
+    codes = [(await _ask(client, key, model=OPUS)).status_code for _ in range(2)]
+    assert codes == [200, 429]
+
+
+async def test_what_could_not_be_saved_still_counts(
+    client: AsyncClient,
+    new_key: NewKey,
+    monkeypatch: pytest.MonkeyPatch,
+    db: AsyncSession,
+) -> None:
+    """A full disk refuses every new row while reading goes on."""
+    _use(monkeypatch, anthropic=FakeProvider())
+    key = await new_key(budget=float(OPUS_COST * 2))
+    team = await db.scalar(
+        select(ApiKey.team_id).where(ApiKey.key_hash == hash_key(key))
+    )
+    for step in (
+        "CREATE FUNCTION no_space() RETURNS trigger LANGUAGE plpgsql AS "
+        "$$ BEGIN RAISE 'could not extend file' USING errcode = '53100'; END $$",
+        "CREATE TRIGGER full_disk BEFORE INSERT ON request_log "
+        "FOR EACH ROW EXECUTE FUNCTION no_space()",
+    ):
+        await db.execute(text(step))
+    await db.commit()
+    try:
+        codes = [(await _ask(client, key, model=OPUS)).status_code for _ in range(4)]
+        assert codes == [200, 200, 429, 429]
+    finally:
+        await db.execute(text("DROP FUNCTION no_space CASCADE"))
+        await db.commit()
+    assert (await _ask(client, key, model=OPUS)).status_code == 429
+    # Saved with the next log line that works, and only once.
+    for _ in range(2):
+        spent = await db.scalar(
+            select(TeamSpend.spent_usd).where(TeamSpend.team_id == team)
+        )
+        assert spent == OPUS_COST * 2
+        await db.commit()
+        await _ask(client, key, model=OPUS)
+
+
+async def test_refused_requests_do_not_hide_what_could_not_be_saved(
+    new_key: NewKey, db: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    key_hash = hash_key(await new_key())
+    key = await db.scalar(select(ApiKey).where(ApiKey.key_hash == key_hash))
+    assert key
+    seen: list[Decimal] = []
+
+    class Full:
+        """Looks at what's owed while a log line is being saved, then fails."""
+
+        async def __aenter__(self) -> None:
+            seen.append(await accounting.spent_this_month(db, key.team_id))
+            raise OSError("no space left")
+
+        async def __aexit__(self, *_: object) -> None: ...
+
+    monkeypatch.setattr(accounting, "AsyncSessionLocal", Full)
+    for spent in (Decimal("0.5"), Decimal(0), Decimal(0)):
+        await accounting.record(RequestLog(), key.team_id, spent)
+    assert seen == [0, Decimal("0.5"), Decimal("0.5")]
+
+
+async def test_unsaved_spending_stays_in_its_month(
+    client: AsyncClient,
+    new_key: NewKey,
+    db: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _use(monkeypatch, anthropic=FakeProvider())
+    key = await new_key(budget=float(OPUS_COST))
+    team = await db.scalar(
+        select(ApiKey.team_id).where(ApiKey.key_hash == hash_key(key))
+    )
+    assert team
+    december, january = date(2026, 12, 1), date(2027, 1, 1)
+    accounting._tabs[team].unsaved[december] = OPUS_COST
+    monkeypatch.setattr(accounting, "_this_month", lambda: december)
+    assert (await _ask(client, key, model=OPUS)).status_code == 429
+    accounting._tabs[team].unsaved[december] = OPUS_COST
+    monkeypatch.setattr(accounting, "_this_month", lambda: january)
+    assert (await _ask(client, key, model=OPUS)).status_code == 200
+    rows = await db.execute(
+        select(TeamSpend.month, TeamSpend.spent_usd).where(TeamSpend.team_id == team)
+    )
+    # Twice in December, because the refused request there saved the first.
+    assert {(r.month, r.spent_usd) for r in rows} == {
+        (december, OPUS_COST * 2),
+        (january, OPUS_COST),
+    }
 
 
 async def test_a_budget_cannot_be_dodged_with_a_dearer_tier(
@@ -925,7 +1146,7 @@ async def test_admin_is_closed_until_it_has_a_real_password(
 
 @pytest.mark.parametrize("says_its_size", [True, False])
 async def test_a_huge_request_is_refused_before_it_is_read(
-    client: AsyncClient, says_its_size: bool
+    client: AsyncClient, new_key: NewKey, says_its_size: bool
 ) -> None:
     sent = 0
 
@@ -935,7 +1156,7 @@ async def test_a_huge_request_is_refused_before_it_is_read(
             sent += 1
             yield b" " * 1_000_000
 
-    headers = {"content-type": "application/json"}
+    headers = {"Authorization": f"Bearer {await new_key()}"}
     if says_its_size:
         headers["content-length"] = "100000000"
     response = await client.post(
@@ -944,6 +1165,80 @@ async def test_a_huge_request_is_refused_before_it_is_read(
     assert response.status_code == 413
     assert response.json()["error"]["code"] == "request_too_large"
     assert sent < 60
+
+
+@pytest.mark.parametrize("key", [None, "prism_made_up"])
+async def test_nothing_is_read_from_someone_without_a_key(
+    client: AsyncClient, key: str | None
+) -> None:
+    sent = 0
+
+    async def body() -> AsyncIterator[bytes]:
+        nonlocal sent
+        sent += 1
+        yield b"{}"
+
+    headers = {"Authorization": f"Bearer {key}"} if key else {}
+    response = await client.post(
+        "/v1/chat/completions", content=body(), headers=headers
+    )
+    assert response.status_code == 401
+    assert response.json()["error"]["type"] == "authentication_error"
+    assert sent == 0
+
+
+async def test_a_slow_request_does_not_hold_a_database_connection(
+    client: AsyncClient, new_key: NewKey, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from prism.db.session import engine
+
+    _use(monkeypatch, ollama=FakeProvider())
+    in_use: list[int] = []
+
+    async def body() -> AsyncIterator[bytes]:
+        in_use.append(engine.pool.checkedout())  # type: ignore[attr-defined]
+        yield json.dumps({"model": "fast", "messages": _question()}).encode()
+
+    headers = {"Authorization": f"Bearer {await new_key()}"}
+    response = await client.post(
+        "/v1/chat/completions", content=body(), headers=headers
+    )
+    assert response.status_code == 200
+    assert in_use == [0]
+
+
+@pytest.mark.parametrize(
+    "messages",
+    [
+        [0] * 500_000,
+        [{"role": "user", "content": [0] * 500_000}],
+    ],
+)
+async def test_a_million_mistakes_are_not_all_written_down(
+    client: AsyncClient, new_key: NewKey, messages: list[Any]
+) -> None:
+    key = await new_key()
+    tracemalloc.start()
+    response = await _ask(client, key, messages=messages)
+    _, most = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    assert response.status_code == 400
+    assert most < 60_000_000
+
+
+@pytest.mark.parametrize(
+    "broken", [b"", b"{", b"\xff", b"[]", b"[" * 100_000, b'{"model": "fast"}']
+)
+async def test_a_body_that_makes_no_sense_is_the_apps_mistake(
+    client: AsyncClient, new_key: NewKey, broken: bytes
+) -> None:
+    response = await client.post(
+        "/v1/chat/completions",
+        content=broken,
+        headers={"Authorization": f"Bearer {await new_key()}"},
+    )
+    assert response.status_code == 400
+    assert response.json()["error"]["type"] == "invalid_request_error"
 
 
 async def test_admin_can_see_which_providers_are_set_up(client: AsyncClient) -> None:

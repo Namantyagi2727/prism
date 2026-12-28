@@ -28,7 +28,7 @@ from sqlalchemy.orm import joinedload
 
 from prism.config import settings
 from prism.core import resume
-from prism.core.accounting import cost_of, record, spent_this_month
+from prism.core.accounting import budget_of, cost_of, record, spent_this_month
 from prism.core.circuit_breaker import circuit_breaker
 from prism.core.cost import cache_lifetime_s
 from prism.core.router import PROVIDERS, Route
@@ -732,7 +732,7 @@ async def _write_when_cold(visit: Visit) -> None:
             return
         if key.guardrail_mode != visit.guardrail_mode:
             return  # these messages were cleaned by the old rules
-        budget = key.team.monthly_budget_usd
+        budget = budget_of(key.team)
         spent = await spent_this_month(db, visit.team_id)
         if budget is not None and spent >= budget:
             return

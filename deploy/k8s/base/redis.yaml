@@ -1,0 +1,58 @@
+# The cache and the rate limits. All of it expires by itself and Prism works without
+# it, so it's kept in memory only and starts empty.
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  labels: {prism/step: data}
+spec:
+  selector: {app: redis}
+  ports: [{port: 6379}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  labels: {prism/step: data}
+spec:
+  selector: {matchLabels: {app: redis}}
+  template:
+    metadata:
+      labels: {app: redis}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: redis
+          image: redis:7.4.9-alpine
+          args:
+            - --requirepass
+            - $(REDISCLI_AUTH)
+            - --save
+            - ""
+            - --maxmemory
+            - 64mb
+            - --maxmemory-policy
+            - allkeys-lru
+          env:
+            - name: REDISCLI_AUTH  # redis-cli reads it too, for the checks below
+              valueFrom: {secretKeyRef: {name: prism-secrets, key: REDIS_PASSWORD}}
+          ports: [{containerPort: 6379}]
+          readinessProbe:
+            exec: {command: [sh, -c, "redis-cli ping | grep -q PONG"]}
+            timeoutSeconds: 5
+          livenessProbe:
+            exec: {command: [sh, -c, "redis-cli ping | grep -q PONG"]}
+            periodSeconds: 20
+            timeoutSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {memory: 128Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}

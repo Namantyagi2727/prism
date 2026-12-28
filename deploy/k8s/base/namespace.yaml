@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: prism
+  labels:
+    prism/step: data
+    # Refuses pods that run as root or ask for special rights.
+    pod-security.kubernetes.io/enforce: restricted

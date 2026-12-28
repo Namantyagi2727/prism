@@ -51,6 +51,16 @@ Budget = Annotated[Decimal, Field(ge=0, max_digits=12, decimal_places=4)]
 RateLimit = Annotated[int, Field(ge=0, le=2_000_000_000)]
 
 
+def _refuse_too_high(budget: Decimal | None) -> None:
+    limit = settings.max_team_budget_usd
+    if limit is not None and (budget is None or budget > limit):
+        raise HTTPException(
+            status_code=400,
+            detail="Every team on this server needs a monthly_budget_usd of at most "
+            f"${limit.normalize():f}",
+        )
+
+
 class CreateTeamRequest(BaseModel):
     name: str
     monthly_budget_usd: Budget | None = Decimal(50)
@@ -78,6 +88,7 @@ async def create_team(
     body: CreateTeamRequest,
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, object]:
+    _refuse_too_high(body.monthly_budget_usd)
     team = Team(name=body.name, monthly_budget_usd=body.monthly_budget_usd)
     db.add(team)
     await db.commit()
@@ -100,6 +111,7 @@ async def update_team(
     body: UpdateTeamRequest,
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, object]:
+    _refuse_too_high(body.monthly_budget_usd)
     team = await db.get(Team, team_id)
     if team is None:
         raise HTTPException(status_code=404, detail="Team not found")

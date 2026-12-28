@@ -9,6 +9,9 @@ dist/
 # Environment — never commit real values
 .env
 
+# Database backups
+*.dump
+
 # Test artifacts
 .pytest_cache/
 .coverage

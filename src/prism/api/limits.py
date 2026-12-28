@@ -4,7 +4,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from prism.api.errors import ApiError
 
-# Room for images. The whole body is read before the API key gets checked.
+# Room for images. A request is held in memory as a whole.
 MAX_BODY_BYTES = 50_000_000
 
 

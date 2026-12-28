@@ -9,8 +9,13 @@ COPY src ./src
 
 RUN uv pip install --system --no-cache .
 
-RUN useradd --system --create-home prism
-USER prism
+# For the job that brings the database up to date before Prism starts.
+COPY alembic.ini .
+COPY alembic ./alembic
+
+# By number, because Kubernetes can't tell from a name that it isn't root.
+RUN useradd --system --uid 10001 --create-home prism
+USER 10001
 
 EXPOSE 8000
 

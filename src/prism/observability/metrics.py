@@ -1,3 +1,5 @@
+import shutil
+
 from prometheus_client import Counter, Gauge, Histogram
 
 request_counter = Counter(
@@ -60,3 +62,21 @@ resume_total = Counter(
     "Cold, long chats and what Resume did with them",
     ["outcome"],
 )
+
+spent_this_month_usd = Gauge(
+    "prism_spent_this_month_usd",
+    "What all teams together have spent this calendar month (UTC)",
+)
+
+disk_used_ratio = Gauge(
+    "prism_disk_used_ratio",
+    "How full the disk is that Prism runs on, from 0 to 1",
+)
+
+
+def _disk_used() -> float:
+    disk = shutil.disk_usage("/")
+    return 1 - disk.free / disk.total
+
+
+disk_used_ratio.set_function(_disk_used)

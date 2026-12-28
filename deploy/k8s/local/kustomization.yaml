@@ -1,0 +1,5 @@
+# To try it on your own computer, with an image you built yourself.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: [../base]
+images: [{name: prism, newTag: local}]

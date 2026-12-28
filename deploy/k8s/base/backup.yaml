@@ -1,0 +1,67 @@
+# A copy of the database every night, the last 14 kept. They're on the same server,
+# so they help against a mistake and not against losing the server. ../backup.sh
+# makes one somewhere else.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: backups
+  labels: {prism/step: data}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 5Gi}}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup
+  labels: {prism/step: data}
+spec:
+  schedule: "15 3 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels: {app: backup, prism/uses-postgres: "yes"}
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 70
+            runAsGroup: 70
+            fsGroup: 70
+            seccompProfile: {type: RuntimeDefault}
+          containers:
+            - name: backup
+              image: postgres:16.13-alpine
+              command:
+                - sh
+                - -euc
+                - |
+                  umask 077
+                  rm -f /backups/*.part  # from one that was cut off
+                  file="/backups/prism-$(date -u +%Y-%m-%dT%H-%M-%SZ).dump"
+                  pg_dump -h postgres -U prism -Fc -f "$file.part" prism
+                  pg_restore --list "$file.part" > /dev/null  # can it be read?
+                  mv "$file.part" "$file"
+                  ls -1t /backups/prism-*.dump | tail -n +15 | xargs -r rm --
+                  ls -l /backups
+              env:
+                - name: PGPASSWORD
+                  valueFrom: {secretKeyRef: {name: prism-secrets, key: POSTGRES_PASSWORD}}
+              resources:
+                requests: {cpu: 50m, memory: 32Mi}
+                limits: {memory: 128Mi}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: [ALL]}
+              volumeMounts: [{name: backups, mountPath: /backups}]
+          volumes:
+            - {name: backups, persistentVolumeClaim: {claimName: backups}}

@@ -1,6 +1,7 @@
+from decimal import Decimal
 from urllib.parse import quote
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 OPENAI_URL = "https://api.openai.com/v1"
@@ -40,6 +41,10 @@ class Settings(BaseSettings):
 
     admin_secret: str = ""  # the admin pages stay closed without a good one
     otel_endpoint: str = ""
+
+    # For a server on the internet: the highest monthly budget a team can have. It
+    # also holds for a team without one. Empty means any budget, or none, is fine.
+    max_team_budget_usd: Decimal | None = Field(default=None, ge=0)
 
     @property
     def database_url(self) -> str:

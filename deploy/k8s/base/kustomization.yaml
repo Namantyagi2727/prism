@@ -1,0 +1,37 @@
+# Everything Prism needs on one server. ../deploy.sh applies it in three steps, by
+# the label prism/step: data, then migrate, then app.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: prism
+
+resources:
+  - namespace.yaml
+  - network.yaml
+  - postgres.yaml
+  - redis.yaml
+  - backup.yaml
+  - migrate.yaml
+  - prism.yaml
+  - prometheus.yaml
+  - entrance.yaml
+
+# A changed file gets a new name, so the pods that read it are replaced.
+configMapGenerator:
+  - name: prism-settings
+    literals:
+      - POSTGRES_HOST=postgres
+      # No team's budget counts for more than this in a month, whatever it says.
+      - MAX_TEAM_BUDGET_USD=5
+    options: {labels: {prism/step: data}}
+  - name: prometheus-files
+    files: [prometheus.yml, alerts.yml]
+    options: {labels: {prism/step: data}}
+  - name: entrance-files
+    files: [Caddyfile]
+    options: {labels: {prism/step: data}}
+  - name: entrance-settings
+    literals:
+      # Where the entrance listens. With a domain name here, such as
+      # prism.example.com, it gets and renews an HTTPS certificate by itself.
+      - PRISM_ADDRESS=:8080
+    options: {labels: {prism/step: data}}
