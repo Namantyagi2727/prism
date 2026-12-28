@@ -21,7 +21,8 @@ built from the public API docs, so it's free and needs no key.
 
 With `--live` it calls the real Claude API. **All 16 checks passed on 2026-12-24**,
 with Claude Haiku 5.5 and Opus 5.6, for about three cents. The provider for other
-OpenAI-format APIs is covered by unit tests only.
+OpenAI-format APIs is covered by unit tests only. None of these checks use Resume,
+which has only run against the stand-in so far.
 
 ## Resume: coming back to a long chat
 
@@ -50,7 +51,7 @@ curl -X PATCH "localhost:8000/admin/keys/<key id>" -H "Authorization: Bearer $AD
 |---|---|---|
 | `off` | Never | |
 | `on_return` | When a cold chat gets a new message | That message waits for the summary. After 30 seconds Prism stops waiting and sends the chat as it was, at full price |
-| `ahead` | As soon as a long chat goes cold | No wait, but it's paid for even if nobody comes back |
+| `ahead` | As soon as a long chat goes cold | Usually no wait, but it's paid for even if nobody comes back. After a restart, or when 200 chats are already planned, the chat is summarised when it returns, as with `on_return` |
 
 Every reply says in `prism_metadata.resume` whether a summary was used. If one was,
 it gives the tokens and cost before and after. If not, it says why, except when the
@@ -69,7 +70,7 @@ Send the header `X-Prism-Resume: off` to skip it for one request.
   the list prices about two hours for a chat of 200,000 tokens and more for a shorter
   one. Prism doesn't offer either yet.
 - **Short chats, local models and most chats with a cheap model.** There's too
-  little to save. If a local model comes first for a request, Prism sends it
+  little to save. Chats under 20,000 tokens are left alone. If a local model comes first for a request, Prism sends it
   everything, even when Claude ends up answering.
 - **Chats with images or files in the old part.** A summary would lose them, so
   they are sent whole.
@@ -81,7 +82,7 @@ The summary model reads the old part of the chat. By default that's Claude Haiku
 5.5, whichever provider the chat itself uses, so check that you're happy for it
 to see the text. `RESUME_SUMMARY_MODEL` changes it, and a local Ollama model works
 if its context is large enough. Summaries are stored in Postgres for 30 days after
-a chat was last used.
+a chat was last used. Revoking a key doesn't delete its summaries.
 
 Claude Code can [shorten its own long chats while they sit idle](https://code.claude.com/docs/en/prompt-caching).
 Resume brings a similar idea to any app that goes through Prism.

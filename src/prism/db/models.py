@@ -156,6 +156,8 @@ class ChatVisit(Base):
     )
     follows: Mapped[str | None] = mapped_column(String, nullable=True)
     messages: Mapped[int] = mapped_column(Integer, nullable=False)
+    # What the summary to go on with covers. Empty if the chat was sent whole.
+    summary: Mapped[str | None] = mapped_column(String, nullable=True)
     provider: Mapped[str] = mapped_column(String, nullable=False)
     real_model: Mapped[str] = mapped_column(String, nullable=False)
     # The provider's token count divided by Prism's rough one.
@@ -179,9 +181,9 @@ class ChatSummary(Base):
     )
     cut: Mapped[int] = mapped_column(Integer, nullable=False)
     text: Mapped[str] = mapped_column(String, nullable=False)
-    # "ready" until a cold chat needs it, then "in use" for good. "refused" if the
-    # provider wouldn't take the shorter chat. "gave up", with no text, if the
-    # summary model can't do this chat.
+    # "ready" until a cold chat needs it, then "in use" for good, in the chats whose
+    # last visit names it. "refused" if the provider wouldn't take the shorter chat.
+    # "gave up", with no text, if the summary model can't do this chat.
     state: Mapped[str] = mapped_column(String, nullable=False, default="ready")
     written_by: Mapped[str] = mapped_column(String, nullable=False)
     cost_usd: Mapped[Decimal | None] = mapped_column(Numeric(16, 10), nullable=True)

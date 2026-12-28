@@ -86,11 +86,11 @@ provider has dropped it from its prompt cache. The code is in
 
 ```mermaid
 flowchart TD
-    In(["A request from a key with Resume on<br/>(personal data already replaced)"]) --> Known{"Seen this chat before?"}
+    In(["A request from a key with Resume on<br/>(emails, phone, card and ID numbers<br/>already replaced, names are not)"]) --> Known{"Seen this chat before?"}
     Known -->|no| Whole(["Send the whole chat"])
     Known -->|yes| Free{"Does a free model come first,<br/>or does the header say off?"}
     Free -->|yes| Whole
-    Free -->|no| Swap["Apply the summary already in use, if there is one"]
+    Free -->|no| Swap["Apply the summary this chat was<br/>last sent with, if there is one"]
     Swap --> Cold{"Longer away than the<br/>provider keeps its cache?"}
     Cold -->|no| Send(["Send it unchanged"])
     Cold -->|yes| Worth{"Long, and at least 30% cheaper,<br/>summary included?"}
@@ -104,7 +104,9 @@ flowchart TD
 - **Recognising a chat.** Apps send the whole history every time, so Prism
   fingerprints each beginning of it: team, model and every message, in order.
   Only an exact match counts. If an earlier message changes, the old summary no
-  longer fits and isn't used.
+  longer fits and isn't used. Another chat, or another branch, can start with the
+  same messages. It only gets the summary once it has gone cold itself, and never
+  one that covers the user's latest message.
 - **Warm or cold.** The lifetimes are in `prices.toml` with their sources: 5
   minutes for Claude. OpenAI's older models can keep a chat for up to 24 hours,
   so Prism waits that long. It adds a minute to be safe. If a provider reports a
@@ -130,16 +132,20 @@ flowchart TD
   then takes all of it. An outage changes nothing: the app gets the error it would
   get without Resume, and the summary stays in use.
 - **What is stored.** Fingerprints, provider, model, counts and times for each
-  request, and the summary with its quotes. The summary holds chat content, with
-  personal data already replaced unless the key turned that off. Both are deleted 30 days after
+  request, and the summary with its quotes. The summary holds chat content.
+  Email addresses, phone and card numbers, IBANs, IP addresses and US ID and licence
+  numbers are replaced where Prism recognises them, unless the key turned that off.
+  Names, postal addresses, birth dates and health details aren't looked for, so they
+  can end up in it. Both are deleted 30 days after
   the chat was last used, by a check that runs every hour. Turning Resume off or
   revoking the key doesn't delete them sooner. The request log keeps its counts and
   costs after that.
 - **What it costs.** A summary has its own line in `request_log`, with
   `purpose = 'summary'`, and counts towards the team's budget.
 - **More than one Prism process.** Two could write the same summary at the same
-  time and pay for it twice. Summaries prepared ahead are planned in memory, so a
-  restart forgets the plan and the chat is summarised when it returns.
+  time and pay for it twice. Summaries prepared ahead are planned in memory, at most
+  200 at a time. A chat beyond that, or one whose plan a restart forgot, is
+  summarised when it returns.
 
 ## Infrastructure Topology
 

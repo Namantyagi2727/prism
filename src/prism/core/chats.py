@@ -107,8 +107,9 @@ class Visit:
     params: Mapping[str, Any]
     marks: list[str]  # marks[i] is the fingerprint of the first i messages
     previous: ChatVisit | None = None
-    in_use: ChatSummary | None = None
-    ready: ChatSummary | None = None
+    in_use: ChatSummary | None = None  # this chat was last sent with it
+    ready: ChatSummary | None = None  # covers more, for when the chat is cold
+    kept: ChatSummary | None = None  # another model got everything just this once
     started: datetime = field(default_factory=lambda: _now())
     cold: bool = False
     refused: bool = False
@@ -129,8 +130,9 @@ class Visit:
 
     def was_cached(self, usage: Usage) -> bool:
         """Whether the provider still had this chat, and not just its opening."""
-        cut = self.in_use.cut if self.in_use else 0
-        if self.previous is None or self.previous.messages < cut:
+        # If it was sent another way last time, a cache read is another branch's.
+        summary = self.in_use.covers if self.in_use else None
+        if self.previous is None or self.previous.summary != summary:
             return False
         sent = self.sent
         before = sent[: len(sent) - (len(self.messages) - self.previous.messages)]
@@ -180,16 +182,15 @@ async def recognise(
             .limit(1)
         )
         summaries = await _stored(db, visit)
-        visit.gave_up = _gave_up(summaries)
-        for summary in summaries:
-            if summary.state == "gave up":
-                continue
-            if summary.state == "refused":
-                visit.refused = True
-            elif summary.state == "in use":
-                visit.in_use, visit.ready = summary, None
-            else:
-                visit.ready = summary
+    visit.gave_up = _gave_up(summaries)
+    visit.refused = any(s.state == "refused" for s in summaries)
+    usable = _usable(summaries, messages)
+    # Other chats can start with the same messages. Until this one is cold, its
+    # provider has it the way it was last sent, and so it stays that way.
+    last = visit.previous.summary if visit.previous else None
+    visit.in_use = next((s for s in usable if s.covers == last), None)
+    if usable and usable[-1] is not visit.in_use:
+        visit.ready = usable[-1]
     if visit.previous:
         _stop_waiting(visit.marks[visit.previous.messages - 1])
     if skip:
@@ -213,6 +214,14 @@ async def _stored(db: AsyncSession, visit: Visit) -> Sequence[ChatSummary]:
         .order_by(ChatSummary.cut)
     )
     return found.all()
+
+
+def _usable(
+    summaries: Sequence[ChatSummary], messages: Sequence[Message]
+) -> list[ChatSummary]:
+    """Those that leave the user's last message in, the shortest part first."""
+    asked = max((i for i, m in enumerate(messages) if m["role"] == "user"), default=-1)
+    return [s for s in summaries if s.state in ("ready", "in use") and s.cut <= asked]
 
 
 def _gave_up(summaries: Sequence[ChatSummary]) -> bool:
@@ -530,6 +539,8 @@ async def remember(visit: Visit, route: Route, usage: Usage, estimated: bool) ->
         # The provider knows better than our clock how long it keeps things.
         away = (visit.started - previous.used_at).total_seconds()
         warm_gap = max(warm_gap, away)
+    go_on_with = visit.in_use or visit.kept
+    summary = go_on_with.covers if go_on_with else None
     follows = previous.fingerprint if previous else None
     if previous and follows == visit.marks[-1]:  # the same request again
         follows = previous.follows
@@ -538,6 +549,7 @@ async def remember(visit: Visit, route: Route, usage: Usage, estimated: bool) ->
         "team_id": visit.team_id,
         "follows": follows,
         "messages": len(visit.messages),
+        "summary": summary,
         "provider": route.provider,
         "real_model": route.model,
         "scale": scale,
@@ -559,7 +571,7 @@ async def remember(visit: Visit, route: Route, usage: Usage, estimated: bool) ->
                     ChatVisit.team_id == visit.team_id,
                     ChatVisit.provider == route.provider,
                     ChatVisit.real_model == route.model,
-                    ChatVisit.messages >= (visit.in_use.cut if visit.in_use else 0),
+                    ChatVisit.summary.is_not_distinct_from(summary),
                     ChatVisit.used_at < visit.started,
                 )
                 .values(used_at=visit.started)
@@ -721,8 +733,12 @@ async def _write_when_cold(visit: Visit) -> None:
         spent = await spent_this_month(db, visit.team_id)
         if budget is not None and spent >= budget:
             return
-        # It may have failed since this chat was last seen.
-        visit.gave_up = _gave_up(await _stored(db, visit))
+        # It may have failed since this chat was last seen, and another branch may
+        # have a summary to build on, as it would when the chat returns.
+        summaries = await _stored(db, visit)
+        visit.gave_up = _gave_up(summaries)
+        if usable := _usable(summaries, visit.messages):
+            visit.in_use = usable[-1]
     job = _plan(visit, Route(previous.provider, previous.real_model))
     if isinstance(job, _Job):
         await asyncio.shield(_start(job))

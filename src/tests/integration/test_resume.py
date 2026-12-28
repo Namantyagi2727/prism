@@ -142,6 +142,14 @@ async def _logs(db: AsyncSession, key: str) -> list[RequestLog]:
     return list(rows)
 
 
+async def _team_id(db: AsyncSession, key: str) -> uuid.UUID:
+    found = await db.scalar(
+        select(ApiKey.team_id).where(ApiKey.key_hash == hash_key(key))
+    )
+    assert found is not None
+    return found
+
+
 async def _key_id(db: AsyncSession, key: str) -> uuid.UUID:
     found = await db.scalar(select(ApiKey.id).where(ApiKey.key_hash == hash_key(key)))
     assert found is not None
@@ -568,6 +576,131 @@ async def test_a_longer_cache_life_is_learned_with_a_shared_system_prompt_too(
     place.wait(minutes=50)
     did = (await place.ask(key, chat))["prism_metadata"]["resume"]
     assert did["why"] == "this chat is still in the provider's cache"
+
+
+# --- when another chat, or another branch, starts the same way ---
+
+
+def _branch(chat: list[Message]) -> list[Message]:
+    """Another way on from the same long opening."""
+    reply: Message = {"role": "assistant", "content": f"Reply {_words()}"}
+    return [*chat, reply, _user("Go on")]
+
+
+async def test_a_new_chat_never_gets_the_summary_of_another_one(
+    place: Place, new_key: NewKey
+) -> None:
+    key = await new_key(resume_mode="on_return")
+    chat = await _returned(place, key)
+    assert (await place.ask(key, chat))["prism_metadata"]["resume"]["applied"] is True
+    # It opens with the same messages, but nobody has asked anything in it yet.
+    other = [*chat[:-3], _user("What was answer 5, word for word?")]
+    did = (await place.ask(key, other))["prism_metadata"]["resume"]
+    assert did == {"applied": False, "why": "this chat is new to Prism"}
+    assert "Answer 5." in _text(place.sent()[-1])
+
+
+async def test_a_busy_branch_stays_whole_when_another_one_is_resumed(
+    place: Place, new_key: NewKey
+) -> None:
+    key = await new_key(resume_mode="on_return")
+    base = _long_chat()
+    quiet, busy = _branch(base), _branch(base)
+    await _go_on(place, key, quiet)
+    for _ in range(4):
+        await _go_on(place, key, busy)
+        place.wait(minutes=3)
+    assert (await _go_on(place, key, quiet))["resume"]["applied"] is True
+    for _ in range(2):
+        place.wait(minutes=1)
+        reply = await place.ask(key, busy)
+        did = reply["prism_metadata"]["resume"]
+        assert did["why"] == "this chat is still in the provider's cache"
+        assert reply["usage"]["prompt_tokens_details"]["cached_tokens"] > 10_000
+        busy += [reply["choices"][0]["message"], _user("And then?")]
+    # The resumed one keeps its summary, and so does the other once it's cold.
+    assert (await _go_on(place, key, quiet))["resume"]["applied"] is True
+    place.wait(hours=3)
+    assert (await _go_on(place, key, busy))["resume"]["applied"] is True
+    assert len(place.sent(HAIKU)) == 1
+
+
+async def test_a_resumed_chat_doesnt_make_the_whole_one_look_warm(
+    place: Place, new_key: NewKey
+) -> None:
+    key = await new_key(resume_mode="on_return")
+    chat = await _returned(place, key)
+    first = chat[:-1]  # what the whole chat's own visit and its answer were
+    for _ in range(3):
+        assert (await _go_on(place, key, chat))["resume"]["applied"] is True
+        place.wait(minutes=1)
+    # Only the short version was read since, so sending it whole costs full price.
+    did = (await place.ask(key, [*first, _user("Another way on")]))["prism_metadata"]
+    assert did["resume"]["applied"] is True
+
+
+async def test_another_branchs_cache_doesnt_teach_a_longer_lifetime(
+    place: Place, new_key: NewKey, db: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Enough for the short version to be cached at all.
+    monkeypatch.setattr(settings, "resume_keep_tokens", 3000)
+    key = await new_key(resume_mode="on_return")
+    base = _long_chat()
+    branch = _branch(base)
+    await place.ask(key, base)
+    await place.ask(key, branch)
+    place.wait(hours=3)
+    # An earlier answer is made again, which puts the short version in the cache.
+    reply = await place.ask(key, base, max_tokens=99)
+    assert reply["prism_metadata"]["resume"]["applied"] is True
+    place.wait(minutes=1)
+    reply = await place.ask(key, branch, max_tokens=99)
+    assert reply["prism_metadata"]["resume"]["applied"] is True
+    assert reply["usage"]["prompt_tokens_details"]["cached_tokens"] > 0
+    mark = resume.fingerprints(str(await _team_id(db, key)), OPUS, branch)[-1]
+    visit = await db.get(ChatVisit, mark)
+    assert visit is not None and visit.warm_gap_s == 0
+
+
+async def test_the_question_is_still_there_when_an_answer_is_made_again(
+    place: Place, new_key: NewKey
+) -> None:
+    key = await new_key(resume_mode="on_return")
+    chat: list[Message] = [
+        {"role": "system", "content": "You help with servers."},
+        _user(f"{_words()} " + "log " * 12_000 + "Why did the import fail?"),
+        {"role": "assistant", "content": "Because of the encoding. " * 80},
+        _user("Thanks. How do I stop it?"),
+    ]
+    await _go_on(place, key, chat)
+    place.wait(hours=3)
+    assert (await _go_on(place, key, chat))["resume"]["messages_summarised"] == 1
+    # Exactly what the summary covers, soon after and again when it's long cold.
+    for pause in ({"minutes": 1}, {"hours": 3}):
+        place.wait(**pause)
+        did = (await place.ask(key, chat[:2]))["prism_metadata"]["resume"]
+        assert did["applied"] is False
+        assert "Why did the import fail?" in _text(place.sent()[-1])
+
+
+async def test_a_branch_prepared_ahead_builds_on_the_summary_there_is(
+    place: Place, new_key: NewKey, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _fast_sleep(place, monkeypatch)
+    key = await new_key(resume_mode="ahead")
+    base = _long_chat()
+    quiet, busy = _branch(base), _branch(base)
+    await _go_on(place, key, quiet)
+    for _ in range(3):
+        await _go_on(place, key, busy)
+        place.wait(minutes=3)
+    await _until(lambda: place.sent(HAIKU) and not chats._writing)
+    busy[-1:] = [_user("Something new"), *_long_chat()[2:]]
+    await place.ask(key, busy)
+    place.wait(hours=3)
+    await _until(lambda: not chats._waiting and not chats._writing)
+    first, second = (_text(body) for body in place.sent(HAIKU))
+    assert resume.SUMMARY_OPENING in second
 
 
 # --- when something goes wrong ---

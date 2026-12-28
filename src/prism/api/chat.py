@@ -326,7 +326,8 @@ async def chat_completions(
                 await chats.refuse(call.visit)
             else:
                 # Nobody has shown that the summary was the problem, so keep it.
-                call.visit.skip, call.visit.in_use = True, None
+                call.visit.kept, call.visit.in_use = call.visit.in_use, None
+                call.visit.skip = True
                 call.visit.why = _WENT_ELSEWHERE
     except RoutingFailed as exc:
         lost = _count_timed_out(call, exc.attempts, messages, params)
