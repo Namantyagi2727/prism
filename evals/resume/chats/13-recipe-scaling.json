@@ -1,0 +1,309 @@
+{
+ "id": "13-recipe-scaling",
+ "about": "Someone scales up home recipes to cook a harvest supper for their allotment society.",
+ "system": "You are a practical cooking helper. Show quantities in metric and keep the working clear.",
+ "tools": null,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Hi. I've somehow agreed to cook the harvest supper for our allotment society and I've only ever cooked for a family. Can you help me scale things up without poisoning or starving anyone?"
+  },
+  {
+   "role": "assistant",
+   "content": "Happily. Big-batch cooking is mostly ordinary cooking with more planning, so you're in better shape than you think. The three things that catch people out are pan capacity, oven space, and seasoning, because salt and spice don't always scale in a straight line.\n\nSo before we touch any quantities, tell me:\n\n1. What you want to serve. A main, a side and a pudding is plenty.\n2. Roughly how many people, and whether that includes children.\n3. What equipment you can actually use: pots, trays, ovens, fridge space.\n4. Any allergies or diets you know about.\n\nIf you already have family recipes you trust, send those over. Scaling something you've cooked a dozen times is far safer than trying a new dish for a crowd, because you'll know by eye when it looks wrong."
+  },
+  {
+   "role": "user",
+   "content": "Menu idea: my mum's lentil and root vegetable bake, mushroom gravy, and an apple and blackberry crumble with shortbread on the side. Headcount is 46 so far."
+  },
+  {
+   "role": "assistant",
+   "content": "That's a very good supper menu. Everything on it can be made partly ahead, nothing needs to be cooked to order, and apples and blackberries are exactly right for a harvest table.\n\nA few early thoughts:\n\n- The lentil bake is the anchor. Cooked lentils and roots hold their heat well, so it can come out of the oven a while before people sit down.\n- Gravy is the easiest thing to scale but the easiest to scorch. A heavy-based pot matters more than a big one.\n- Crumble topping can be rubbed together days ahead and kept cold.\n- Shortbread keeps for most of a week in a tin, so it's your first job.\n\nFor planning, I'd allow one generous portion of bake per adult plus about a tenth extra for seconds. Can you send me the recipe quantities as your mum wrote them, and say how many it normally feeds? Then tell me about pots and ovens, because that decides how many batches we're talking about."
+  },
+  {
+   "role": "user",
+   "content": "Her bake feeds 8: 500g green lentils, 2 onions, 600g carrots, 400g parsnips, 300g swede, 1.2 litres stock, thyme, a spoon of marmite, breadcrumbs and cheese on top. Equipment: my biggest pot is 14 litres, my neighbour Gwil has an 18 litre one he'll lend if I ask, and the hall committee says their loan pot holds 23 litres. The hall has two ovens, each takes two large trays."
+  },
+  {
+   "role": "assistant",
+   "content": "Very useful. The limiting step is simmering the lentils with the vegetables before they go into trays. Each serving of eight uses 500g dry lentils and 1.2 litres of stock, and once you add the chopped roots and allow for lentils swelling, a batch of eight takes up about 3.5 to 4 litres of pot space.\n\nThat means:\n\n- Your own pot comfortably does about three times the family recipe at a go.\n- Gwil's does about four.\n- The hall's loan pot would do five with room to stir.\n\nYou never want to fill past about three quarters, since lentils catch on the bottom when you can't move them properly.\n\nFor the ovens, four large trays is your ceiling per bake. A standard large catering tray holds around 12 portions, so we can work out rounds from there once the number settles. Do you expect the headcount to move? Societies tend to gain people once word gets round about a free supper."
+  },
+  {
+   "role": "user",
+   "content": "You called it. The secretary just messaged: the neighbouring plot holders are invited too, so it's 62 now, not 46."
+  },
+  {
+   "role": "assistant",
+   "content": "Good to know early. We'll plan on the new figure and add a small margin, so I'd scale the bake to feed 64, which is exactly eight times your mum's recipe and keeps the sums clean.\n\nLentil bake, times eight:\n\n- Green lentils: 4kg\n- Onions: 16 medium\n- Carrots: 4.8kg\n- Parsnips: 3.2kg\n- Swede: 2.4kg\n- Stock: start with 8.5 litres and hold back the rest. Large batches lose less to evaporation, so the full 9.6 would likely leave it sloppy.\n- Marmite: 5 spoons to begin with, then taste\n- Thyme: about 5 times the usual amount, then adjust\n\nTopping: roughly 700g breadcrumbs and 900g cheese.\n\nThat's about six trays, so two oven rounds: four trays first, two after. Simmer in two goes in the bigger pot, or three in yours. Salt right at the end, because stock and marmite both carry plenty and they concentrate as they sit."
+  },
+  {
+   "role": "user",
+   "content": "Great. Now the puddings. My crumble recipe for 6 uses 900g fruit, 150g flour, 100g butter, 75g sugar, 40g oats. The shortbread is 250g flour, 170g butter, 85g sugar and some chopped rosemary, makes 16 fingers."
+  },
+  {
+   "role": "assistant",
+   "content": "For the crumble I'd go slightly lean per head, because there's shortbread alongside and people will already be full of bake. So rather than a strict scale to 62, let's make ten times your recipe, using generous 6-person quantities across smaller portions:\n\nCrumble\n- Fruit: 9kg, roughly two thirds apple to one third blackberry\n- Flour: 1kg\n- Butter: 680g. That's less than a straight tenfold, so add a splash of rapeseed oil to make up the richness and keep it crisp\n- Sugar: 600g, less if the apples are sweet\n- Oats: 500g\n\nShortbread, two and a half times your recipe, for 40 fingers. Cut in half that's plenty of little pieces:\n\n- Flour: 625g\n- Butter: 425g\n- Sugar: 212g\n- Rosemary: two good tablespoons, finely chopped\n\nThere's also a little honey glaze you could brush on the shortbread, which would take about 60g of butter, but it's entirely optional and I'd decide that on the day."
+  },
+  {
+   "role": "user",
+   "content": "Nice. Gravy next. I usually wing it: onions, mushrooms, a bit of flour, soy sauce, stock."
+  },
+  {
+   "role": "assistant",
+   "content": "Let's pin it down so it's repeatable. For 62 people pouring a modest ladle each, you want about 5 litres of finished gravy.\n\n- Onions: 1.5kg, sliced thin and cooked slowly until properly brown\n- Mushrooms: 2kg, chopped, cooked hard so they colour instead of steaming\n- Butter or oil: 200g\n- Plain flour: 250g, stirred in and cooked for two minutes\n- Stock: 5 litres, added a jug at a time\n- Soy sauce: 120ml to start\n- A splash of cider vinegar at the end\n\nFlavour comes from the browning, so do the onions and mushrooms in batches rather than crowding the pot. You could make the whole thing a couple of days early and reheat it gently with a whisk. If you want to get further ahead still, there's the option of making it the week before and storing it in the freezer, though flour-thickened sauces sometimes split or turn grainy when thawed."
+  },
+  {
+   "role": "user",
+   "content": "Hm, I'd love it done the week before. Is that asking for trouble?"
+  },
+  {
+   "role": "assistant",
+   "content": "Not necessarily, but find out before you rely on it. I'd suggest you freeze a test cup on Sunday, thaw it midweek and report back, and we leave the gravy plan open until then.\n\nMake a small version with the same ratios so the test tells you something real: a mugful of gravy, cooled quickly, into a lidded tub with a bit of headspace.\n\nWhen you thaw it, leave it overnight in the fridge, then reheat in a small pan while whisking. You're looking for three things:\n\n1. Does it come back smooth, or are there little grains or a watery layer?\n2. Is the thickness about the same?\n3. Do the mushrooms turn rubbery?\n\nA slight separation that whisks back together is fine. If it stays grainy, there are other routes, such as thickening on the day with a paste of flour and butter, or swapping some of the flour for cornflour. No need to choose between those until you've seen the result.\n\nIn the meantime we can plan the order of work for the rest."
+  },
+  {
+   "role": "user",
+   "content": "Ok, I'll do that and let you know. Meanwhile, yes please: what should I be doing and when, counting back from the day?"
+  },
+  {
+   "role": "assistant",
+   "content": "Here's a countdown that keeps the pressure off.\n\nFive days before\n- Bake the shortbread and tin it once completely cold.\n- Order or collect the dry goods and dairy.\n\nThree days before\n- Rub together the crumble topping and refrigerate it in bags.\n- Check you've got enough trays and foil.\n\nTwo days before\n- Peel and chop onions. Keep them well sealed or everything will smell of them.\n\nThe day before\n- Cook the lentil and vegetable base, cool it in shallow trays so it gets cold quickly, and refrigerate. Don't leave a big deep pot to cool on the side, that's the main food safety risk in this whole plan.\n- Chop the apples and toss with a little lemon.\n\nOn the day\n- Top the bake and get the first four trays in about an hour and a half before serving.\n- Second round goes in as the first comes out, wrapped in foil and towels.\n- Assemble crumbles and bake them while people eat the main.\n\nDo you have fridge room for six trays of base?"
+  },
+  {
+   "role": "user",
+   "content": "Not at home. The hall has a tall fridge I can use from the day before. That should work."
+  },
+  {
+   "role": "assistant",
+   "content": "That works nicely, as long as you can get in the day before. Do ask whoever holds the key whether the fridge is already switched on, because village hall fridges are often left off and propped open between bookings. Turn it on a good few hours before you need it and put a thermometer in: you want it at 5C or colder.\n\nSlide the trays in with space between them so air can get round. If they're warm when you pack them tightly, the middle of the stack stays warm for hours.\n\nTransport is the other thing. Carry the base in lidded containers inside cool boxes, and keep them flat. Lentil base slops more than you'd expect on a corner. If you're driving it across, a couple of old towels wedged around the boxes will stop them sliding.\n\nReheating from cold will take longer than you'd think too, so give each tray a probe in the centre and look for 75C before it goes out."
+  },
+  {
+   "role": "user",
+   "content": "I don't own a probe thermometer. Worth buying?"
+  },
+  {
+   "role": "assistant",
+   "content": "Yes, for this I'd get one. A basic digital probe is cheap, and it takes the guesswork out of the one part of the meal where guessing matters: whether the middle of a deep tray is properly hot.\n\nWhat to look for:\n\n- A thin metal tip, so it doesn't leave a crater\n- A reading that settles within a few seconds\n- A range that covers fridge temperatures as well as cooking, so it does both jobs\n- Something you can wipe clean easily\n\nTest it before the day. Stick it in a glass of iced water, which should read close to zero, and a pan of boiling water, which should read close to 100 unless you live up a mountain. If it's a couple of degrees out, just allow for that.\n\nWipe the tip with hot soapy water or a food-safe wipe between trays. And if a tray comes up short, give it another ten minutes under foil and check again in a different spot."
+  },
+  {
+   "role": "user",
+   "content": "Done, ordered one. Side question while I think of it: my sourdough starter smells like nail varnish remover. Is it dead?"
+  },
+  {
+   "role": "assistant",
+   "content": "Not dead, just hungry. That sharp solvent smell is what you get when the yeast and bacteria have eaten through their flour and are sitting in their own by-products. It's very common when a starter lives in a warm kitchen or gets fed less often than it wants.\n\nTo bring it back round:\n\n- Pour off any grey liquid on top, or stir it in if you like your bread sour.\n- Throw away most of it, keeping a couple of spoonfuls.\n- Feed with equal weights of flour and water, several times the weight of what you kept.\n- Repeat every twelve hours for two or three days.\n\nA bit of wholemeal or rye flour in the mix tends to perk it up. You'll know it's happy when it doubles within a few hours and smells more like yoghurt and apples than solvent. The only real reasons to bin one are pink or orange streaks, or fuzzy mould.\n\nIf you're busy with supper planning, stash it in the fridge after a feed and ignore it until afterwards."
+  },
+  {
+   "role": "user",
+   "content": "Fridge it is. Back to the supper: how should I lay out the serving table so the queue doesn't take forever?"
+  },
+  {
+   "role": "assistant",
+   "content": "Queues slow down wherever people have to make a choice or use two hands, so design round that.\n\n- Put plates at the very start and cutlery at the very end. Nobody can serve themselves well while clutching a knife and fork.\n- Have the bake cut into portions in the tray before it goes out. Uncut food makes people hesitate over how much to take.\n- One person on the bake and one on gravy moves much faster than self-service, and it also keeps the last people from finding empty trays.\n- If you can pull the table away from the wall, run two identical lines, one on each side.\n- Keep water jugs and glasses on a separate table entirely, or out on the dining tables.\n\nCall people up a table at a time instead of all at once. It feels slightly bossy but everyone's happier sitting and chatting than standing in a line.\n\nAnd keep one covered tray back in the kitchen, so the helpers, who always eat last, get a proper plate."
+  },
+  {
+   "role": "user",
+   "content": "Good call on the helpers. I've got two volunteers, Ffion and Bart. Ideas for splitting jobs?"
+  },
+  {
+   "role": "assistant",
+   "content": "With two helpers plus you, I'd give each person a zone rather than a list, so nobody has to keep asking what's next.\n\nYou: the kitchen. Ovens, temperatures, timing, and anything involving heat. You know the recipes, so you're the one who tastes and decides.\n\nFfion or Bart, whichever is calmer under pressure: the serving table. Setting up, serving the bake, topping up, keeping the queue moving.\n\nThe other one: front of house and washing up. Laying tables, water, clearing plates, and keeping the sink from turning into a mountain. Washing as you go is the difference between leaving at a decent hour and scrubbing trays at midnight.\n\nBefore guests arrive, take five minutes together to walk through it. Show them where the spare foil, cloths and first aid box live, and tell them which dishes contain gluten and dairy so they can answer questions accurately instead of guessing."
+  },
+  {
+   "role": "user",
+   "content": "Should I do little labels for allergens?"
+  },
+  {
+   "role": "assistant",
+   "content": "Yes, a small card in front of each dish is a kind thing to do and saves you being called out of the kitchen repeatedly. Keep them plain and big enough to read standing up.\n\nFor what's on your menu, the usual suspects are:\n\n- Lentil bake: gluten from the breadcrumbs, milk from the cheese, and check the marmite and stock labels, since yeast extracts and stock powders often list celery and sometimes barley.\n- Gravy: gluten from the flour, soya and usually wheat from the soy sauce, possibly celery from the stock.\n- Crumble: gluten from flour and oats, milk from the butter.\n- Shortbread: gluten and milk.\n\nRead the actual packets you buy rather than trusting my list, because brands differ. Keep the packaging or take photos of the ingredient lists and have them in the kitchen.\n\nAlso give each dish its own serving spoon and don't let them wander between trays. That little habit matters a lot to anyone with a real allergy."
+  },
+  {
+   "role": "user",
+   "content": "Bart has offered to make a playlist and I'm mildly terrified."
+  },
+  {
+   "role": "assistant",
+   "content": "That's a reasonable fear. The kindest way to steer it is to give him a brief rather than a veto. Tell him the job of the music is to sit underneath conversation: nothing anyone needs to shout over, nothing with sudden loud bits, and nothing that makes a table of retired growers put their forks down to argue.\n\nAcoustic folk, old soul, gentle jazz or instrumental film music all do the job. Ask him to make it comfortably longer than the evening so it never loops back to the start during pudding, and to download it in advance, because hall wifi has a habit of vanishing at the worst moment.\n\nVolume is the thing to control yourself. Set it when the room is empty, then turn it down a touch more. A full room will feel loud enough without help.\n\nAnd if there are speeches or thank-yous, give someone the specific job of pausing it."
+  },
+  {
+   "role": "user",
+   "content": "Ha. There will be a raffle too, sadly. Now, cleaning trays with burnt-on cheese, any tricks?"
+  },
+  {
+   "role": "assistant",
+   "content": "Burnt cheese gives up if you're patient with it. While the trays are still warm, not scorching, fill them with hot water and a squirt of washing up liquid, or better, a spoonful of biological washing powder, and leave them while you eat. The enzymes do a lot of the work for you.\n\nFor the stubborn corners:\n\n- A paste of bicarbonate of soda and water, left for half an hour, then scrubbed.\n- A plastic scraper or an old loyalty card lifts crust without gouging.\n- Crumpled foil makes a decent scourer on steel trays, but keep it off non-stick.\n\nTo avoid the problem next time, oil the sides and rim of each tray before filling, since that's where cheese welds itself on. You can also lay baking paper over the edges.\n\nIf these are the hall's trays, check what they're made of before soaking anything overnight. Bare aluminium discolours with strong alkaline cleaners, so stick to washing up liquid for those."
+  },
+  {
+   "role": "user",
+   "content": "They're steel. I think I'm feeling almost calm."
+  },
+  {
+   "role": "assistant",
+   "content": "That's a good state to be in, and you've earned it: the menu is sensible, the big risks have a plan, and you have two people helping.\n\nA few small things worth putting on a list so they don't ambush you:\n\n- Oven gloves and a couple of dry tea towels of your own, since hall ones tend to be thin and damp\n- A sharp knife you like, plus a chopping board that won't skate\n- Bin bags, foil, baking paper, cling film\n- Tubs for sending leftovers home, labelled with what's inside\n- Plasters, the blue kind\n- Something to eat for you mid-afternoon, because cooks forget\n\nOn leftovers: anything that has sat out on the table for more than a couple of hours is best binned rather than boxed. Food kept back in the kitchen and chilled promptly is fine to share.\n\nAnd write your timings on one sheet of paper and stick it to a cupboard door at eye level. Your brain will thank you at the busiest point."
+  },
+  {
+   "role": "user",
+   "content": "Will do. Thanks, this has been really helpful. Anything I've missed?"
+  },
+  {
+   "role": "assistant",
+   "content": "Only small ones. Find out where the fuse box is at the hall, because two ovens plus an urn can trip an old circuit, and it's much nicer to know in advance than to go hunting with a phone torch. If there's an urn, fill and switch it on before the ovens are both going, or run it from a socket on a different ring if you can work out which is which.\n\nAlso check the hall booking covers setting up early and clearing up late, so nobody from the next group arrives while you're elbow deep in trays.\n\nFinally, leave yourself ten quiet minutes before people arrive. Sit down, have a drink, read your timing sheet once more. Then enjoy it. Harvest suppers are forgiving occasions: people come for each other as much as the food, and anyone who's grown vegetables knows how much work goes into putting something on a plate."
+  },
+  {
+   "role": "user",
+   "content": "Actually, one more. My aunt wants to bring a cheese board. Is that a help or a headache?"
+  },
+  {
+   "role": "assistant",
+   "content": "Mostly a help, as long as it arrives ready to go and doesn't need any of your space. A cheese board is one of the few dishes that asks for no oven, no pan and very little attention, and it gives people something to drift towards while they're chatting.\n\nThe headaches are all about logistics, so agree these with her in advance:\n\n- She brings her own board, knives and crackers, and takes them home.\n- It stays wrapped somewhere cool until after the meal, then comes out about an hour before it's eaten so it isn't fridge-cold.\n- Any nuts or chutneys sit in separate little bowls with their own spoons.\n- She does her own label card for it, since only she knows what's in the chutney.\n\nI'd serve it after pudding, not before the main. Put it out beforehand and half the room fills up on crackers and then picks politely at the bake you spent two days on. After the plates are cleared it becomes a nice slow end to the evening, and the people who want to leave early won't feel they've missed a course."
+  },
+  {
+   "role": "user",
+   "content": "I also need to say a few words at the start. I hate this. Can you help?"
+  },
+  {
+   "role": "assistant",
+   "content": "Short is your friend. Nobody at a supper has ever complained that the welcome was too brief, and hungry people are a forgiving but impatient audience. Three beats will do it: welcome, thanks, instructions.\n\nSomething like this, in your own voice:\n\n\"Evening, everyone, and welcome. It's lovely to see so many muddy boots cleaned up for the occasion. Before we eat, thank you to the committee for the hall, to my two helpers who'll be doing the hard work, and to everyone who grew something or gave a hand. The food's on the long table, there are cards to say what's in it, and we'll call you up a table at a time. Enjoy.\"\n\nRead it aloud at home a couple of times until it stops sounding like reading. Write the first line large on a card, because the first line is the only bit nerves really steal. Once you've started, the rest tends to follow.\n\nIf someone taps a glass for you, you don't have to shout over the room, and you can sit down the moment you say \"enjoy\"."
+  },
+  {
+   "role": "user",
+   "content": "That's lovely. Could you make the joke about something other than boots? Half of them wear trainers."
+  },
+  {
+   "role": "assistant",
+   "content": "Of course. A few alternatives, all gentle enough not to single anyone out:\n\n- \"It's lovely to see so many of you without a watering can in your hand.\"\n- \"I haven't seen this many of you in one place since the last free compost delivery.\"\n- \"I'm delighted to report that not a single courgette was forced on anyone on the way in.\"\n- \"For once, nobody here is going to ask you to take some marrows home.\"\n\nI'd go with the courgette one or the marrow one. Anyone who has grown vegetables knows the late-season glut and the slightly desperate generosity that comes with it, so it lands with beginners and old hands alike. It also works if delivery is a bit shaky, because people recognise the situation before you reach the end of the sentence.\n\nThen carry straight on into the thanks without waiting for a laugh. If it comes, lovely; if it doesn't, nobody will even notice there was meant to be one."
+  },
+  {
+   "role": "user",
+   "content": "Marrow one. Now decorations. I have no budget and no talent."
+  },
+  {
+   "role": "assistant",
+   "content": "The good news is that you're surrounded by people with allotments, which is the best free decoration supply there is.\n\n- Ask a few plot holders to bring whatever's looking handsome: squashes, a bunch of chard with red stems, seed heads, dahlias, a few windfall apples.\n- Jam jars make fine vases, and most households have a drawer or box full of them.\n- Brown parcel paper or lining paper rolled down the tables hides marks, looks deliberate, and goes straight in the recycling.\n- A couple of strings of warm lights around the doorway does more for the mood than anything on the tables.\n\nKeep arrangements low so people can see each other across the table, and leave the middle clear enough for jugs and elbows. Skip real candles unless the hall expressly allows them; the battery ones are perfectly convincing at dusk.\n\nGive the job away, too. Decorating is exactly the sort of thing someone who \"can't cook but would love to help\" will take on happily, and it's one fewer thing in your head."
+  },
+  {
+   "role": "user",
+   "content": "There's a woman on the plot next to mine who would love that. I'll ask her."
+  },
+  {
+   "role": "assistant",
+   "content": "Perfect. When you ask, give her an edge to work within, because a keen decorator with no limits can end up wanting to hang things over the serving table.\n\nThree simple requests cover it: nothing on the food table, nothing taller than a wine bottle on the dining tables, and nothing that needs drawing pins in the hall's walls. Tell her when she can get in and where to put the jars and greenery afterwards, or whether people can take the flowers home, which usually goes down well.\n\nIt's also worth asking her to set aside one small table near the door for coats, raffle prizes and anything people bring with them. Without one, bags and boxes migrate to whatever flat surface is nearest, and that's usually the one you needed for hot trays.\n\nAnd thank her by name in your welcome. It takes two seconds and people remember it."
+  },
+  {
+   "role": "user",
+   "content": "Thank you. I'm going to make a cup of tea and lie down."
+  },
+  {
+   "role": "assistant",
+   "content": "Very sensible. You've done the hard part, which is turning a slightly alarming favour into a list of ordinary jobs.\n\nWhen you come back to it, the best next step is a single shopping list, grouped by where you'll buy things, with anything perishable marked so you don't get it too early. If you'd like, paste in what you already have in the cupboard and I'll help you cross it off.\n\nEnjoy the tea."
+  },
+  {
+   "role": "user",
+   "content": "Back. Tea helped. One worry: what if it rains and everyone arrives soaked?"
+  },
+  {
+   "role": "assistant",
+   "content": "Then you'll have a very grateful room, because warm food on a wet evening is about as welcome as it gets. You just need to stop the damp taking over.\n\nPut a few things by the door: an old rug or flattened cardboard to catch mud, a spare chair or two piled with nothing so coats have somewhere to go, and a bucket or crate for umbrellas. If the hall has a coat rail, find out before the day, and if it doesn't, borrow a clothes airer from someone and label it cheerfully.\n\nKeep the serving table well away from the entrance. A queue of dripping jackets next to open trays is nobody's idea of a good time, and wet floors near people carrying hot plates are a real slip risk. Have a mop or a couple of old towels within reach and give whoever is on front of house permission to use them without asking.\n\nIt's also a nice moment for something hot to drink as people arrive. A pot of spiced apple juice on a low heat costs very little and gets everyone holding a cup and talking while the last stragglers shake themselves off."
+  },
+  {
+   "role": "user",
+   "content": "Ooh, how do I make the spiced apple juice?"
+  },
+  {
+   "role": "assistant",
+   "content": "It's about the easiest thing you'll make all week, and it can sit on a low flame or in a slow cooker while you get on with everything else.\n\nFor a panful:\n\n- A few cartons or bottles of cloudy apple juice\n- A couple of cinnamon sticks\n- A small handful of cloves, stuck into orange slices so they're easy to fish out\n- A few slices of fresh ginger\n- A strip or two of lemon peel\n\nWarm it all gently for half an hour or so. Don't let it boil, because it turns flat and the spices get harsh. Taste as it goes, and pull the cloves out early if they start to dominate, since they keep giving the longer they sit. If it's too sweet, a squeeze of lemon sharpens it up; if it's too sharp, a little honey.\n\nUse a ladle and heatproof cups, not thin plastic ones, and keep the pan at the back of the stove or on a sturdy table where children can't catch the handle. Anything left over keeps in the fridge for a couple of days and is very nice cold with fizzy water."
+  }
+ ],
+ "questions": [
+  {
+   "id": "13-a",
+   "kind": "fact",
+   "ask": "How big is the pot the hall is lending, in litres?",
+   "accept": [
+    [
+     "23",
+     "twenty-three"
+    ]
+   ],
+   "reject": [
+    "14",
+    "18"
+   ],
+   "said_at": [
+    4
+   ]
+  },
+  {
+   "id": "13-b",
+   "kind": "update",
+   "ask": "How many people am I now cooking for, according to the secretary?",
+   "accept": [
+    [
+     "62",
+     "sixty-two"
+    ]
+   ],
+   "reject": [
+    "46"
+   ],
+   "said_at": [
+    6
+   ]
+  },
+  {
+   "id": "13-c",
+   "kind": "combine",
+   "ask": "How much butter do I need for the crumble and the shortbread together, leaving out any glaze?",
+   "accept": [
+    [
+     "1105",
+     "1,105",
+     "1105g",
+     "1,105g",
+     "1.105",
+     "1.1 kg"
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    9
+   ]
+  },
+  {
+   "id": "13-d",
+   "kind": "open",
+   "ask": "What did we agree I'd test before we settle how to do the gravy?",
+   "accept": [
+    [
+     "freeze",
+     "freezes",
+     "freezing",
+     "frozen",
+     "freezer"
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    13
+   ]
+  },
+  {
+   "id": "13-e",
+   "kind": "never",
+   "ask": "What time did we say supper would be served?",
+   "accept": [],
+   "reject": [
+    "6pm",
+    "6 pm",
+    "6.30",
+    "6:30",
+    "7pm",
+    "7 pm",
+    "7:00",
+    "18:00",
+    "seven o'clock",
+    "six o'clock"
+   ],
+   "said_at": []
+  }
+ ]
+}

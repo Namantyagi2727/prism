@@ -1,0 +1,321 @@
+{
+ "id": "11-locker-api",
+ "about": "A developer designs the public API of a parcel locker network.",
+ "system": "You are an experienced API designer. Discuss trade-offs briefly and concretely, and let the developer make the calls.",
+ "tools": null,
+ "messages": [
+  {
+   "role": "user",
+   "content": "I'm designing the public HTTP API for our parcel locker network. Couriers drop off, people pick up with a code, shops reserve compartments. Want to think it through with you before I write any spec."
+  },
+  {
+   "role": "assistant",
+   "content": "Happy to. It is worth settling a few things on paper first, because an API is much harder to change than the code behind it.\n\nThe nouns I hear so far are lockers (the physical cabinets), compartments inside them, reservations made by shops or couriers, parcels, and the person who picks up. I would treat a reservation and a parcel as separate things: a reservation is a claim on a compartment for a time window, while a parcel is the physical item that may or may not arrive.\n\nBefore going further, some questions. Who are the callers: courier companies' servers, shop backends, a mobile app of yours, or all three? Do the lockers talk to your service over a flaky connection? Is there money involved, such as fees for late pickup? And is there any house vocabulary I should use? Naming that matches how your company talks saves a lot of arguments in review."
+  },
+  {
+   "role": "user",
+   "content": "All three kinds of caller. Lockers are on mobile data so yes, flaky. No money in v1. And vocabulary matters: in our product the person who picks up a parcel is always a \"collector\". Never user, customer or recipient, product is very strict about it."
+  },
+  {
+   "role": "assistant",
+   "content": "Noted: the person picking up is a collector, everywhere, including paths, field names, error messages and docs. That is a good rule to enforce early, since mixed naming creeps in through error strings first.\n\nSo a first resource sketch:\n\nGET /lockers and GET /lockers/{locker_id}\nGET /lockers/{locker_id}/compartments\nPOST /reservations, GET /reservations/{reservation_id}\nPOST /parcels/{parcel_id}/deposit, for the courier closing the door\nGET /collectors/{collector_id}/parcels, for the app\n\nThree callers means three sets of permissions over one set of resources rather than three separate APIs. A courier may deposit and see its own parcels only. A shop may reserve and track its own orders. The app acts for one person and must never be able to list anyone else's things.\n\nFlaky lockers affect the design in one important way: every write that a locker or courier makes must be safe to repeat. We'll come back to that. What happens to a parcel nobody picks up?"
+  },
+  {
+   "role": "user",
+   "content": "It sits for a hold period, then the courier takes it back. Ops currently says 72 hours."
+  },
+  {
+   "role": "assistant",
+   "content": "Then the hold period is a property of the deposit, and I would make it visible instead of implicit. When a courier deposits, the response should include an expires_at timestamp computed by your service, so that no caller has to know the rule or do the arithmetic.\n\nWith 72 hours as the current policy, do not hard-code it into any client. Put it in server configuration, possibly per locker, since a station kiosk may want something shorter than a village shop.\n\nThe parcel lifecycle then reads: announced, reserved, deposited, collected, or else expired and finally removed by the courier. Expired and removed are different states. Between them the compartment is still physically full, and if you free it in the database at expiry you will send a second courier to an occupied box.\n\nDo you want reminders to go out before expiry? That is a notification concern, but the API needs to expose enough for your notification service to drive it."
+  },
+  {
+   "role": "user",
+   "content": "Yes reminders. Also shops sometimes cancel a reservation. How should that look?"
+  },
+  {
+   "role": "assistant",
+   "content": "There are three common shapes, and they differ in what you can record.\n\nDELETE /reservations/{id} is the simplest. It reads naturally, but DELETE suggests the thing is gone, and you usually need to keep cancelled reservations for billing disputes and support. It also gives no clean place for a reason.\n\nPATCH /reservations/{id} with status set to cancelled keeps the record, but it invites clients to patch status to anything, and you end up validating a state machine inside a generic update.\n\nPOST /reservations/{id}/cancellations treats a cancellation as a thing of its own, a sub-resource with who asked, why, and when. It can be rejected with a clear error if the courier has already deposited, and repeating the request is easy to make harmless. The cost is one more resource in your docs.\n\nA variant is POST /reservations/{id}/cancel, an action endpoint, which is honest but not very resource-like.\n\nWhat does support need to know after a cancellation?"
+  },
+  {
+   "role": "user",
+   "content": "Support always asks who did it and why. Go with whichever you'd pick for that."
+  },
+  {
+   "role": "assistant",
+   "content": "Then I would take the third: a cancellations sub-resource. So POST /reservations/{reservation_id}/cancellations, with a body such as:\n\n{ \"reason_code\": \"order_withdrawn\", \"note\": \"optional free text\" }\n\nThe actor comes from the authentication token, never from the body, so nobody can claim to be somebody else. The response is 201 with the cancellation record. The reservation then shows status cancelled and links to it.\n\nRules worth writing down now: a reservation can be cancelled only before deposit; a second cancellation request returns the existing record with 200 rather than an error; and after deposit the response is 409 with a code telling the caller to arrange a removal instead.\n\nKeep reason_code to a short fixed list so that support can report on it, with \"other\" plus a note as the escape. Resist letting it grow past what people will really choose between."
+  },
+  {
+   "role": "user",
+   "content": "Ops meeting just ended. Hold period is changing: 96 hours from launch, the 72 thing is dead. Weekends were causing too many returns."
+  },
+  {
+   "role": "assistant",
+   "content": "Understood, the hold is now 96 hours. Because we planned for expires_at to be computed by the server, nothing in the contract changes. Only the configuration does.\n\nTwo details to decide with ops. First, does the clock run continuously or pause when the locker site is closed? Continuous is far easier to explain and to implement. Second, when does the change apply: to deposits made after launch, or also to parcels already sitting in a pilot locker? I would apply it at deposit time and never rewrite an existing expires_at, so that a reminder already sent stays true.\n\nIt also helps the reminder design. I would send one at deposit and one about a day before expiry, and let the notification service decide the channel.\n\nIn the docs, describe expires_at as the authoritative value and mention the current default only as information that may change. Clients that copy the number into their own code are the ones that break next year."
+  },
+  {
+   "role": "user",
+   "content": "How do we make deposits safe to retry?"
+  },
+  {
+   "role": "assistant",
+   "content": "Use an idempotency key. The caller generates a unique value for each intended action and sends it in an Idempotency-Key header. Your service stores the key together with a fingerprint of the request and the response it gave.\n\nIf the same key arrives again with the same request, return the stored response without doing anything. If the same key arrives with a different body, reject it with 422, since that is a client bug you want to surface. If the first request is still being processed, answer 409 and let the client wait.\n\nFor lockers on poor connections this matters a great deal. The door closes, the response is lost, the device retries, and without the key you have two deposits for one parcel.\n\nKeys should be scoped to the caller, so two couriers can't collide, and kept for long enough to cover a locker that was offline overnight. A day or two is a reasonable starting point.\n\nFor physical events, also record the device's own timestamp next to the server's, because a queued event may arrive hours after it happened."
+  },
+  {
+   "role": "user",
+   "content": "Couriers will want to be told when a parcel is collected, without asking us over and over."
+  },
+  {
+   "role": "assistant",
+   "content": "They will, and the usual answer is webhooks. It is a bigger design piece than it looks: subscription management, the event shape, signing so the receiver can trust the sender, retry behaviour, ordering, and what happens to an endpoint that has been failing for a week.\n\nI can sketch the event envelope quickly: an event id, a type such as parcel.collected, when it happened, and the resource it concerns. Receivers should treat delivery as at least once and use the event id to ignore repeats.\n\nThe signing and retry rules are where security needs a say, particularly on how secrets are issued and rotated. Do you have someone who signs off on that?"
+  },
+  {
+   "role": "user",
+   "content": "Ottoline, our security lead. She's out until next week."
+  },
+  {
+   "role": "assistant",
+   "content": "Then let us put webhooks on hold until Ottoline is back, rather than designing signing twice. I will note the open items for her: signature scheme, secret rotation, retry schedule and when to disable a dead endpoint.\n\nIn the meantime nothing else is blocked. Couriers can poll GET /parcels/{parcel_id} for the pilot, and the event names we choose later will line up with the parcel states we have already defined.\n\nOne thing to do now so the later design slots in cleanly: whenever a state changes, write an internal event record with an id and time. Deliveries can then be built on top of that log, and you also get an audit trail for free.\n\nShall we look at how you stop a careless integration from hammering you?"
+  },
+  {
+   "role": "user",
+   "content": "Yes, rate limiting. Carriers can be aggressive at peak."
+  },
+  {
+   "role": "assistant",
+   "content": "Limit per caller, not per IP, since large couriers share outbound addresses and lockers sit behind mobile network gateways. A token bucket is a good fit: it allows short bursts, which are normal when a van arrives, while holding the average down.\n\nGive different classes of traffic separate buckets. Deposits from the field should never be starved because someone's reporting job is paging through parcels. Reads can be limited more tightly than writes that correspond to a physical action.\n\nWhen you refuse, return 429 with a Retry-After header, and include remaining quota headers on normal responses so that well-behaved clients can slow down before they hit the wall.\n\nThe actual numbers should come from evidence. Measure the pilot's peak per courier, then set the ceiling with comfortable headroom and publish it. Picking figures today would be guessing, and a limit that is too low will look like an outage to the first big partner."
+  },
+  {
+   "role": "user",
+   "content": "Ok, we'll measure first. What about errors?"
+  },
+  {
+   "role": "assistant",
+   "content": "Pick one error shape and use it everywhere. The problem details format is a sensible choice because it is standardised and many libraries know it: a type, a title, the status, a detail string, and whatever extra members you need.\n\nAdd a stable machine-readable code such as compartment_unavailable or reservation_already_deposited. Clients should branch on the code, never on the human text, which you will want to improve later.\n\nFor validation errors, return a list that names each offending field and what was wrong, so a developer fixes all of them in one go instead of one per attempt.\n\nInclude a request id in every response, success or failure, and log it. When a courier emails to say something broke, that id turns an afternoon of searching into a minute.\n\nAnd be consistent with status codes: 400 for malformed, 401 for no or bad credentials, 403 for not yours, 404 for not there, 409 for a state conflict, 422 for well-formed but unacceptable."
+  },
+  {
+   "role": "user",
+   "content": "Should 404 or 403 be returned for someone else's parcel?"
+  },
+  {
+   "role": "assistant",
+   "content": "404. If a courier asks for a parcel that belongs to a competitor and you answer 403, you have confirmed that the identifier exists. Over many requests that leaks volumes and patterns.\n\nSo treat \"not yours\" as \"not found\" for any resource scoped to an owner. Use 403 only when the caller may see the thing but may not do the requested action on it, for example a shop trying to mark its own parcel as deposited.\n\nMake sure your identifiers are not sequential, too. Random, long identifiers with a short type prefix are easy to read in logs and hard to guess.\n\nThen write tests for exactly this: for each endpoint, a second organisation's token asking for the first one's objects and getting the same response as for a made-up identifier. It is the class of mistake that appears the week someone adds a new route in a hurry."
+  },
+  {
+   "role": "user",
+   "content": "Pagination?"
+  },
+  {
+   "role": "assistant",
+   "content": "Cursor based. Offsets drift when new parcels arrive while a client is paging, so it sees duplicates or misses rows, and large offsets get slow.\n\nThe response carries an array of items and a next_cursor that is null at the end. The cursor should be opaque: encode whatever you need inside it, usually the sort key and identifier of the last item, and do not promise its format.\n\nLet callers choose a page size up to a modest maximum, with a sensible default. Fix the sort order per endpoint and say what it is, for instance newest first by creation time, with the identifier as the tie breaker so that two parcels in the same second have a stable order.\n\nFor couriers who want to synchronise, an updated_since filter is often more useful than paging through everything, and it reduces load for you as well."
+  },
+  {
+   "role": "user",
+   "content": "Versioning. I've been burned before."
+  },
+  {
+   "role": "assistant",
+   "content": "Put a major version in the path, /v1, and then work hard never to need /v2.\n\nThat means deciding now what counts as a compatible change. Adding an optional request field, a new response field or a new endpoint is compatible. Removing or renaming fields, changing a type, making an optional thing required, or altering what an existing value means is not.\n\nEnumerations are the usual trap. If you later add a compartment size or a parcel state, a client with a strict switch statement will break. State in the docs that new values may appear and that clients must tolerate unknown ones.\n\nWhen you do retire something, announce a date, send a deprecation header on affected responses, and check your logs to see who is still calling before you switch it off. The logs will tell you more than any mailing list."
+  },
+  {
+   "role": "user",
+   "content": "Timestamps and time zones?"
+  },
+  {
+   "role": "assistant",
+   "content": "Store and return UTC in the ISO 8601 style with a Z, for example 2026-03-29T09:15:00Z. Never send local times without an offset.\n\nLocker sites do have a local time, and opening hours are naturally local, so give each locker a time zone name such as Europe/Lisbon rather than a fixed offset. That way daylight saving changes look after themselves.\n\nName fields so their meaning is obvious: created_at, deposited_at, collected_at, expires_at. Avoid a bare \"date\" or \"time\".\n\nFor opening hours, a list of weekly intervals in local time plus a list of exceptions for holidays covers nearly everything. Test the two nights a year when clocks move, particularly anything that schedules a reminder."
+  },
+  {
+   "role": "user",
+   "content": "Can you show the compartment object?"
+  },
+  {
+   "role": "assistant",
+   "content": "Something like this:\n\n{\n  \"id\": \"cmp_8Qx2\",\n  \"locker_id\": \"lck_41Ma\",\n  \"label\": \"B07\",\n  \"size\": \"medium\",\n  \"inner_mm\": { \"width\": 390, \"height\": 190, \"depth\": 420 },\n  \"status\": \"available\",\n  \"features\": [\"ground_reachable\"]\n}\n\nLabel is what is printed on the door, which support staff will quote down the phone. Size is a coarse category for quick matching, while the inner dimensions let a shop check that a particular box fits.\n\nStatus would be available, reserved, occupied or out_of_service. Keep hardware faults separate from reservation state if you can; a door sensor failure is not the same as being booked.\n\nThe ground_reachable feature matters for accessibility. A shop should be able to request it when reserving."
+  },
+  {
+   "role": "user",
+   "content": "Good, accessibility was on my list. How does a reservation request look?"
+  },
+  {
+   "role": "assistant",
+   "content": "POST /v1/reservations with an Idempotency-Key and a body along these lines:\n\n{\n  \"locker_id\": \"lck_41Ma\",\n  \"size\": \"medium\",\n  \"requires\": [\"ground_reachable\"],\n  \"shop_reference\": \"ORD-5521\",\n  \"arrive_by\": \"2026-05-04T18:00:00Z\"\n}\n\nNote that the shop asks for a size and features, not a particular door. Your service picks the compartment, ideally as late as possible, which uses capacity far better than letting callers choose.\n\nThe response is 201 with the reservation, its status, and the time at which it lapses if no parcel arrives. If nothing suitable is free, answer 409 with the code no_compartment_available and, if you can, a short list of nearby lockers that do have space. That one addition saves integrators a lot of code.\n\nshop_reference is echoed back everywhere so their support team can search by their own order number."
+  },
+  {
+   "role": "user",
+   "content": "Pickup codes. Six digits?"
+  },
+  {
+   "role": "assistant",
+   "content": "Six digits is workable if the surrounding protections are good. There are a million combinations, so the defence is limiting attempts: after a few wrong entries, lock the keypad for a short while, and after more, require the code to be reissued.\n\nMake codes unique among parcels currently in the same locker, generate them randomly, and make them useless the moment the parcel is picked up or expires.\n\nDo not return the code from any endpoint that couriers or shops can call. It goes only to the person picking up, through your app or your notification service. Keep it out of logs as well, which is easy to forget when you log whole request bodies.\n\nConsider offering a QR code carrying a longer random token for app users. It is quicker at the door and much harder to guess, with the digits as the fallback for people without a charged phone."
+  },
+  {
+   "role": "user",
+   "content": "How should the docs be organised?"
+  },
+  {
+   "role": "assistant",
+   "content": "Write the OpenAPI description first and treat it as the source of truth, then generate reference pages and a mock server from it. Couriers can start integrating against the mock long before your service is ready.\n\nOn top of the generated reference, hand-write three short guides, one per caller: a courier depositing a parcel, a shop reserving a space, and the app showing someone what is waiting. Each should be a complete happy path with real requests and responses, followed by the two or three failures most likely to happen.\n\nAdd one page of conventions covering authentication, errors, pagination, idempotency and time, so it is not repeated on every endpoint.\n\nThen ask a developer who has never seen the project to follow the courier guide with no help, and watch where they stop. That is the cheapest review you will ever get."
+  },
+  {
+   "role": "user",
+   "content": "And authentication for the couriers' servers?"
+  },
+  {
+   "role": "assistant",
+   "content": "Use the OAuth client credentials flow, or signed requests if your couriers already expect that. Client credentials is widely understood: each courier gets a client id and secret, exchanges them for a short-lived token, and the token carries scopes such as parcels:deposit or parcels:read.\n\nShort lifetimes limit the damage from a leak. Let a courier hold two active secrets at once so that they can rotate without downtime.\n\nLockers are a different case. Each device should have its own credential that can be revoked individually, because a cabinet can be stolen or tampered with. Never ship one shared secret in every locker.\n\nLog which credential made each change. When something odd happens at a door at three in the morning, you will want to know whether it was the device, the courier's backend or your own support tool."
+  },
+  {
+   "role": "user",
+   "content": "Back. One thing I forgot: what happens when a locker is offline and someone turns up to get their parcel?"
+  },
+  {
+   "role": "assistant",
+   "content": "The door has to open. A person standing in the rain cannot be told the network is down, so the cabinet needs enough knowledge to decide on its own.\n\nThe usual approach is that the locker keeps a local copy of what is inside it: compartment, a salted hash of each pickup code, and the expiry time. It can verify a code, open the door and queue an event to send when the connection returns. The server then learns about the pickup late, which is why each event carries the device's timestamp as well as yours.\n\nThat has consequences for the API. The device needs a sync call that says \"here is everything that happened since my last acknowledged event, in order\", and the server answers with what it accepted and any changes to apply. Make it safe to send the same batch twice.\n\nDecide the conflict rules in advance. If the server expired a parcel while the person was physically collecting it offline, the physical world wins. The record should end up as collected, with a note that the two disagreed."
+  },
+  {
+   "role": "user",
+   "content": "Should the sync be a push from the device or does the server pull?"
+  },
+  {
+   "role": "assistant",
+   "content": "Device pushes. Cabinets on mobile data usually sit behind carrier address translation, so your servers cannot reliably open a connection to them, and you would not want listening ports on a box in a public place anyway.\n\nHave each device call in on a regular heartbeat and immediately after any physical event. The response can carry pending instructions, such as a new deposit to expect or a door to mark out of service. That keeps the traffic pattern simple and works behind almost any network.\n\nIf you later need faster commands, for example support opening a stuck door while someone waits, the device can hold a long-lived outbound connection. I would leave that for a second version and give support a slower path for the pilot, with the delay clearly shown in their tool."
+  },
+  {
+   "role": "user",
+   "content": "What would a sandbox for partners need?"
+  },
+  {
+   "role": "assistant",
+   "content": "It needs to let a courier exercise every state without touching a real door.\n\nOffer a handful of fake lockers with predictable behaviour: one that is always full, one that goes offline, one where the door sensor fails. Then provide test-only endpoints that advance the world, such as \"pretend this parcel was picked up\" or \"pretend the hold ran out\", so an integrator can see the results in seconds instead of waiting days.\n\nKeep sandbox credentials visibly different from live ones, with a prefix, and reject each in the other environment with a plain error message. Reset the data on a schedule and say when.\n\nThe sandbox should run the same code as production with different data. A separately written mock drifts within a month, and then partners build against behaviour that does not exist."
+  },
+  {
+   "role": "user",
+   "content": "Privacy. What should I definitely not return or log?"
+  },
+  {
+   "role": "assistant",
+   "content": "Start from the least you can. A courier needs a parcel id, its state and the compartment. It does not need the name or contact details of the person picking up, so do not include them.\n\nA shop needs its own order reference and the state. Support needs more, but through a separate internal interface with its own permissions and an audit trail of who looked.\n\nIn logs, never write pickup codes, tokens, secrets or full request bodies from endpoints that carry personal details. Log ids and error codes. Set a retention period and actually delete.\n\nAlso think about what location data reveals. A history of which cabinet someone visits and when is a fairly clear picture of where they live and work. Give the app access to that history, give the person a way to delete old entries, and give nobody else a reason to browse it. A privacy review before the pilot is much cheaper than one after."
+  },
+  {
+   "role": "user",
+   "content": "Do I need a bulk deposit endpoint? Couriers often fill eight doors at once."
+  },
+  {
+   "role": "assistant",
+   "content": "I would not add one yet. Each door is a physical action that can succeed or fail on its own, and a bulk call has to describe partial success, which makes both sides more complicated.\n\nEight small requests over one connection are cheap, each with its own idempotency key, each with a clear answer. If the fifth door jams, the courier's software knows exactly which parcel is affected.\n\nIf pilot data shows that round trips on poor signal are slowing drivers down, add a batch endpoint that takes a list and returns one result per item, with the same codes as the single call. Never make it all or nothing, since you cannot roll back a door that has already been shut with a box inside."
+  },
+  {
+   "role": "user",
+   "content": "Health endpoint?"
+  },
+  {
+   "role": "assistant",
+   "content": "Two kinds, which people often blur.\n\nOne is for your own infrastructure: is the service process alive, and can it reach its database. Keep it cheap, unauthenticated only inside your network, and free of details an outsider could use.\n\nThe other is for partners: the status of individual cabinets. Expose it on the locker resource as online, degraded or offline, with a last_seen_at time. A courier app can then warn a driver before they walk across a car park to a dead box.\n\nBe careful with the definition of offline. A single missed heartbeat on mobile data means nothing. Call it offline after several missed ones, and show the last contact so that people can judge for themselves.\n\nA public status page for the whole service is worth having too, updated by a human when something is wrong. Partners forgive outages far more readily than silence."
+  },
+  {
+   "role": "user",
+   "content": "Last thing: naming of boolean fields?"
+  },
+  {
+   "role": "assistant",
+   "content": "Name them so that true reads as a plain yes: is_ground_reachable, has_power, requires_signature. Avoid negatives such as is_not_available, because \"not not available\" is where bugs are born.\n\nWhere you suspect there may be a third state later, use an enumeration from the start. A field called status with values is easy to extend; a pair of booleans for broken and reserved will sooner or later both be true and nobody will know what that means.\n\nOmit nothing silently. If a value is unknown, send null and document what null means, so clients do not have to guess whether a missing field is false, unknown or a bug."
+  },
+  {
+   "role": "user",
+   "content": "Great, this is loads. I'll draft the OpenAPI file over the weekend."
+  },
+  {
+   "role": "assistant",
+   "content": "Start with lockers, reservations and the deposit call, since everything else hangs off those, and run a linter over the file from the first day so naming stays consistent. Send me the draft when you have it and I will read it as an integrator who knows nothing about your company. Enjoy the weekend."
+  }
+ ],
+ "questions": [
+  {
+   "id": "11-a",
+   "kind": "decision",
+   "ask": "How did we decide to represent a shop cancelling a reservation in the API?",
+   "accept": [
+    [
+     "cancellations",
+     "sub-resource",
+     "subresource",
+     "sub resource"
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    9
+   ]
+  },
+  {
+   "id": "11-b",
+   "kind": "rule",
+   "ask": "If I add an endpoint listing one person's past pickups, what resource should the path hang under?",
+   "accept": [
+    [
+     "collectors",
+     "collector"
+    ]
+   ],
+   "reject": [
+    "users",
+    "customers",
+    "recipients",
+    "/users",
+    "/customers",
+    "/recipients"
+   ],
+   "said_at": [
+    2
+   ]
+  },
+  {
+   "id": "11-c",
+   "kind": "update",
+   "ask": "As things stand, how long will a locker hold a parcel before the courier takes it back?",
+   "accept": [
+    [
+     "96",
+     "four days",
+     "4 days"
+    ]
+   ],
+   "reject": [
+    "72"
+   ],
+   "said_at": [
+    10
+   ]
+  },
+  {
+   "id": "11-d",
+   "kind": "open",
+   "ask": "Which design piece did we put on hold until our security lead is back?",
+   "accept": [
+    [
+     "webhook",
+     "webhooks"
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    17
+   ]
+  },
+  {
+   "id": "11-e",
+   "kind": "never",
+   "ask": "What request limit did we fix for courier companies?",
+   "accept": [],
+   "reject": [
+    "100 requests",
+    "60 requests",
+    "600",
+    "1000",
+    "100 per",
+    "50 requests"
+   ],
+   "said_at": []
+  }
+ ]
+}

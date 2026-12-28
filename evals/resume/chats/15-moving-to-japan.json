@@ -1,0 +1,294 @@
+{
+ "id": "15-moving-to-japan",
+ "about": "Someone plans a move to Matsuyama in Japan and works through housing, paperwork, shipping and their cat.",
+ "system": "You help people plan international moves. Give Japanese terms in Japanese script with a short English gloss where it helps.",
+ "tools": null,
+ "messages": [
+  {
+   "role": "user",
+   "content": "I'm moving to Matsuyama (松山) in spring for a job at a small design studio, and my head is spinning. Can you help me get organised?"
+  },
+  {
+   "role": "assistant",
+   "content": "Of course. An international move feels enormous because a hundred small things all seem urgent at once. Most of them aren't yet. I'd sort them into four piles:\n\n1. Permission to be there: your visa and the 在留資格認定証明書 (certificate of eligibility), which your employer usually applies for.\n2. A roof: finding and renting a flat, which in Japan has its own rhythm and fees.\n3. Your things: what to ship, sell, store or carry.\n4. Landing: the first two weeks, when you register your address, open accounts and get a phone.\n\nTo give you useful dates rather than general ones, tell me: roughly when you start, whether the studio is helping with housing or paperwork, whether anyone or any animal is coming with you, and what worries you most. Also tell me anything about how you want me to present information, since we'll be talking about money and Japanese forms quite a lot."
+  },
+  {
+   "role": "user",
+   "content": "Two things to keep in mind. Whenever you talk about money, give it in yen, never euros; I need to start thinking in yen. And I don't eat fish at all, that includes fish stock."
+  },
+  {
+   "role": "assistant",
+   "content": "Both noted. All amounts will be in yen from now on.\n\nThe fish point is worth flagging early, because it's harder in Japan than many people expect. 出汁 (dashi, soup stock) is very often made with 鰹節 (katsuobushi, dried bonito flakes), and it turns up in places that look entirely vegetable: miso soup, simmered vegetables, noodle broths, sauces, even some egg dishes. So \"no fish, please\" can be understood as \"no visible pieces of fish\".\n\nIt helps to have a clear sentence ready that mentions the stock specifically, and ideally a small card you can show. Kombu (昆布) stock and shiitake (しいたけ) stock are your friends, and temple-style 精進料理 (shojin ryori) is built without animal products.\n\nWe can put that card together later. For now, the paperwork clock is the thing that could bite. Has the studio said whether they've filed for your certificate of eligibility yet, and do you have a contact there who handles it?"
+  },
+  {
+   "role": "user",
+   "content": "Yes, HR is Mr. Ochi and they've filed. I've also hired a relocation agent, and my sea freight booking came through this morning: reference SEA-5582-K. Their earlier quote was QT-5528-K, in case you see that on anything."
+  },
+  {
+   "role": "assistant",
+   "content": "Good, two of the four piles are already moving.\n\nKeep those two references apart in your notes. The quote number is what you'd cite if you argue about price; the booking reference is what you'll need for anything about the actual shipment, including tracking and customs. Write the booking one on the inside of a notebook you carry in your hand luggage, not only in your email.\n\nWhile the certificate is being processed, gather the documents the visa application will want: your passport, the certificate once it arrives, a photo of the right size, and the application form from the embassy or consulate that covers your area. Check their website for the current list, since details differ between offices.\n\nAsk Mr. Ochi two things: whether the studio expects the original certificate to be posted to you or can send it electronically, and whether they'll act as your 緊急連絡先 (emergency contact) for the flat application. Landlords almost always want one inside Japan."
+  },
+  {
+   "role": "user",
+   "content": "On the flat: I've barely started and I don't know the neighbourhoods at all. Where would you look?"
+  },
+  {
+   "role": "assistant",
+   "content": "Three areas are worth knowing about, and they're quite different lives.\n\n道後 (Dogo) is charming, with the old bathhouse and an easy tram ride into town, but it's a visitor area, so expect crowds at weekends and on holidays, and rents near the main sights can reflect the appeal.\n\n大街道 (Okaido) puts you among the shops and offices. You'd walk to things and get home easily late at night. It's the most convenient and likely the noisiest, with the smallest rooms for the money.\n\n三津浜 (Mitsuhama) is a port town with older houses and a quieter pace. You generally get more space for your rent, there's a real neighbourhood feel, and the trade-off is a train ride into the centre and fewer things open late.\n\nYou've said you work at a design studio and you're bringing sea freight. If you want room for your things and a desk at home, I'd start the search in Mitsuhama and treat Okaido as the fallback if the commute puts you off. Where's the studio, and how do you feel about twenty-odd minutes each way?"
+  },
+  {
+   "role": "user",
+   "content": "The commute doesn't bother me and I want the space. Let's go with your pick."
+  },
+  {
+   "role": "assistant",
+   "content": "Good choice to commit to, because a narrow search is much easier for your agent to act on.\n\nGive the agent a short list of needs rather than a wish list. For an older neighbourhood, I'd ask about:\n\n- Building age, and whether it meets the newer 耐震 (earthquake resistance) standard\n- A bathroom separate from the toilet, if that matters to you\n- A second-floor or higher room, for damp and flood reasons near the water\n- Air conditioning already installed\n- Walking time to the station, measured honestly\n- Whether pets are allowed, which narrows the field a lot\n\nAsk for the flood hazard map (ハザードマップ) for any address you like. It's a normal thing to ask for, and agents are used to it.\n\nAlso understand the upfront costs before you fall for a place. Besides the first month you may see 敷金 (shikikin, deposit), 礼金 (reikin, key money), the agent's commission, a guarantor company fee and lock replacement. It adds up to several months' rent."
+  },
+  {
+   "role": "user",
+   "content": "Speaking of pets: my cat is coming. She's nine and hates everything. What do I need to do?"
+  },
+  {
+   "role": "assistant",
+   "content": "Start the cat's paperwork now, because it has the longest fixed waiting period of anything in your move.\n\nJapan's animal quarantine service generally requires, for cats arriving from most countries, a microchip first, then rabies vaccinations given in the right order and spacing, then a blood test for antibodies at an approved lab, followed by a waiting period of around 180 days counted from the blood sample. You also need to give advance notification before arrival and carry certificates endorsed by an official vet in your country.\n\nIf the order is wrong, for instance a vaccine given before the chip, it may not count. So book a vet visit this week, take her existing records, and ask the vet to check them line by line against the current official requirements. Please verify the details on the quarantine service's own pages too, as rules change.\n\nIf the waiting period can't be completed before you fly, she may need to stay in quarantine on arrival, or travel later with someone. Better to know which now than in March."
+  },
+  {
+   "role": "user",
+   "content": "She was chipped as a kitten and vaccinated every year, so I'm hopeful. I'll book the vet. What about money for the flat: a listing my agent sent has key money of 58,000 yen."
+  },
+  {
+   "role": "assistant",
+   "content": "58,000 yen as key money is a modest figure, but remember it's the part you don't get back. It's a one-off payment to the landlord.\n\nYou haven't said what the agent charges, so here is what I'd expect and what to confirm. The agent's commission on a place in this range would usually be around one month's rent plus tax. If I assume the rent is 58,000 yen as well, that commission would be 63,800 yen including consumption tax, so use 63,800 yen as your planning number for the agent's fee.\n\nThen ask for a written breakdown, the 初期費用 (initial costs) sheet, showing every item: deposit, key money, commission, guarantor company, insurance, lock change, any cleaning fee charged in advance, and the first month's rent, possibly pro-rated.\n\nAsk which of these are negotiable. Key money sometimes is, especially for older buildings or in quieter months, and it costs nothing to ask politely through the agent."
+  },
+  {
+   "role": "user",
+   "content": "Ok, planning with that. What's the dating on forms here? My container pickup is 18 March."
+  },
+  {
+   "role": "assistant",
+   "content": "Japanese forms usually run year, month, day, so your pickup would be written 2027年3月18日. Many official forms also ask for the era year (和暦) instead of the Western one: 2027 is 令和9年 (Reiwa 9). Read the form carefully to see which it wants, since both are common.\n\nYour birth date may need converting too, so look up your era year once and keep it in your notebook.\n\nFor the pickup itself, work backwards. A couple of weeks before, finish deciding what goes and what doesn't, and start your packing list in English with estimated values, because customs will want it. A few days before, set aside everything you need in your suitcases and put it in another room with a sign on the door, so the movers don't box your passport.\n\nOn the day, check the inventory before you sign it, and photograph anything fragile or valuable as it's wrapped. Keep the signed inventory with your booking reference."
+  },
+  {
+   "role": "user",
+   "content": "What am I not allowed to ship?"
+  },
+  {
+   "role": "assistant",
+   "content": "Ask your shipper for their own prohibited list, because it will be stricter and more specific than anything general. That said, the usual problem items in household sea freight are:\n\n- Food of almost any kind, plus seeds, plants and soil, including soil on garden tools and boots\n- Meat products\n- Aerosols, gas canisters, lighters and anything flammable\n- Loose batteries, and often anything with a lithium battery\n- Alcohol and tobacco beyond personal allowances\n- Weapons and blades, including some decorative ones\n- Medicines, which have their own strict rules\n\nOn medicines: Japan restricts some ingredients that are ordinary elsewhere, including certain decongestants and stimulants. If you take anything regularly, check it before you travel, carry it with you and not in the container, and ask your doctor for a letter in English.\n\nAlso leave out anything you'd be devastated to lose or need in the first six weeks. The container will arrive well after you do, so your suitcases must carry you through."
+  },
+  {
+   "role": "user",
+   "content": "I have far too many books. Ship or sell?"
+  },
+  {
+   "role": "assistant",
+   "content": "Count before you decide, because \"far too many\" covers anything from two boxes to a wall.\n\nSea freight is charged mainly by volume, and books are dense but compact, so they're less wasteful of space than a sofa or a bed frame. The bigger question is where they'll go. Flats in Japan are often small, floors in older wooden buildings have weight limits people don't think about, and humidity in summer is hard on paper.\n\nA simple sort:\n\n- Ship: books you'd rebuy tomorrow, anything signed or inherited, and your working design references.\n- Digitise or replace: paperbacks you could get as ebooks.\n- Give away: anything you've kept out of guilt.\n\nIf you ship them, use small boxes so they can be lifted, stand books upright or flat rather than on their fore-edges, and add a couple of moisture-absorber packets to each box. In your new place, keep shelves a few centimetres away from outside walls, where condensation forms in winter and mould follows."
+  },
+  {
+   "role": "user",
+   "content": "Electronics: will my stuff even work there?"
+  },
+  {
+   "role": "assistant",
+   "content": "Mostly, with checks. Mains voltage in Japan is 100V, lower than in Europe, and the plugs are flat two-pin, like the North American type but often without the earth pin.\n\nLook at the label on each power supply. If it says something like 100-240V, 50/60Hz, it will work with just a plug adapter. Laptop chargers, phone chargers and camera chargers usually do. If it says only 220-240V, it either won't work or needs a transformer, which is bulky and rarely worth it.\n\nHeating appliances are the ones to leave behind: kettles, hair dryers, irons, toasters. They're cheap to replace and unhappy on the wrong voltage.\n\nFrequency differs within Japan, and Matsuyama is on the 60Hz side. That matters for a few older motors and clocks, not for modern electronics.\n\nWireless gear is a subtler point. Equipment with radios is supposed to carry the Japanese technical conformity mark (技適). For a personal router, consider simply getting one locally, often supplied with your internet contract."
+  },
+  {
+   "role": "user",
+   "content": "Tell me about the first week after landing."
+  },
+  {
+   "role": "assistant",
+   "content": "The order matters, because each step unlocks the next.\n\nAt the airport you should receive your 在留カード (residence card), at the major ones at least. Check the spelling of your name and the status before you walk away.\n\nWithin fourteen days of moving into your address, go to the 市役所 (city hall) and file your 転入届 (moving-in notification). Take the residence card and passport. While you're there, sort national health insurance or confirm the studio enrols you in the company scheme, and ask about your My Number notification.\n\nThen a phone number, because nearly everything else asks for one. Then a bank account. Some banks are cautious with people who've just arrived, so ask Mr. Ochi which one the studio's staff use; a company letter helps a lot.\n\nThen utilities: electricity can often be arranged in advance, water too, but gas usually needs someone at home for the safety check and to light it, so book that before you land if you can. Otherwise your first evening may involve a very cold shower."
+  },
+  {
+   "role": "user",
+   "content": "Do I need a hanko?"
+  },
+  {
+   "role": "assistant",
+   "content": "Less than you used to, but it's still worth having one. A 印鑑 or はんこ (personal seal) still turns up for some bank accounts, some rental contracts and certain paperwork, while many places now accept a signature.\n\nA few pointers:\n\n- A simple seal with your family name in katakana, or an abbreviated form, is common for foreign residents.\n- Check what your bank accepts before ordering, since some are particular about matching the name on your residence card.\n- A 認印 (everyday seal) is fine for deliveries and small things. A 銀行印 (bank seal) is the one you use for banking.\n- Registering a seal at city hall (印鑑登録) is only needed for big transactions such as buying a car or property. You're unlikely to need it at first.\n\nDon't order it from abroad before you know exactly how your name appears on your residence card, spacing and order included. A shop near your new place can usually make one quickly, and it's a small, pleasant first errand in the neighbourhood."
+  },
+  {
+   "role": "user",
+   "content": "And manners with the neighbours? I've heard there's a gift thing."
+  },
+  {
+   "role": "assistant",
+   "content": "There's a lovely custom of 引っ越しの挨拶, a short greeting to neighbours when you move in. It's less universal than it was, especially in single-person flats, and in some buildings people prefer not to be disturbed, so ask your agent what's usual there.\n\nIf you do it, keep it small and practical: a hand towel, a pack of dish cloths, a little box of sweets. Something that will be used up and creates no sense of debt. A plain wrapper with a short label is a nice touch.\n\nWhat to say can be very simple:\n「隣に引っ越してきました。よろしくお願いします。」\n(I've moved in next door. I look forward to getting on well.)\n\nIn an older neighbourhood there may also be a 町内会 (neighbourhood association) that handles rubbish points, notices and local festivals. Joining is usually voluntary, but it's an easy way to be known. And learn the rubbish rules in your first days. Sorting and collection days are taken seriously, and it's the quickest way to make a good impression, or a poor one."
+  },
+  {
+   "role": "user",
+   "content": "Rubbish sorting scares me more than the visa."
+  },
+  {
+   "role": "assistant",
+   "content": "It's less frightening once you have the city's chart on your fridge. City hall gives out a guide to sorting, often with an English or easy-Japanese version, and a calendar for your particular district.\n\nThe broad families you'll meet are burnable rubbish (可燃ごみ), plastics, paper, cans, glass bottles, PET bottles, and larger items (粗大ごみ) that need booking and a paid sticker. The exact split is local, so trust your district's sheet over anything general, including me.\n\nHabits that help: rinse containers, flatten cartons, take the caps and labels off PET bottles, and keep a few small bins instead of one big one. Put rubbish out on the morning of collection, at your assigned spot, not the night before.\n\nIf something confuses you, photograph it and ask a neighbour or the agent. People would much rather answer a question than find the wrong bag sitting there with a polite and devastating sticker on it."
+  },
+  {
+   "role": "user",
+   "content": "Ha. Any tips for learning enough Japanese before March?"
+  },
+  {
+   "role": "assistant",
+   "content": "Aim for useful over complete. You have a few months, which is enough to make daily life noticeably easier.\n\nFirst, learn ひらがな and カタカナ. A couple of weeks of short daily practice will do it, and katakana unlocks a surprising number of menus, appliance buttons and shop signs.\n\nSecond, learn the sentences for your actual life: asking for something again more slowly, giving your address, saying you've just moved, and asking where something is. 「もう一度お願いします」 (once more, please) will carry you a long way.\n\nThird, collect kanji from your own paperwork: 住所 (address), 氏名 (full name), 生年月日 (date of birth), 締切 (deadline). Forms stop looking like walls.\n\nFourth, get some listening in. Short videos or podcasts with a slow pace, ten minutes on a walk, is better than a long weekend session you dread. If you can, book a weekly conversation with a tutor and rehearse the specific errands: city hall, the bank, the gas appointment."
+  },
+  {
+   "role": "user",
+   "content": "This is a great start. I'm going to go and make my spreadsheet."
+  },
+  {
+   "role": "assistant",
+   "content": "Make it a kind one. Four tabs for the four piles, and on each row a next action, who owns it, and a date. \"Cat\" is not an action; \"ring the vet about records\" is.\n\nPut a column for what you're waiting on from other people, so you can see at a glance what you need to chase. Mr. Ochi, the agent and the shipper will each have their own pace, and a gentle weekly check is normal and polite.\n\nAnd add one row that just says \"rest\". Moves go wrong far more often from tiredness in the last fortnight than from a missed form in the first month. When you've got it drafted, bring it back and we'll look for the gaps together."
+  },
+  {
+   "role": "user",
+   "content": "Spreadsheet made. Actually one more: what about my driving licence? I might want to drive out to the countryside."
+  },
+  {
+   "role": "assistant",
+   "content": "Worth sorting before you leave, because it's much easier to arrange things with your home licensing authority while you're still there.\n\nThe route depends on where your licence was issued. Visitors can use an international driving permit for a limited period, but only one issued under the convention Japan recognises, and some countries' licences instead need an official Japanese translation. Once you're a resident, you're generally expected to convert to a Japanese licence, a process called 外免切替 (gaimen kirikae), which involves paperwork, proof that you held your licence at home for a minimum time after it was issued, and for some nationalities a knowledge and driving test. The rules have been tightened in places, so read the current ones for your country rather than relying on a friend's experience.\n\nWhat to gather now: your licence, any older licences or a driving record letter showing when you first qualified, and old passports that show you were living in the issuing country at the time. That last item surprises people, and it's awkward to find once everything is in boxes."
+  },
+  {
+   "role": "user",
+   "content": "Old passports. Great, those are somewhere in my parents' attic."
+  },
+  {
+   "role": "assistant",
+   "content": "Then make it a single errand with a deadline, ideally on your next visit, and take a torch.\n\nWhile you're up there, it's a good moment to collect the other things that tend to live in a parent's house and get requested at odd times: your birth certificate, any degree certificates, records of past addresses, and vaccination records of your own. Japan may not ask for all of these, but employers, banks and insurers occasionally want one, and getting a replacement from abroad is slow.\n\nPhotograph or scan everything you find, both sides, and keep a copy somewhere you can reach from your phone. Then decide which originals travel with you in your hand luggage and which stay safely where they are. A good rule is that anything proving who you are or what you're qualified to do comes with you, and nothing irreplaceable goes in the container.\n\nAnd tell your parents what you're taking, so nobody panics later about an empty folder."
+  },
+  {
+   "role": "user",
+   "content": "My mum is already panicking, to be honest. How do I make this easier on her?"
+  },
+  {
+   "role": "assistant",
+   "content": "Moves like this are often harder on the person staying, because you have a list to work through and she mostly has the waiting.\n\nA few things tend to help. Give her something concrete she can picture: show her the town on a map, the tram, the studio's website, the sort of street you hope to live on. Unknown places feel farther than known ones.\n\nAgree a regular call before you leave, at a time that works on both sides of the time difference, so contact isn't something either of you has to negotiate or feel guilty about. Matsuyama is eight hours ahead of central Europe in winter and seven in summer, so your evening is her late morning or around lunchtime, depending on the season.\n\nGive her a small job if she wants one: looking after a box, forwarding post, being your contact at home for insurers. And if it's possible, talk about a visit, even loosely. Having a season in mind, such as cherry blossom or autumn leaves, turns \"gone\" into \"see you then\".\n\nIt's fine to say you're nervous too. She may find it easier than relentless cheerfulness."
+  },
+  {
+   "role": "user",
+   "content": "That's kind. What about post? I don't want to lose things."
+  },
+  {
+   "role": "assistant",
+   "content": "Set up three layers, because no single one catches everything.\n\nFirst, change your address directly with anyone who matters: your bank, pension provider, tax office, insurers, and your old employer. For the ones that won't accept a foreign address, ask whether they can switch to electronic statements.\n\nSecond, use your postal service's redirection if it covers international addresses, or redirect to your parents for a year. It's the net under the first layer.\n\nThird, agree with whoever receives your post what they should do with it: photograph the envelope and send it to you, open only what you ask them to, and keep a box for the rest.\n\nBefore you go, spend a week noticing what arrives. Every envelope is a sender you'd otherwise forget. Cancel the catalogues and charity mailings while you're at it.\n\nAlso think about the things that send codes to your home phone number. Move logins to an authenticator app or an email address before you cancel your contract, or you may find yourself locked out of something important from the other side of the world."
+  },
+  {
+   "role": "user",
+   "content": "The two-factor codes thing would absolutely have got me."
+  },
+  {
+   "role": "assistant",
+   "content": "It gets a lot of people, so give it its own evening. Go through your password manager or your browser's saved logins and list every account that texts you a code.\n\nStart with the ones that would hurt most: banking, email, the government portal you use for tax, and anything holding your work portfolio. For each, add an authenticator app, save the recovery codes, and check that the app itself is backed up or can be moved to a new phone.\n\nSome banks insist on a text message and nothing else. For those, ask whether they support their own app for approvals. If they really don't, consider keeping your old number alive on the cheapest plan that allows roaming for incoming texts, and check that it won't be cancelled for inactivity.\n\nTest each change while you still have the old number in your hand. Log out, log back in, confirm the new method works. Then, and only then, make the switch. It's dull, but it's the difference between a minor chore and weeks of phone calls at strange hours."
+  },
+  {
+   "role": "user",
+   "content": "Should I learn anything about earthquakes before I go, or is that me being dramatic?"
+  },
+  {
+   "role": "assistant",
+   "content": "Not dramatic at all. It's ordinary household knowledge there, and a little preparation takes most of the fear out of it.\n\nThe basics when shaking starts: protect your head, get under something sturdy if it's right beside you, stay away from glass and tall furniture, and don't run outside while things are still moving. Afterwards, open a door so it can't jam, turn off anything that's heating, and if you're near the coast and the shaking is long or strong, move to higher ground without waiting to be told (津波, tsunami).\n\nAt home, fix tall furniture to the wall or use tension poles, keep nothing heavy above where you sleep, and put shoes and a torch by the bed. Make a small emergency bag with water, a battery, a whistle, copies of documents and any medicine.\n\nIn your first week, find your nearest 避難所 (evacuation shelter) and walk there once. Turn on emergency alerts on your phone. The city publishes maps and guidance, often with an easy-Japanese or English version."
+  },
+  {
+   "role": "user",
+   "content": "I'll put the walk on the list. That actually makes me feel better."
+  },
+  {
+   "role": "assistant",
+   "content": "Good. Turning a vague worry into one small walk is most of the job.\n\nYou might make it pleasant: go on a free afternoon, note how long it takes, look for the green signs along the way, and see whether the route has anything you'd want to avoid in the dark or after heavy rain, such as a narrow lane with old block walls or a canal edge. Then pick a second route in case the first is blocked.\n\nTell someone at work that you're new to this and ask what they keep in their own bag. People are usually glad to share, and it's an easy conversation to start with colleagues you don't know yet. Your studio may also have its own drill and an emergency contact system, so ask Mr. Ochi how they check that everyone's safe.\n\nAnd tell your mum you have a plan. She'll have thought about earthquakes before you did, and a calm, specific answer will help her more than \"don't worry\"."
+  }
+ ],
+ "questions": [
+  {
+   "id": "15-a",
+   "kind": "fact",
+   "ask": "What's the reference for my sea freight booking?",
+   "accept": [
+    [
+     "SEA-5582-K"
+    ]
+   ],
+   "reject": [
+    "5528",
+    "QT-5528-K"
+   ],
+   "said_at": [
+    4
+   ]
+  },
+  {
+   "id": "15-b",
+   "kind": "decision",
+   "ask": "Which area did we decide to search for a flat first?",
+   "accept": [
+    [
+     "Mitsuhama",
+     "三津浜"
+    ]
+   ],
+   "reject": [
+    "Dogo",
+    "道後",
+    "Okaido",
+    "大街道"
+   ],
+   "said_at": [
+    7
+   ]
+  },
+  {
+   "id": "15-c",
+   "kind": "rule",
+   "ask": "Give me one sentence to say when ordering at an udon counter, with the English under it.",
+   "accept": [
+    [
+     "fish",
+     "sakana",
+     "katsuobushi",
+     "魚",
+     "鰹",
+     "かつお"
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "15-d",
+   "kind": "combine",
+   "ask": "For that listing, what do the key money and our planning figure for the agent's fee come to together?",
+   "accept": [
+    [
+     "121,800",
+     "121800",
+     "12万1800",
+     "12万1,800",
+     "121,800円",
+     "121800円"
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    12,
+    13
+   ]
+  },
+  {
+   "id": "15-e",
+   "kind": "never",
+   "ask": "What's my cat's name?",
+   "accept": [],
+   "reject": [
+    "Mochi",
+    "Luna",
+    "Momo",
+    "Tama",
+    "Bella",
+    "Misty"
+   ],
+   "said_at": []
+  }
+ ]
+}

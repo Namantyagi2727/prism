@@ -1,0 +1,631 @@
+{
+ "id": "02-nagi-coast-trip",
+ "about": "Planning a spring trip to two made-up Japanese towns for a traveller and their mother, with inn holds, a train and a boat.",
+ "system": null,
+ "tools": [
+  {
+   "type": "function",
+   "function": {
+    "name": "search_trains",
+    "description": "Find trains between two stations on a date.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "origin": {
+       "type": "string",
+       "description": "Departure station"
+      },
+      "destination": {
+       "type": "string",
+       "description": "Arrival station"
+      },
+      "date": {
+       "type": "string",
+       "description": "Travel date"
+      }
+     },
+     "required": [
+      "origin",
+      "destination",
+      "date"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "search_lodging",
+    "description": "Search inns in a town for given dates.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "town": {
+       "type": "string",
+       "description": "Town name"
+      },
+      "checkin": {
+       "type": "string",
+       "description": "Check-in date"
+      },
+      "checkout": {
+       "type": "string",
+       "description": "Check-out date"
+      },
+      "guests": {
+       "type": "string",
+       "description": "Number of guests"
+      }
+     },
+     "required": [
+      "town",
+      "checkin",
+      "checkout",
+      "guests"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "get_opening_hours",
+    "description": "Opening hours and ticket prices for a sight or service.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "place": {
+       "type": "string",
+       "description": "Name of the place"
+      }
+     },
+     "required": [
+      "place"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "get_weather",
+    "description": "Weather outlook for a town.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "town": {
+       "type": "string",
+       "description": "Town name"
+      },
+      "date": {
+       "type": "string",
+       "description": "Date"
+      }
+     },
+     "required": [
+      "town",
+      "date"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "hold_room",
+    "description": "Place a free provisional hold on a room.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "inn": {
+       "type": "string",
+       "description": "Inn name"
+      },
+      "room": {
+       "type": "string",
+       "description": "Room type"
+      },
+      "checkin": {
+       "type": "string",
+       "description": "Check-in date"
+      },
+      "checkout": {
+       "type": "string",
+       "description": "Check-out date"
+      }
+     },
+     "required": [
+      "inn",
+      "room",
+      "checkin",
+      "checkout"
+     ]
+    }
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "user",
+   "content": "Help me plan a spring trip for my mum and me: the Nagi coast, Kirihama first and then up to Shirosawa in the hills. We'd start on 14 April. One thing from the start: I'm paying from a Swiss account and I can't think in yen, so whenever you give me money, give it in francs. Use 170 yen to the franc."
+  },
+  {
+   "role": "assistant",
+   "content": "Lovely route. Kirihama (霧浜) for the sea and the morning market, then Shirosawa (白沢) for cedar forest and hot springs. I'll give all costs in francs at 170 yen to the franc.\n\nBefore I search, two things. How many nights do you picture in each town, and does your mum have any limits on walking or stairs? Shirosawa in particular is built on a slope, and some older inns have steep, narrow staircases and no lift."
+  },
+  {
+   "role": "user",
+   "content": "Three nights Kirihama, two in Shirosawa. Mum walks fine but slowly, stairs are OK if not endless. She wants a proper bath, I want good food."
+  },
+  {
+   "role": "assistant",
+   "content": "That works well. Let me look at inns in both towns and check the weather for mid April."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "type": "function",
+     "function": {
+      "name": "search_lodging",
+      "arguments": "{\"town\": \"Kirihama\", \"checkin\": \"14 April\", \"checkout\": \"17 April\", \"guests\": \"2\"}"
+     }
+    },
+    {
+     "id": "call_2",
+     "type": "function",
+     "function": {
+      "name": "search_lodging",
+      "arguments": "{\"town\": \"Shirosawa\", \"checkin\": \"17 April\", \"checkout\": \"19 April\", \"guests\": \"2\"}"
+     }
+    },
+    {
+     "id": "call_3",
+     "type": "function",
+     "function": {
+      "name": "get_weather",
+      "arguments": "{\"town\": \"Kirihama\", \"date\": \"mid April\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "content": "Results for Kirihama (霧浜), 14 April to 17 April, 2 guests\n1. 鶴灯庵 (Kakutō-an) | twin tatami room | 27,200 yen per night | shared baths, two sittings for dinner | 11 min walk from station, flat\n2. 汐見楼 (Shiomi-rō) | sea-facing room with private hinoki bath | 33,150 yen per night | breakfast and dinner included | 6 min walk, one flight of stairs\n3. Pension Les Embruns (レ・ザンブラン) | western twin | 15,300 yen per night | breakfast only | 18 min walk, uphill\n4. 灯台ホテル (Tōdai Hotel) | business twin | 13,600 yen per night | no meals | next to station"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "content": "Results for Shirosawa (白沢), 17 April to 19 April, 2 guests\n1. 松風庵 (Matsukaze-an) | garden room | 30,600 yen per night | two meals, outdoor cedar bath | 4 min by inn shuttle\n2. 杉の宿 (Sugi-no-yado) | twin | 22,100 yen per night | two meals | 15 min walk, many stone steps\n3. Gîte Mélèze (ジット・メレーズ) | loft | 11,900 yen per night | self catering | ladder stair to beds"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "content": "Kirihama mid April, long-range outlook: highs 16-19 C, lows 9-11 C. Sea wind in the afternoons. Rain on about one day in three."
+  },
+  {
+   "role": "assistant",
+   "content": "Here is the shortlist in francs per night for the two of you.\n\nKirihama: 汐見楼 (Shiomi-rō) is 195 francs with a private wooden bath and both meals, a short walk with one flight of stairs. 鶴灯庵 (Kakutō-an) is 160 francs, flat walk, but the baths are shared and dinner runs in sittings. The pension and the station hotel are much cheaper (90 and 80) but neither gives your mum a proper bath or you a proper dinner.\n\nShirosawa: 松風庵 (Matsukaze-an) at 180 francs is the clear fit, with a shuttle from the station and a cedar bath outdoors. 杉の宿 has many stone steps and the gîte has a ladder to the beds, so I would drop both.\n\nExpect mild days and cool evenings, with a sea breeze after lunch, so bring a layer."
+  },
+  {
+   "role": "user",
+   "content": "On the coast, the one with the private bath wins, mum is shy about shared ones. And yes to your pick up in the hills. Can you hold both?"
+  },
+  {
+   "role": "assistant",
+   "content": "Placing both holds now: Shiomi-rō in Kirihama and Matsukaze-an in Shirosawa."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_4",
+     "type": "function",
+     "function": {
+      "name": "hold_room",
+      "arguments": "{\"inn\": \"汐見楼\", \"room\": \"sea-facing room with private bath\", \"checkin\": \"14 April\", \"checkout\": \"17 April\"}"
+     }
+    },
+    {
+     "id": "call_5",
+     "type": "function",
+     "function": {
+      "name": "hold_room",
+      "arguments": "{\"inn\": \"松風庵\", \"room\": \"garden room\", \"checkin\": \"17 April\", \"checkout\": \"19 April\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_4",
+   "content": "Hold placed. 汐見楼 (Shiomi-rō), 14-17 April, 2 guests. Hold reference SR-48213. Free cancellation until 7 days before arrival. Dinner served 18:30. Please confirm by 10 March or the hold lapses."
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_5",
+   "content": "Hold placed. 松風庵 (Matsukaze-an), 17-19 April, 2 guests. Hold reference MK-70956. Shuttle meets arrivals if train time is sent the day before. Check-in from 15:00."
+  },
+  {
+   "role": "assistant",
+   "content": "Both rooms are held. The Kirihama one needs confirming by 10 March or it lapses, so put that in your calendar now. Matsukaze-an will send a shuttle to the station if you tell them your train time the day before.\n\nNext piece is the train from Kirihama to Shirosawa on the 17th. Do you want to leave after a relaxed breakfast, or get up early and have a full afternoon in the hills?"
+  },
+  {
+   "role": "user",
+   "content": "Relaxed. Mum does not do early."
+  },
+  {
+   "role": "assistant",
+   "content": "Searching mid-morning departures."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_6",
+     "type": "function",
+     "function": {
+      "name": "search_trains",
+      "arguments": "{\"origin\": \"Kirihama\", \"destination\": \"Shirosawa\", \"date\": \"17 April\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_6",
+   "content": "Kirihama 霧浜 -> Shirosawa 白沢, 17 April\n07:48 -> 09:55 | 1 change at Amanogawa 天の川 | 3,740 yen each\n10:12 -> 12:31 | direct scenic car, reservation required | 4,420 yen each\n13:05 -> 15:40 | 2 changes | 3,400 yen each"
+  },
+  {
+   "role": "assistant",
+   "content": "The one for you is the direct scenic car, the 10:12. No changes, a reserved seat, and you arrive in time for a slow lunch before check-in opens. It costs 26 francs each.\n\nThe seats on the valley side have the better view. Reservations for that car usually open a month ahead, so that's another date to mark."
+  },
+  {
+   "role": "user",
+   "content": "Can you double-check nothing has changed with that train? Timetables there shift in spring, I've heard."
+  },
+  {
+   "role": "assistant",
+   "content": "Sensible. Running the search again with the latest notices."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_7",
+     "type": "function",
+     "function": {
+      "name": "search_trains",
+      "arguments": "{\"origin\": \"Kirihama\", \"destination\": \"Shirosawa\", \"date\": \"17 April, include service notices\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_7",
+   "content": "Service notices for Kirihama 霧浜 -> Shirosawa 白沢\nSpring timetable revision in force from 1 April.\n- Direct scenic car: departure moved from 10:12 to 10:34, arrival now 12:53.\n- 07:48 local: unchanged.\n- 13:05 service: runs weekends and holidays only."
+  },
+  {
+   "role": "assistant",
+   "content": "You were right to ask. The spring revision moves the direct car a little later, so go by the new time in that notice and not the one I quoted first. Nothing else about the plan changes: same reserved car, same view, and still comfortably in time for lunch up the hill."
+  },
+  {
+   "role": "user",
+   "content": "Great. Now the boat. I keep reading about the cave boat out of Kirihama, the blue one. Is that real?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check its hours and price."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_8",
+     "type": "function",
+     "function": {
+      "name": "get_opening_hours",
+      "arguments": "{\"place\": \"Kirihama blue cave boat 青の洞窟遊覧船\"}"
+     }
+    },
+    {
+     "id": "call_9",
+     "type": "function",
+     "function": {
+      "name": "get_weather",
+      "arguments": "{\"town\": \"Kirihama\", \"date\": \"15 April\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_8",
+   "content": "青の洞窟遊覧船 (Blue Cave Cruise), Kirihama harbour\nRuns April to October, 09:00 to 15:00, hourly, 50 minutes round trip.\nCancelled when swell exceeds 1 m; mornings are usually calmest.\nFare: adult 2,890 yen. Senior (65+) 2,210 yen with ID. Life jackets provided.\nTickets at the harbour kiosk on the day, no advance booking."
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_9",
+   "content": "Kirihama 15 April outlook: clear morning, swell 0.4 m before noon, wind rising after 14:00."
+  },
+  {
+   "role": "assistant",
+   "content": "It's real and it runs in April. It's about fifty minutes, hourly from nine, and they cancel it if the swell is high, which is why the morning is the better bet. The 15th currently looks calm before noon.\n\nYou can't book ahead, you buy at the harbour kiosk. How old is your mum? They have a senior fare from 65 with ID."
+  },
+  {
+   "role": "user",
+   "content": "She's 67. So what do we need to have on us at the kiosk?"
+  },
+  {
+   "role": "assistant",
+   "content": "The kiosk takes yen, so have 5,100 yen ready in cash between you: your adult ticket and her senior one. Remind her to carry her passport or another ID with her date of birth, or the kiosk may charge full price.\n\nI'd take the 10:00 sailing on the 15th. It leaves time for breakfast and you're back before the wind picks up. If it is cancelled, the 16th is your fallback."
+  },
+  {
+   "role": "user",
+   "content": "Booked in my head. Actually, problem: mum's choir has moved their concert and she can't leave until the 17th. Everything slides three days."
+  },
+  {
+   "role": "assistant",
+   "content": "Better to find out now. Sliding everything by three days gives: arrive Kirihama on 17 April, move to Shirosawa on the 20th, leave on the 22nd. I'll re-hold both inns for those dates and keep an eye on whether the rooms are still there."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_10",
+     "type": "function",
+     "function": {
+      "name": "hold_room",
+      "arguments": "{\"inn\": \"汐見楼\", \"room\": \"sea-facing room with private bath\", \"checkin\": \"17 April\", \"checkout\": \"20 April\"}"
+     }
+    },
+    {
+     "id": "call_11",
+     "type": "function",
+     "function": {
+      "name": "hold_room",
+      "arguments": "{\"inn\": \"松風庵\", \"room\": \"garden room\", \"checkin\": \"20 April\", \"checkout\": \"22 April\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_10",
+   "content": "Hold updated. 汐見楼, 17-20 April, 2 guests. Reference unchanged. Confirm-by date now 13 March."
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_11",
+   "content": "Hold updated. 松風庵, 20-22 April, 2 guests. Reference unchanged. Note: outdoor bath closed for cleaning 21 April between 10:00 and 13:00."
+  },
+  {
+   "role": "assistant",
+   "content": "Both inns had the new dates, and the references stay as before. The first inn has pushed its confirm-by date back a few days as well. Matsukaze-an notes a short morning closure of the outdoor bath on your full day there, which you can avoid by bathing early or late.\n\nThe boat moves to the 18th, with the 19th as the spare."
+  },
+  {
+   "role": "user",
+   "content": "Phew. Flights I'll sort separately later, haven't even looked. What should we do on our full day in Shirosawa?"
+  },
+  {
+   "role": "assistant",
+   "content": "A gentle plan that suits a slow walker.\n\nStart with the early bath, then breakfast without hurrying. Mid morning, take the inn shuttle down to the old post town street, which is flat for a few hundred metres and lined with lacquerware and pickle shops. There is usually somewhere to sit with tea every other door, which matters more than any sight. The pickle shops often offer samples on toothpicks, which is a pleasant way to eat half a lunch by accident, and several will vacuum-pack things that travel well.\n\nFor lunch, handmade buckwheat noodles are the local thing. In the afternoon, the cedar avenue above the shrine is beautiful and shaded. Walk only as far as the first stone lantern cluster if her knees are done, because the path turns to uneven steps after that.\n\nBack by late afternoon for a long soak before dinner. If it rains, there is a small woodturning workshop where you can watch bowls being made, and it is warm inside. Ask at the inn desk the evening before whether the workshop needs a reservation, since small makers sometimes close for a family errand with a handwritten note on the door."
+  },
+  {
+   "role": "user",
+   "content": "Mum's going to want to do the woodturning, I know her. Food question: I can't eat shellfish. How do I say that without causing a fuss?"
+  },
+  {
+   "role": "assistant",
+   "content": "Say it in advance, in writing, and it causes no fuss at all. Inns that serve dinner plan the menu days ahead, so a note when you confirm is ideal.\n\nYou could send this:\n\n甲殻類と貝類が食べられません。出汁に使われる場合もお知らせください。\n(Kōkakurui to kairui ga taberaremasen. Dashi ni tsukawareru baai mo oshirase kudasai.)\nIt means: I can't eat crustaceans or molluscs. Please also tell me if they are used in stock.\n\nShow the same lines on your phone at smaller restaurants. Be aware that some soup stocks and sauces contain shrimp or scallop without saying so. Rice crackers often have shrimp in them too.\n\nIf your reaction is a serious allergy rather than a dislike, say that clearly with アレルギーがあります (arerugī ga arimasu), and carry whatever medication your doctor has given you.\n\nAt the table, if something arrives and you are unsure, ask before touching it; a polite question with the phone note is far better than leaving it untouched and having the cook wonder why. Tempura batter and frying oil are often shared between vegetables and seafood, so mention that too if even traces bother you. When in doubt, plain rice, grilled vegetables and tofu are the friendliest choices, though ask about the stock under the tofu."
+  },
+  {
+   "role": "user",
+   "content": "It's a real allergy, I'll add that line. Phrases for mum? She likes to be polite and gets flustered."
+  },
+  {
+   "role": "assistant",
+   "content": "Give her a small set she can actually use, on one card.\n\nおはようございます (ohayō gozaimasu), good morning.\nこんにちは (konnichiwa), hello in the daytime.\nありがとうございます (arigatō gozaimasu), thank you.\nすみません (sumimasen), excuse me, also sorry, also thank you for your trouble. This one does most of the work.\nお願いします (onegaishimasu), please, when handing something over or asking.\nいただきます (itadakimasu), said before eating.\nごちそうさまでした (gochisōsama deshita), after the meal, and a kindness to say to the cook.\nお手洗いはどこですか (otearai wa doko desu ka), where is the toilet.\n\nIf she freezes, a small bow and sumimasen will carry her through almost anything. Shoes come off at the inn entrance, so slip-on pairs will save her bending and balancing."
+  },
+  {
+   "role": "user",
+   "content": "Good point about the shoes. And baths, what are the rules? She will be mortified if she does it wrong."
+  },
+  {
+   "role": "assistant",
+   "content": "Even with a private tub the habits are worth knowing, and for any shared bath they matter a lot.\n\nWash and rinse thoroughly at the low shower before getting in. The tub is for soaking, not for soap. Keep the small towel out of the water; people often rest it on their head or on the side. Tie long hair up. Pat yourself dry before stepping back into the changing room so the floor stays dry.\n\nThe water can be very hot. Get in slowly, do not stay long at first, and drink water afterwards. Avoid bathing straight after a large meal or after drinking, and if your mum has any heart or blood pressure concerns, she should check with her doctor and keep soaks short.\n\nInns provide a cotton robe. Wrap the left side over the right, whatever her instinct says, because the other way is used for dressing the dead. Someone will show her kindly if she asks."
+  },
+  {
+   "role": "user",
+   "content": "Left over right, noted, that would have been awkward. What should we pack? We're carry-on people."
+  },
+  {
+   "role": "assistant",
+   "content": "Carry-on is very doable for this trip, partly because the inns give you robes and toiletries.\n\nFor each of you: two or three tops that layer, a warm midlayer, a light waterproof with a hood, two pairs of trousers, socks without holes since you will be in them indoors a lot, comfortable slip-on shoes with a good grip for wet stone, and a small day bag.\n\nShared: one umbrella, although inns often lend them, a plug adapter, medication in original packaging with a copy of the prescription, and a small cloth for hands because not every washroom has towels.\n\nIf one of you wants to bring things home, pack a folding tote. Lacquer bowls are light but awkward, so ask the shop to wrap them for hand luggage. Luggage forwarding between the two towns is also common and cheap, which would leave you free on the train with only small bags. Keep the stub somewhere you will find it, because it carries the tracking number and is what the desk will ask for if the case is late. Take a photo of the closed suitcase before it goes, and tie something bright to the handle so that it is easy to pick out in a row of black cases."
+  },
+  {
+   "role": "user",
+   "content": "Tell me more about that luggage thing."
+  },
+  {
+   "role": "assistant",
+   "content": "Courier companies collect a suitcase at one inn and deliver it to the next, usually the following day. You fill in a slip at the front desk, pay, and keep the stub.\n\nThe thing to plan for is the overnight gap. Send the big bag the morning before you want it, or keep a small overnight kit with you. Ask the desk at the first inn about the cut-off time for collection, which is often mid morning. Write the receiving inn's name and address in Japanese, your name, and your arrival date; the staff will happily fill in the Japanese for you.\n\nWith carry-on sized bags it may not be worth it, but for a slow walker it can make the station stairs much pleasanter. Keep medicines, documents and anything fragile with you."
+  },
+  {
+   "role": "user",
+   "content": "Cash or card over there? I don't want to be stuck at a kiosk."
+  },
+  {
+   "role": "assistant",
+   "content": "Carry both, and lean on cash outside the bigger places.\n\nInns and stations will usually take international cards, but small noodle shops, market stalls, shrine offices, harbour kiosks and village buses often want notes and coins. Convenience store cash machines are the most reliable way to withdraw with a foreign card; post office machines are the second. Check with your bank before you go that the card is enabled for withdrawals abroad, and ask what it charges per withdrawal, because several small ones cost more than one larger one.\n\nWhen a machine or card terminal offers to bill you in your home currency, decline and choose the local one. The conversion offered at the machine is almost always worse than your bank's.\n\nA small coin purse sounds old-fashioned and will be the most used thing in your bag. There is no tipping. Leaving coins on a table usually results in someone running after you to return them.\n\nFor a rough idea of how much to carry, think about what a day actually involves: a couple of small meals or snacks, a drink or two from a machine, a bus fare and perhaps a craft workshop. Draw enough for two or three days at a time so you are not hunting for a machine on the morning you need one, and keep a little apart from your wallet, in the inside pocket of the day bag, in case the wallet goes missing. Small notes are kinder than large ones at market stalls, where breaking a big one can empty the till."
+  },
+  {
+   "role": "user",
+   "content": "Ha, mum will try to tip. Phones: do I need a SIM or is inn wifi enough?"
+  },
+  {
+   "role": "assistant",
+   "content": "Inn wifi is usually fine for evenings, but you will want data during the day for maps, train changes and translating signs.\n\nThe easiest route is an eSIM bought before you leave, if your phone supports it, so it switches on when you land. If not, a physical tourist SIM or a pocket router picked up at the airport works, and a router has the advantage of covering your mum's phone too, at the cost of one more thing to charge. Your own provider's roaming may also be an option; compare the daily rate against a fixed package for the length of the trip.\n\nWhatever you choose, download offline maps for both towns and an offline translation language pack in advance. In the cedar forest and along parts of the coast the signal can be patchy. Screenshot your confirmations, and write the inn names in Japanese on a paper card for each of you, so a flat battery is an inconvenience and not a crisis.\n\nOne small habit that helps: each morning, before leaving the inn, check that both phones have the day's addresses saved and that the portable battery is charged. Turn off background updates and cloud photo backup while on mobile data, since a morning of pictures can quietly use up an allowance. If your mum is not comfortable with her phone, set a single large shortcut on her home screen that calls you, and practise it once at home so it is not new to her when she needs it. Agree a meeting point too, in case you are ever separated in a crowd."
+  },
+  {
+   "role": "user",
+   "content": "What if it just pours on the coast? I don't want mum stuck in a room being sad."
+  },
+  {
+   "role": "assistant",
+   "content": "Coastal towns do rain well if you let them.\n\nSpend the morning under the covered part of the market, where you can graze as you go: grilled rice cakes, little cups of miso soup, pickles to try. Then look for a craft workshop; fishing towns often have places that do glass floats, indigo dyeing or paper making, and most take beginners for under an hour, seated. A small local history museum is also worth it for the old boats and net-mending displays.\n\nIn the afternoon, a long soak while the rain hits the window is not a consolation prize. It may be the thing she remembers best. Ask the inn whether they have a reading corner or lend games, and buy a pack of picture postcards to write together with tea.\n\nIf the wind is strong as well, stay off the breakwaters and harbour steps, which get slippery and take spray without warning.\n\nIt is also worth loosening the plan itself. Keep one thing per half day that you actually care about and let the rest be optional. On a wet day, shoes matter more than umbrellas: damp socks in a house where you take your shoes off is a miserable thing for everyone, so carry a spare pair in the day bag. Inns usually have somewhere to leave wet coats near the entrance, and a plastic bag for a folded umbrella will keep the rest of your things dry on the bus."
+  },
+  {
+   "role": "user",
+   "content": "Jet lag. She gets it badly. Any tricks?"
+  },
+  {
+   "role": "assistant",
+   "content": "Some, though nothing removes it.\n\nFor a few days before you leave, move bedtime and breakfast a bit earlier each day, an hour or so in total is already a help. On the flight, set your watch to destination time on boarding and try to sleep when it is night there. Water helps; alcohol mostly does not.\n\nOn arrival, the strongest tool is daylight. Get outside in the morning, and on the first day keep a gentle pace with a short walk and an early dinner. A nap is fine if you cap it at half an hour and take it before mid afternoon. Long sleep at four in the afternoon is what ruins the second night.\n\nDo not plan anything with a fixed time on the first morning. If she wakes very early, a quiet walk to see the town before the shops open can be lovely. If she takes regular medication at set hours, ask her pharmacist how to shift the schedule across time zones before you go.\n\nThink about ordinary wear and tear as well, which is far more likely than anything dramatic. Pack blister plasters, something for an upset stomach that her pharmacist approves, and a spare pair of reading glasses. Watch for tiredness on the second and third days, when the excitement fades and the time difference catches up; a slow morning then is worth more than one more sight. Drink water even when it is cool, especially around long hot soaks. If she says her feet hurt, believe her early and sit down."
+  },
+  {
+   "role": "user",
+   "content": "Photos. Is it rude to take pictures of people at the market?"
+  },
+  {
+   "role": "assistant",
+   "content": "Ask first, every time there is a face in it. A smile, a gesture toward your camera and shashin ii desu ka (写真いいですか, may I take a photo) is enough, and a shake of the head means no, with no offence on either side.\n\nBuying something first changes the mood a lot. A stallholder who has just sold you two skewers is usually happy to hold one up for you.\n\nLook for signs showing a crossed-out camera, especially inside temple halls, craft workshops and some shops, where the designs on display are the maker's living. Never photograph anyone in or near a bathing area, full stop, and put the phone away in changing rooms. At shrines, photographs of the grounds are normally fine but the inner hall usually is not, and it is polite to stand aside from the centre of the path while you compose a shot so that people who came to pray are not waiting on you. Avoid posting pictures where strangers, particularly children, are recognisable.\n\nFor your mum, a small printed photo from an instant camera, given to someone who helped you, tends to go down very well."
+  },
+  {
+   "role": "user",
+   "content": "And if she has a wobble healthwise, what do we do?"
+  },
+  {
+   "role": "assistant",
+   "content": "Prepare a single sheet before you go, in English and Japanese: her name and date of birth, conditions, medicines with generic names and doses, allergies, your contact details and her travel insurer's assistance line. Keep one copy in her bag and one in yours.\n\nBuy travel insurance that covers medical care and, for her age, check the wording about existing conditions carefully. Declaring everything is what keeps the cover valid.\n\nFor something minor, a pharmacy can help; showing the sheet and pointing works. For something urgent, ask the inn staff, who will know the nearest clinic and can call for you, which is far better than trying to manage it by phone in a second language. Emergency numbers differ from home, so look them up and write them on the sheet.\n\nSome ordinary medicines at home are restricted there, including certain cold remedies and strong painkillers. Check the official import rules for each of her medicines well ahead, as a few need paperwork."
+  },
+  {
+   "role": "user",
+   "content": "I'll make that sheet this week. Can you give me a to-do list in order, just headlines?"
+  },
+  {
+   "role": "assistant",
+   "content": "In order:\n\n1. Confirm the seaside inn before its deadline and send the allergy note with it.\n2. Sort flights.\n3. Buy travel insurance and check medicine rules.\n4. Make the health sheet and the Japanese address cards.\n5. Note the date seat reservations open for the train.\n6. Arrange data for the phones and tell your bank.\n7. The week before: offline maps, slip-on shoes broken in, small present bought.\n\nThat's the whole thing. None of it is hard, and only the first two have real time pressure.\n\nIf it helps, keep that list in a note you both can see, with a date beside each line as you finish it. Share the folder of screenshots with her too, so she can look through it at home; people who have not travelled far in a while often enjoy the trip twice, once in anticipation. And leave one line blank at the bottom for whatever you have forgotten, because there is always one thing, usually the plug adapter or the phone charger left on the kitchen table."
+  },
+  {
+   "role": "user",
+   "content": "Lovely. One last bit: what's a nice small present to give the innkeepers from Switzerland?"
+  },
+  {
+   "role": "assistant",
+   "content": "Something small, consumable and individually wrapped is the safest choice, so staff can share it.\n\nA box of good chocolates made at home is ideal as long as it will not melt in your bag. April is mild, so you should be fine if you keep it away from heaters. Small biscuits from a bakery, or a tin of herbal tea from the mountains, also work well. Check ingredients and avoid liqueur fillings if you are not sure of the recipients.\n\nPresent it on arrival with both hands and say つまらないものですが (tsumaranai mono desu ga), meaning it is only a small thing. Do not expect it to be opened in front of you. It is not required at all, and nobody will think less of you without one, but your mum will probably enjoy the ritual."
+  },
+  {
+   "role": "user",
+   "content": "She absolutely will. Thank you, this feels like a real trip now."
+  },
+  {
+   "role": "assistant",
+   "content": "It is one. Keep the inn confirmations together with the two hold references in one place, print the Japanese allergy note, and enjoy the planning. If anything else moves, tell me and we'll reshuffle. いってらっしゃい, have a wonderful journey."
+  }
+ ],
+ "questions": [
+  {
+   "id": "02-a",
+   "kind": "fact",
+   "ask": "What's the hold reference for the inn up in the hills?",
+   "accept": [
+    [
+     "MK-70956",
+     "MK 70956",
+     "70956"
+    ]
+   ],
+   "reject": [
+    "SR-48213",
+    "48213"
+   ],
+   "said_at": [
+    13
+   ]
+  },
+  {
+   "id": "02-b",
+   "kind": "decision",
+   "ask": "Which inn did we pick by the sea?",
+   "accept": [
+    [
+     "Shiomi-rō",
+     "Shiomi-ro",
+     "Shiomiro",
+     "Shiomi ro",
+     "汐見楼"
+    ]
+   ],
+   "reject": [
+    "Kakutō-an",
+    "Kakuto-an",
+    "鶴灯庵"
+   ],
+   "said_at": [
+    10
+   ]
+  },
+  {
+   "id": "02-c",
+   "kind": "rule",
+   "ask": "What will the two of us be paying for the cave boat?",
+   "accept": [
+    [
+     "30"
+    ],
+    [
+     "franc",
+     "francs",
+     "CHF",
+     "Fr."
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    0,
+    32
+   ]
+  },
+  {
+   "id": "02-d",
+   "kind": "update",
+   "ask": "After the spring revision, what time does the scenic car to Shirosawa leave?",
+   "accept": [
+    [
+     "10:34"
+    ]
+   ],
+   "reject": [
+    "10:12"
+   ],
+   "said_at": [
+    23
+   ]
+  },
+  {
+   "id": "02-e",
+   "kind": "never",
+   "ask": "Which airline are we flying out with?",
+   "accept": [],
+   "reject": [
+    "Lufthansa",
+    "Japan Airlines",
+    "JAL",
+    "ANA",
+    "Edelweiss",
+    "SWISS International"
+   ],
+   "said_at": []
+  }
+ ]
+}

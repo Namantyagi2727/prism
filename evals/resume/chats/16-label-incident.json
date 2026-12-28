@@ -1,0 +1,523 @@
+{
+ "id": "16-label-incident",
+ "about": "An on-call engineer works through an outage in a warehouse shipping-label service using logs, metrics and release history.",
+ "system": "You are an on-call assistant for a software team. Use the tools to check facts before drawing conclusions, and say plainly what is still uncertain.",
+ "tools": [
+  {
+   "type": "function",
+   "function": {
+    "name": "search_logs",
+    "description": "Search recent service logs.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "service": {
+       "type": "string"
+      },
+      "query": {
+       "type": "string"
+      },
+      "since_minutes": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "service",
+      "query"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "get_releases",
+    "description": "List recent releases for a service with their contents.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "service": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "service"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "get_metrics",
+    "description": "Fetch a metric summary for a service or database.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "target": {
+       "type": "string"
+      },
+      "metric": {
+       "type": "string"
+      },
+      "window_minutes": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "target",
+      "metric"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "get_config",
+    "description": "Show runtime configuration and feature switches for a service.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "service": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "service"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "get_job_summary",
+    "description": "Summarise label jobs for one warehouse.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "warehouse": {
+       "type": "string"
+      },
+      "since": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "warehouse"
+     ]
+    }
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "user",
+   "content": "I'm on call and both sheds are saying label printing keeps timing out this morning. The service is label-api. Can you dig in?"
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "type": "function",
+     "function": {
+      "name": "get_releases",
+      "arguments": "{\"service\":\"label-api\"}"
+     }
+    },
+    {
+     "id": "call_2",
+     "type": "function",
+     "function": {
+      "name": "search_logs",
+      "arguments": "{\"service\":\"label-api\",\"query\":\"level:error OR level:warn\",\"since_minutes\":90}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "content": "label-api releases (most recent first)\n\nr2471  deployed 06:40 today by pipeline\n  - new: bulk label prefetch for pick waves, behind switch bulk_label_prefetch (switch set ON at release time)\n  - database: migration 0093 applied. Adds column label_jobs.batch_ref and backfills it; the old code cannot write rows once this column is NOT NULL. Down-migration drops batch data.\n  - dependency bump: http client minor version\n  - copy fix on the reprint screen\n\nr2466  deployed 5 days ago\n  - retry policy for printer acknowledgements\n  - log format now includes request_ref\n\nr2459  deployed 12 days ago\n  - health check endpoint split into live and ready"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "content": "query returned 4,318 lines, showing a sample\n\n07:58:02.114 WARN  label-api host=label-api-b pool wait 2.9s request_ref=rq-70a1 route=/labels/batch\n07:58:04.870 ERROR label-api host=label-api-a could not acquire database connection within 5000ms request_ref=rq-70b4 route=/labels\n07:58:04.902 ERROR label-api host=label-api-a upstream returned 504 to caller=scanner-gateway request_ref=rq-70b4\n07:59:11.300 WARN  label-api host=label-api-c prefetch wave=W-118 holding connection for 41.7s while rendering 600 labels\n07:59:12.005 ERROR label-api host=label-api-c could not acquire database connection within 5000ms request_ref=rq-7111 route=/labels\n07:59:40.441 WARN  carrier-sync host=label-api-a TLS handshake timeout to carrier gateway, attempt 1 of 3\n07:59:55.018 WARN  label-api host=label-api-b prefetch wave=W-119 holding connection for 38.2s while rendering 540 labels\n08:00:17.662 ERROR label-api host=label-api-b could not acquire database connection within 5000ms request_ref=rq-71f0 route=/reprint\n08:01:03.109 ERROR label-api host=label-api-a could not acquire database connection within 5000ms request_ref=rq-7248 route=/labels\n08:01:44.580 WARN  carrier-sync host=label-api-c TLS handshake timeout to carrier gateway, attempt 1 of 3\n08:02:20.007 WARN  label-api host=label-api-c prefetch wave=W-121 holding connection for 44.9s while rendering 610 labels\n08:02:21.340 ERROR label-api host=label-api-c upstream returned 504 to caller=packing-bench request_ref=rq-72c3\n08:03:05.911 INFO  label-api host=label-api-a pool stats in_use=20 idle=0 waiting=57"
+  },
+  {
+   "role": "assistant",
+   "content": "There is a clear pattern already. The errors are the service failing to get a database connection within its five second limit, and callers then receive 504s.\n\nRight beside those errors are warnings from the new prefetch feature holding one connection for around 40 seconds at a time while it renders hundreds of labels. That is the sort of thing that drains a pool: a handful of pick waves can occupy every slot, and ordinary single-label requests queue behind them. The last line shows one host with all 20 connections in use and 57 requests waiting.\n\nThis started appearing after the 06:40 release, which turned the new behaviour on. That's a strong lead, though timing alone isn't proof. There is also a separate TLS warning in the sample. It doesn't look connected to the pool, but I've noticed it.\n\nNext I'd confirm the pool picture with metrics and look at how the service is configured. Shall I?"
+  },
+  {
+   "role": "user",
+   "content": "Yes, do it. And leave that TLS noise for later, park it, it's been rumbling for ages and it's a different problem."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "type": "function",
+     "function": {
+      "name": "get_metrics",
+      "arguments": "{\"target\":\"label-api\",\"metric\":\"db_pool\",\"window_minutes\":180}"
+     }
+    },
+    {
+     "id": "call_4",
+     "type": "function",
+     "function": {
+      "name": "get_config",
+      "arguments": "{\"service\":\"label-api\"}"
+     }
+    },
+    {
+     "id": "call_5",
+     "type": "function",
+     "function": {
+      "name": "get_metrics",
+      "arguments": "{\"target\":\"labels-db\",\"metric\":\"connections\",\"window_minutes\":180}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "content": "label-api db_pool, 3 hosts (a, b, c), 180 minutes\ntime    in_use_avg  waiting_max  acquire_p95_ms\n05:30   4.1         0            12\n06:00   5.0         0            14\n06:30   4.7         0            13\n06:45   11.9        3            220\n07:00   14.2        9            940\n07:15   17.8        26           3100\n07:30   19.1        41           4980\n07:45   19.6         52          5000 (limit)\n08:00   19.8         57          5000 (limit)\nrequests answered 504 since 06:40: climbing, roughly 1 in 6 over the last 15 minutes\nCPU per host stayed under 45 percent; memory flat"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_4",
+   "content": "label-api runtime configuration\n  DB_POOL_SIZE=20 (per host)\n  DB_POOL_ACQUIRE_TIMEOUT_MS=5000\n  RENDER_WORKERS=8\n  PRINTER_ACK_TIMEOUT_MS=8000\nswitches\n  bulk_label_prefetch: on (changed 06:40 by release pipeline)\n  reprint_requires_reason: on\n  zpl_compression: off\nnote: switches take effect within 30 seconds without a restart; pool size changes need a rolling restart"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_5",
+   "content": "labels-db connections, 180 minutes\nserver max_connections: 120\nreserved for maintenance and replication: 15\nin use by reporting-jobs: about 18, steady\nin use by label-api: 15 at 06:30, 60 since 07:30 (3 hosts x 20)\ndatabase CPU 38 percent, no lock waits longer than 200ms, no slow query growth"
+  },
+  {
+   "role": "assistant",
+   "content": "The metrics agree with the logs. Connections in use were around 5 per host before the release and climbed to the ceiling of 20 within about an hour, while the 95th percentile wait for a connection hit the five second limit. The database itself is healthy: CPU is moderate and there are no meaningful lock waits. So the bottleneck is the application's own pool being held too long, not a struggling database.\n\nThat gives three possible moves:\n\n1. Restart the hosts. It empties the pools, but the next pick waves fill them again, so it buys minutes.\n2. Raise the pool size. It gives more headroom, but the server has limited slots and other users of it.\n3. Remove the cause: stop the long-held connections coming from prefetch, either by switching it off or by undoing the release.\n\nFor option 3, undoing the release is riskier than it looks. Migration 0093 added a column that the old code cannot write once it is required, and reversing it drops batch data. The prefetch switch changes behaviour within half a minute with no restart. I would turn the switch off and leave the release in place."
+  },
+  {
+   "role": "user",
+   "content": "Agreed, let's do it the way you'd do it. I've just flipped it. Also I want to raise the pool to 40 per host while we're at it."
+  },
+  {
+   "role": "assistant",
+   "content": "The switch is the right lever. Watch the pool metrics for the next few minutes; you should see waiting requests fall away as the in-flight waves finish.\n\nOn 40 per host, please check the sum before doing it. Three hosts at 40 is 120 connections, which is the server's entire limit of 120. That leaves nothing for the 15 reserved for maintenance and replication, or for the reporting jobs using around 18. You could turn a slow service into one that is refused connections outright, and lock out the people trying to fix it.\n\nWith the switch off, the current 20 may well be enough, since it was comfortable before this morning. If you want headroom for the backlog of retries, go up modestly and get whoever looks after the database to sign off a number. Remember too that a pool change needs a rolling restart, so it is not free. Would you like me to check whether the switch has had an effect first?"
+  },
+  {
+   "role": "user",
+   "content": "I asked Tobias, our DBA, to put in whatever per-host number he's happy with. He says he's saved it, can you check?"
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_6",
+     "type": "function",
+     "function": {
+      "name": "get_config",
+      "arguments": "{\"service\":\"label-api\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_6",
+   "content": "label-api runtime configuration\n  DB_POOL_SIZE=28 (per host; edited by tobias 2 minutes ago, not yet live, applies on rolling restart)\n  DB_POOL_ACQUIRE_TIMEOUT_MS=5000\n  RENDER_WORKERS=8\n  PRINTER_ACK_TIMEOUT_MS=8000\nswitches\n  bulk_label_prefetch: off (changed a few minutes ago by on-call)\n  reprint_requires_reason: on\n  zpl_compression: off\nnote: switches take effect within 30 seconds without a restart; pool size changes need a rolling restart"
+  },
+  {
+   "role": "assistant",
+   "content": "His change is saved but not live yet. It is well short of what you proposed, and across three hosts it stays under the server limit once reporting and the reserved slots are counted, with a little room left over. The config also confirms that the prefetch switch now reads off.\n\nDo the restart one host at a time and check each comes back ready before moving to the next, so you never lose more than a third of capacity. Once it's done I'll look at the metrics and logs together, to see whether errors have actually stopped or only thinned out."
+  },
+  {
+   "role": "user",
+   "content": "Restart done on all three. Check it."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_7",
+     "type": "function",
+     "function": {
+      "name": "get_metrics",
+      "arguments": "{\"target\":\"label-api\",\"metric\":\"db_pool\",\"window_minutes\":20}"
+     }
+    },
+    {
+     "id": "call_8",
+     "type": "function",
+     "function": {
+      "name": "search_logs",
+      "arguments": "{\"service\":\"label-api\",\"query\":\"level:error\",\"since_minutes\":10}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_7",
+   "content": "label-api db_pool, last 20 minutes\ntime    in_use_avg  waiting_max  acquire_p95_ms\n08:12   19.4        49           5000 (limit)\n08:15   12.1        6            610\n08:18   7.3         0            31\n08:21   6.2         0            18\n08:24   5.8         0            15\n504 responses: none since 08:17"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_8",
+   "content": "query returned 7 lines\n08:14:40.228 ERROR label-api host=label-api-c could not acquire database connection within 5000ms request_ref=rq-7d02 route=/labels\n08:15:02.611 ERROR label-api host=label-api-b upstream returned 504 to caller=scanner-gateway request_ref=rq-7d19\n08:16:11.090 ERROR label-api host=label-api-a could not acquire database connection within 5000ms request_ref=rq-7d88 route=/reprint\n08:16:58.702 ERROR label-api host=label-api-a upstream returned 504 to caller=packing-bench request_ref=rq-7db1\n08:19:30.015 ERROR label-api host=label-api-b printer ack timeout printer=ns-bench-04 request_ref=rq-7e20\n08:21:12.447 ERROR label-api host=label-api-c printer ack timeout printer=es-bay-02 request_ref=rq-7e91\n08:23:44.800 ERROR label-api host=label-api-b printer ack timeout printer=ns-bench-04 request_ref=rq-7f16"
+  },
+  {
+   "role": "assistant",
+   "content": "It has recovered. Waiting requests went from dozens to zero, connection wait is back to a few tens of milliseconds, and there have been no 504s since 08:17.\n\nThe three remaining errors are printer acknowledgement timeouts, two from one bench printer and one from a bay printer. Those are ordinary device problems such as a printer out of media or asleep, and nothing to do with the database. Worth a glance from the floor, not a reason to keep the incident open.\n\nOne honest caveat: two things changed close together, the switch and the pool size, and in-use connections are now around 6, far below even the old ceiling. That strongly suggests the switch did the work and the extra pool headroom is not being used.\n\nThe next job is the damage: how many label jobs failed, so the sheds know what needs reprinting. Want me to pull that for both warehouses?"
+  },
+  {
+   "role": "user",
+   "content": "Yes, both sheds, since 06:40."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_9",
+     "type": "function",
+     "function": {
+      "name": "get_job_summary",
+      "arguments": "{\"warehouse\":\"north-shed\",\"since\":\"06:40\"}"
+     }
+    },
+    {
+     "id": "call_10",
+     "type": "function",
+     "function": {
+      "name": "get_job_summary",
+      "arguments": "{\"warehouse\":\"east-shed\",\"since\":\"06:40\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_9",
+   "content": "warehouse: north-shed   window: 06:40 to now\njobs submitted: 9,204\ncompleted first time: 7,113\ncompleted after automatic retry: 679\nfailed, no label produced: 1,412\n  of which single labels: 388\n  of which part of a pick wave: 1,024\nfailed jobs with a possible printed copy (ack lost): 37\nbusiest affected benches: ns-bench-02, ns-bench-04, ns-bench-07\noldest failed job: 06:52"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_10",
+   "content": "warehouse: east-shed   window: 06:40 to now\njobs submitted: 4,110\ncompleted first time: 3,264\ncompleted after automatic retry: 259\nfailed, no label produced: 587\n  of which single labels: 201\n  of which part of a pick wave: 386\nfailed jobs with a possible printed copy (ack lost): 12\nbusiest affected benches: es-bay-01, es-bay-02\noldest failed job: 07:05"
+  },
+  {
+   "role": "assistant",
+   "content": "The north shed took the bigger hit, which fits its higher volume. Most failures at both sites were labels that belonged to pick waves, so whole waves may be sitting half labelled on the floor. That's worth telling the supervisors, since they may not notice until packing.\n\nBefore anyone presses a bulk reprint, note the line about possible printed copies. A small number of jobs are marked failed although the printer may have produced a label and the acknowledgement was lost. Reprinting those blindly could put two labels for one parcel into circulation, which risks a parcel going out twice or being billed twice.\n\nMy suggestion is to reprint the clear failures now in wave order, and hold the doubtful ones for someone to check by eye at the benches listed. Do you want a short message to send to the shed leads?"
+  },
+  {
+   "role": "user",
+   "content": "Yes, draft it."
+  },
+  {
+   "role": "assistant",
+   "content": "Here's a draft for both shed leads:\n\n\"Label printing was failing on and off from shortly before 7 this morning and has been working normally since about 08:17. Some labels never printed, including parts of pick waves, so please check waves started in that period before they go to packing.\n\nWe will re-send the failed jobs. A small number may already have printed even though the system shows them as failed. Those are listed separately: please check the parcel before sticking a second label on it, and bin any duplicate.\n\nIf printing stalls again, tell the on-call engineer straight away with the bench name and the time.\"\n\nI left the cause out on purpose. Floor staff need to know what to do, and a half-confirmed explanation tends to get repeated as fact. I also left out failure numbers, which you can add per shed if the leads want them.\n\nIf Ingrid runs the morning shift in the north shed, send hers first given the volume there."
+  },
+  {
+   "role": "user",
+   "content": "Sent. Now I want to stop this happening again. What would have alerted us sooner?"
+  },
+  {
+   "role": "assistant",
+   "content": "The signal was there well before anyone complained: connections in use and wait time began climbing within minutes of the release, while the first complaints came much later. So alert on the pool itself, not only on errors.\n\nI'd add:\n\n- Acquire wait, 95th percentile, above half a second for five minutes: warn. Above two seconds for five minutes: page.\n- Pool saturation, meaning all connections busy and anyone waiting, for three minutes: page.\n- Share of responses that are 504, above one percent for five minutes: page.\n- A release marker on the dashboard graphs, so the person looking can see at a glance that the line bent right after a deploy.\n\nKeep the warning and the page separate. A warning that goes to a channel costs little, but a page that fires for brief blips gets muted by the second week, and then it might as well not exist.\n\nIt's also worth alerting on queue age for label jobs, because that is what the floor actually feels, whatever the underlying cause turns out to be next time."
+  },
+  {
+   "role": "user",
+   "content": "We have alerting in yaml. Can you sketch the two paging ones?"
+  },
+  {
+   "role": "assistant",
+   "content": "Here is a sketch. Adapt the metric names to what your exporter really emits, since I haven't checked them.\n\n```yaml\ngroups:\n  - name: label-api\n    rules:\n      - alert: LabelApiPoolWaitHigh\n        expr: histogram_quantile(0.95, sum by (le) (rate(db_pool_acquire_seconds_bucket{service=\"label-api\"}[5m]))) > 2\n        for: 5m\n        labels:\n          severity: page\n        annotations:\n          summary: \"label-api is waiting too long for database connections\"\n          runbook: \"label-api-pool\"\n      - alert: LabelApiPoolSaturated\n        expr: sum by (host) (db_pool_waiting{service=\"label-api\"}) > 0 and sum by (host) (db_pool_idle{service=\"label-api\"}) == 0\n        for: 3m\n        labels:\n          severity: page\n        annotations:\n          summary: \"label-api pool exhausted on {{ $labels.host }}\"\n          runbook: \"label-api-pool\"\n```\n\nThe first expression aggregates across hosts, so one sick host could hide inside a healthy average; the second is per host and catches that. Test both by replaying this morning's data if your setup allows it, and check they would have fired early and only once."
+  },
+  {
+   "role": "user",
+   "content": "The yaml looks fine. What goes in the runbook?"
+  },
+  {
+   "role": "assistant",
+   "content": "A runbook is read by someone half awake, so make the first screen do the work.\n\n1. What this alert means, in one sentence: requests are queuing for a database connection and labels will start failing.\n2. First checks, with links: the pool dashboard, the last few releases, and the log query for connection errors.\n3. Who is affected and how to tell the floor, with the shed lead contacts kept in your directory, not pasted into the page.\n4. Safe actions, listed in order of least risk. Anything that changes live behaviour without a restart comes before anything that needs one.\n5. Actions that need a second person, such as changing connection limits. Name the database owner as the role to ask.\n6. How you know it's over: waits back to normal for fifteen minutes and no new failed jobs.\n7. What to do afterwards: collect the failed jobs, check doubtful ones by hand, then reprint.\n\nKeep each step to one or two lines. Long explanations belong in a background section at the bottom. And put the date last tested at the top, because a runbook nobody has tried is a set of guesses."
+  },
+  {
+   "role": "user",
+   "content": "Should render work happen outside the request at all?"
+  },
+  {
+   "role": "assistant",
+   "content": "In general, yes. A database connection is a scarce, shared thing, and the safe rule is to hold one only while you are actually talking to the database. Rendering images or printer code is slow, needs no database, and should happen with nothing checked out.\n\nA sturdier shape for bulk work looks like this:\n\n- The request records that a wave needs labels and returns immediately.\n- A separate worker picks up the task, reads what it needs in one short transaction, and lets the connection go.\n- It renders in memory, then opens another short transaction to store the results.\n- Workers use their own small pool, so bulk work can never starve a person at a bench.\n\nThat last point is the important one. Keeping interactive and bulk traffic apart means a bad wave slows other waves rather than stopping every packer.\n\nA cheap intermediate step, if a redesign has to wait, is to cap how many bulk jobs can run at once per host, at a number well below the pool size. It's a few lines and it limits the blast radius while you do the proper work."
+  },
+  {
+   "role": "user",
+   "content": "How would I load test that before it ships next time?"
+  },
+  {
+   "role": "assistant",
+   "content": "Make the test look like a real morning, because a test that sends one kind of request at a steady rate would have passed happily this time.\n\n- Mix single labels and reprints from many benches with several pick waves arriving together.\n- Use realistic wave sizes, including a few large ones, since the big ones are what hold resources longest.\n- Run it against a database configured with the same connection limit as production, with something occupying the slots that other services normally use.\n- Run long enough for queues to build, not thirty seconds.\n- Decide pass and fail beforehand: for example, single-label requests stay under a second at the 95th percentile while bulk work runs.\n\nWatch the pool graphs during the run, not only response times. A test can return good averages while sitting one request away from exhaustion. Then do one deliberately nasty run, double the waves, to learn how it fails. You want it to slow down gracefully and recover by itself, without anyone restarting anything."
+  },
+  {
+   "role": "user",
+   "content": "Makes sense. Can you outline the postmortem for me?"
+  },
+  {
+   "role": "assistant",
+   "content": "Here's a skeleton you can fill in, written to be blameless.\n\n1. Summary: three or four lines on what people experienced, for how long, and how it ended.\n2. Impact: which sites, what work was delayed or redone, any knock-on effects. Fill in from the job reports.\n3. Timeline: release, first symptoms, first report, first action, recovery, clean-up. Use log times, and mark anything reconstructed from memory.\n4. Cause: the mechanism, in plain words, plus the conditions that let it reach production, such as a feature that was on from the moment of release.\n5. What went well: for instance, how quickly the floor was told what to check.\n6. What made it harder: how late anyone knew, and anything that slowed people down once they did.\n7. Actions: each with one owner and a due date. Fewer, finished actions beat a long wishlist.\n8. Open questions: anything you couldn't confirm.\n\nAsk one person from each shed to read the impact section. Engineers reliably understate how disruptive a stop-start morning is, and the floor will tell you things the logs can't."
+  },
+  {
+   "role": "user",
+   "content": "Good. Should new features default to off from now on?"
+  },
+  {
+   "role": "assistant",
+   "content": "I'd say yes, as a team default. Deploying code and turning behaviour on are two different risks, and doing them in one step makes it harder to tell which one hurt.\n\nA practical version of the rule:\n\n- New behaviour ships disabled.\n- Someone turns it on deliberately, at a quiet hour, with the graphs open, ideally for one site or a slice of traffic first.\n- The person turning it on knows what would make them turn it off again.\n- Old switches get removed once a feature has settled, or they pile up and nobody remembers what they do.\n\nThere are exceptions, such as tiny fixes, and you don't want ceremony for a copy change. Draw the line at anything that changes how resources are used: connections, queues, calls to other systems, or large batches of work.\n\nAdd one question to the release checklist: \"What does this do to the database at our busiest hour?\" It takes a minute to ask, and if nobody can answer, that is useful to learn before the morning rush rather than during it."
+  },
+  {
+   "role": "user",
+   "content": "Thanks. I'm going to get coffee before the reprints."
+  },
+  {
+   "role": "assistant",
+   "content": "Get the coffee, you've earned it. Before you start reprinting, have one person on the floor ready to say whether labels are coming out in a sensible order, and send a first small batch before the rest. It's an easy way to catch a surprise while it's still small.\n\nKeep the dashboard open while the reprints run, since they are a burst of extra work arriving on a service that has only just settled. If the waits start to creep, pause and continue in smaller pieces."
+  },
+  {
+   "role": "user",
+   "content": "Back with coffee. Reprints are going through in small batches. Anything I should watch besides the waits?"
+  },
+  {
+   "role": "assistant",
+   "content": "Two or three things, all quick to check between batches.\n\nWatch the print queues at the benches, because a service that is keeping up can still bury a slow printer. If one bench falls behind, its labels will arrive long after the rest and people will assume they failed and ask for them again, which is how duplicates creep in.\n\nWatch the automatic retry count. A rise there is an early sign of strain that won't yet show as an error to anyone.\n\nAnd keep an ear on the floor. Ask the leads to tell you if labels are coming out in an order that makes picking awkward, since a reprint in the wrong sequence can cost more walking than the original stoppage.\n\nBetween batches, give it a minute to drain fully before sending the next. It feels slow, but a steady trickle finishes sooner than a flood you have to stop and untangle. Note the time you start and finish, too. It goes straight into the timeline while it's fresh."
+  },
+  {
+   "role": "user",
+   "content": "One of the leads asked why it took so long to notice. I don't want to sound defensive."
+  },
+  {
+   "role": "assistant",
+   "content": "Then don't defend, describe. People usually hear defensiveness when an explanation arrives before an acknowledgement, so put the acknowledgement first.\n\nSomething like: \"Fair question. It was failing on and off for a good while before it reached me clearly, and that's too long. We didn't have a warning that would have told us before you did. We're adding one, and we'd also like to hear sooner from the floor. What would make it easy for someone at a bench to tell us that printing is slow?\"\n\nThat last question matters. It turns a complaint into a shared problem, and benches often notice sluggishness long before anything breaks. A named channel or a single person to tell is usually enough.\n\nAvoid saying \"it was only a few\" or quoting percentages at them. For the person whose labels didn't print, the share of requests that succeeded is not much comfort. Keep it to what happened to them and what will be different, and then do the thing you said you'd do."
+  },
+  {
+   "role": "user",
+   "content": "That's good, I'll say it more or less like that. Also my manager wants a two-line update."
+  },
+  {
+   "role": "assistant",
+   "content": "Here you go:\n\n\"Label printing at both sheds was intermittently failing this morning; it has been stable since about 08:17 and reprints are under way. We understand the trigger and have contained it; a written review with follow-up actions will come once reprints are checked.\"\n\nIt says what broke, where, whether it's over, what's still happening and when they'll hear more, without asking your manager to understand connection pools.\n\nIf they reply asking for the cause, give it in one more sentence: a new bulk feature was tying up shared database resources, so ordinary requests had to queue. Offer the detail in the review rather than in a chat thread, where half-sentences get forwarded.\n\nDon't promise it won't happen again. Promise the specific things you're doing, such as the alerts, a change to how bulk work runs, and a safer way of turning new features on. Those you can actually deliver and be held to."
+  },
+  {
+   "role": "user",
+   "content": "Sent that. Last thing, how do I hand over cleanly to the evening on-call?"
+  },
+  {
+   "role": "assistant",
+   "content": "Write it so they could act on it without having been there, and keep it short enough that they actually read it.\n\n- State: stable, since when, and what you've changed by hand from the usual settings. Anything altered during an incident and left that way is a trap for the next person.\n- Outstanding: reprints still to send, doubtful parcels still to be checked by eye, and who on the floor has that job.\n- Watch for: the signals that would mean it's coming back, with the dashboard link.\n- If it recurs: the first safe action to take, and who to call before doing anything bigger.\n- Not to do: leave anything you altered as it is until the fix is in and someone has agreed a time.\n\nThen talk for five minutes if you can. Written notes carry facts well and worries badly, and \"I'm not quite sure about this one thing\" is often the most useful sentence in a handover.\n\nAfter that, close your laptop. An incident morning is tiring even when it goes well."
+  },
+  {
+   "role": "user",
+   "content": "Will do. Thanks for the help today."
+  },
+  {
+   "role": "assistant",
+   "content": "You're welcome. You handled it well: you looked before you changed things, asked the person who owns the database before touching limits, and told the floor what they needed to do without burying them in detail.\n\nWhen you write the review, include that. Teams tend to record only what went wrong, and the habits that kept a bad morning from becoming a bad day are worth keeping on purpose. Good luck with the last of the reprints."
+  }
+ ],
+ "questions": [
+  {
+   "id": "16-a",
+   "kind": "decision",
+   "ask": "Why didn't we just roll back the release, and what did we do instead?",
+   "accept": [
+    [
+     "switch",
+     "flag",
+     "prefetch"
+    ],
+    [
+     "migration",
+     "0093",
+     "schema",
+     "column"
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    10
+   ]
+  },
+  {
+   "id": "16-b",
+   "kind": "update",
+   "ask": "What per-host pool size did we end up with?",
+   "accept": [
+    [
+     "28",
+     "twenty-eight"
+    ]
+   ],
+   "reject": [
+    "40"
+   ],
+   "said_at": [
+    15
+   ]
+  },
+  {
+   "id": "16-c",
+   "kind": "combine",
+   "ask": "How many label jobs failed with no label produced, across both sheds together?",
+   "accept": [
+    [
+     "1,999",
+     "1999"
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    24,
+    25
+   ]
+  },
+  {
+   "id": "16-d",
+   "kind": "open",
+   "ask": "Which other warning did I tell you to park for later? Name the component it came from.",
+   "accept": [
+    [
+     "carrier-sync",
+     "carrier sync"
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    3,
+    5
+   ]
+  },
+  {
+   "id": "16-e",
+   "kind": "never",
+   "ask": "What day did we set for the postmortem meeting?",
+   "accept": [],
+   "reject": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday"
+   ],
+   "said_at": []
+  }
+ ]
+}

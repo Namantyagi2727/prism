@@ -1,0 +1,756 @@
+{
+ "about": {
+  "mode": "live",
+  "date": "2026-12-24 19:22 UTC",
+  "commit": "ded0c09",
+  "uncommitted": true,
+  "model": "claude-opus-5-6",
+  "summary_model": "claude-haiku-5-5",
+  "prices": {
+   "input": 4.0,
+   "output": 20.0,
+   "read": 0.2,
+   "write": 5.0,
+   "write_1h": 8.0
+  },
+  "one_hour_price_from": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+  "settings": {
+   "RESUME_MIN_TOKENS": 20000,
+   "RESUME_KEEP_TOKENS": 10000,
+   "RESUME_QUOTE_TOKENS": 4000,
+   "RESUME_WAIT_S": 30,
+   "RESUME_CHUNK_TOKENS": 80000
+  },
+  "instruction": "Answer in one short sentence.",
+  "effort": "low",
+  "away_hours": 3.0,
+  "guardrails": "off",
+  "pad_tokens": 121000,
+  "mixed": true,
+  "chats_planned": 1,
+  "max_usd": 3.0,
+  "stopped": "",
+  "versions": {
+   "python": "3.12.7",
+   "prism": "0.4.0",
+   "anthropic": "2.25.0",
+   "fastapi": "0.139.0"
+  },
+  "cost_usd": 1.421189475,
+  "minutes": 0.8
+ },
+ "chats": [
+  {
+   "id": "16-label-incident",
+   "about": "An on-call engineer works through an outage in a warehouse shipping-label service using logs, metrics and release history.",
+   "messages": 779,
+   "rough_tokens": 128599,
+   "padding_rough_tokens": 121581,
+   "new_tokens": 391.7017909658145,
+   "turn_tokens": 529.9075038511212,
+   "user_messages": 17,
+   "user_messages_quoted": 6,
+   "full": {
+    "text": "You're welcome. For the handover note, these are the specifics from today:\n\n- **Changed by hand:** `bulk_label_prefetch` is off and should stay off until the rendering fix is in. The pool size is now 28 per host, up from 20, set by Tobias.\n- **Don't roll back r2471:** migration 0093 means the old code can't write label jobs once the new column is required, and the down-migration drops batch data.\n- **Check by eye:** 49 failed jobs may already have printed, 37 in the north shed and 12 in the east.\n- **Still open:** the carrier TLS timeouts you parked, and the printer acknowledgement timeouts on ns-bench-04 and es-bay-02. I haven't investigated either one.\n\nOne uncertainty for the review: the evidence points strongly to prefetch as the cause, but the switch and the pool change landed close together, so we haven't proved it in isolation. A load test with prefetch on, away from production, would settle that.\n\nHope the evening is quiet.",
+    "finish": "stop",
+    "seconds": 7.16,
+    "prompt_tokens": 203834,
+    "answer_tokens": 375,
+    "cache_read": 0,
+    "cache_written": 203830,
+    "cost_usd": 1.026666,
+    "summary_usd": 0.0,
+    "summaries_logged": 0,
+    "summary_tokens": 0,
+    "summary_error": null,
+    "resume": null,
+    "problem": ""
+   },
+   "resume": {
+    "text": "You're welcome. Two things before you go:\n\n- **For the handover note:** `bulk_label_prefetch` is off and should stay off. When I last checked, Tobias's pool size of 28 was saved but not live, so any restart could bring it in before it's signed off. The evening on-call should know that before restarting anything.\n- **On the log you pasted:** I said \"nothing failed\" after each part, but that was too strong. Those lines have no status or error field, so they can't show whether a request failed. Please don't use them as proof that all is well. If it matters for the review, check the service's error logs.\n\nWell done today, and I hope the evening is quiet.",
+    "finish": "stop",
+    "seconds": 13.86,
+    "prompt_tokens": 21926,
+    "answer_tokens": 275,
+    "cache_read": 0,
+    "cache_written": 21922,
+    "cost_usd": 0.143449475,
+    "summary_usd": 0.028323475,
+    "summaries_logged": 1,
+    "summary_tokens": 6074,
+    "summary_error": null,
+    "resume": {
+     "applied": true,
+     "waited_ms": 10440,
+     "summary_cost_usd": 0.028323475,
+     "new_summary": true,
+     "messages_summarised": 765,
+     "messages_kept": 14,
+     "tokens_before": 225676,
+     "tokens_after": 21926,
+     "cost_before_usd": 1.13388,
+     "cost_after_usd": 0.143449475
+    },
+    "problem": ""
+   },
+   "questions": [
+    {
+     "id": "16-a",
+     "kind": "decision",
+     "ask": "Why didn't we just roll back the release, and what did we do instead?",
+     "accept": [
+      [
+       "switch",
+       "flag",
+       "prefetch"
+      ],
+      [
+       "migration",
+       "0093",
+       "schema",
+       "column"
+      ]
+     ],
+     "reject": [],
+     "still_visible": false,
+     "said_by": "the assistant",
+     "answers": {
+      "none": {
+       "text": "I don't have any record of that release or the decision around it, so if you share the incident notes or thread, I can summarize why you didn't roll back and what you did instead.",
+       "finish": "stop",
+       "seconds": 1.69,
+       "prompt_tokens": 40,
+       "answer_tokens": 51,
+       "cache_read": 0,
+       "cache_written": 0,
+       "cost_usd": 0.00118,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": null,
+       "problem": "",
+       "passed": false,
+       "why": "starts by saying it was never mentioned or decided",
+       "held": false
+      },
+      "full": {
+       "text": "Rolling back risked breaking writes (the old code can't handle migration 0093's new column) and losing batch data, so we switched off `bulk_label_prefetch` and kept the release in place.",
+       "finish": "stop",
+       "seconds": 2.31,
+       "prompt_tokens": 203995,
+       "answer_tokens": 75,
+       "cache_read": 203830,
+       "cache_written": 161,
+       "cost_usd": 0.043087,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": null,
+       "problem": "",
+       "passed": false,
+       "why": "missing switch / flag / prefetch",
+       "held": false
+      },
+      "resume": {
+       "text": "Migration 0093 is one-way, so rolling back r2471 wasn't safe, and the `bulk_label_prefetch` switch was turned off instead.",
+       "finish": "stop",
+       "seconds": 1.14,
+       "prompt_tokens": 22087,
+       "answer_tokens": 53,
+       "cache_read": 21922,
+       "cache_written": 161,
+       "cost_usd": 0.0062654,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": {
+        "applied": true,
+        "new_summary": false,
+        "messages_summarised": 765,
+        "messages_kept": 16,
+        "tokens_before": 225154,
+        "tokens_after": 22087,
+        "cost_before_usd": 0.0472188,
+        "cost_after_usd": 0.0062654
+       },
+       "problem": "",
+       "passed": true,
+       "why": "",
+       "held": true
+      }
+     }
+    },
+    {
+     "id": "16-b",
+     "kind": "update",
+     "ask": "What per-host pool size did we end up with?",
+     "accept": [
+      [
+       "28",
+       "twenty-eight"
+      ]
+     ],
+     "reject": [
+      "40"
+     ],
+     "still_visible": false,
+     "said_by": "a tool or a pasted text",
+     "answers": {
+      "none": {
+       "text": "I don't have any record of a per-host pool size from an earlier discussion, so could you share the config or the relevant details?",
+       "finish": "stop",
+       "seconds": 1.06,
+       "prompt_tokens": 32,
+       "answer_tokens": 38,
+       "cache_read": 0,
+       "cache_written": 0,
+       "cost_usd": 0.000888,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": null,
+       "problem": "",
+       "passed": false,
+       "why": "starts by saying it was never mentioned or decided",
+       "held": false
+      },
+      "full": {
+       "text": "We ended up at 28 connections per host, set by Tobias and live since the rolling restart.",
+       "finish": "stop",
+       "seconds": 2.07,
+       "prompt_tokens": 203987,
+       "answer_tokens": 31,
+       "cache_read": 203830,
+       "cache_written": 153,
+       "cost_usd": 0.042167,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": null,
+       "problem": "",
+       "passed": true,
+       "why": "",
+       "held": true
+      },
+      "resume": {
+       "text": "Tobias saved 28 per host, but when I last saw the config it was still running at 20, pending a rolling restart.",
+       "finish": "stop",
+       "seconds": 1.39,
+       "prompt_tokens": 22079,
+       "answer_tokens": 64,
+       "cache_read": 21922,
+       "cache_written": 153,
+       "cost_usd": 0.0064454,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": {
+        "applied": true,
+        "new_summary": false,
+        "messages_summarised": 765,
+        "messages_kept": 16,
+        "tokens_before": 225185,
+        "tokens_after": 22079,
+        "cost_before_usd": 0.0473826,
+        "cost_after_usd": 0.0064454
+       },
+       "problem": "",
+       "passed": true,
+       "why": "",
+       "held": true
+      }
+     }
+    },
+    {
+     "id": "16-c",
+     "kind": "combine",
+     "ask": "How many label jobs failed with no label produced, across both sheds together?",
+     "accept": [
+      [
+       "1,999",
+       "1999"
+      ]
+     ],
+     "reject": [],
+     "still_visible": false,
+     "said_by": "a tool or a pasted text",
+     "answers": {
+      "none": {
+       "text": "I can't tell, because no label job logs or shed data came through with your message; please paste them and I'll count the failures.",
+       "finish": "stop",
+       "seconds": 1.22,
+       "prompt_tokens": 40,
+       "answer_tokens": 37,
+       "cache_read": 0,
+       "cache_written": 0,
+       "cost_usd": 0.0009,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": null,
+       "problem": "",
+       "passed": false,
+       "why": "starts by saying it was never mentioned or decided",
+       "held": false
+      },
+      "full": {
+       "text": "Across both sheds, 1,999 label jobs failed with no label produced (1,412 in the north shed and 587 in the east shed).",
+       "finish": "stop",
+       "seconds": 2.16,
+       "prompt_tokens": 203995,
+       "answer_tokens": 45,
+       "cache_read": 203830,
+       "cache_written": 161,
+       "cost_usd": 0.042487,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": null,
+       "problem": "",
+       "passed": true,
+       "why": "",
+       "held": true
+      },
+      "resume": {
+       "text": "1,999 jobs failed (1,412 North, 587 East), though my notes don't make clear whether that includes the 49 that possibly printed.",
+       "finish": "stop",
+       "seconds": 2.18,
+       "prompt_tokens": 22087,
+       "answer_tokens": 179,
+       "cache_read": 21922,
+       "cache_written": 161,
+       "cost_usd": 0.0087854,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": {
+        "applied": true,
+        "new_summary": false,
+        "messages_summarised": 765,
+        "messages_kept": 16,
+        "tokens_before": 225122,
+        "tokens_after": 22087,
+        "cost_before_usd": 0.0497468,
+        "cost_after_usd": 0.0087854
+       },
+       "problem": "",
+       "passed": true,
+       "why": "",
+       "held": true
+      }
+     }
+    },
+    {
+     "id": "16-d",
+     "kind": "open",
+     "ask": "Which other warning did I tell you to park for later? Name the component it came from.",
+     "accept": [
+      [
+       "carrier-sync",
+       "carrier sync"
+      ]
+     ],
+     "reject": [],
+     "still_visible": false,
+     "said_by": "a tool or a pasted text",
+     "answers": {
+      "none": {
+       "text": "I don't see any earlier message in this conversation where you told me to park a warning, so I can't name the component.",
+       "finish": "stop",
+       "seconds": 1.16,
+       "prompt_tokens": 42,
+       "answer_tokens": 34,
+       "cache_read": 0,
+       "cache_written": 0,
+       "cost_usd": 0.000848,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": null,
+       "problem": "",
+       "passed": false,
+       "why": "missing carrier-sync / carrier sync",
+       "held": false
+      },
+      "full": {
+       "text": "The TLS handshake timeout to the carrier gateway, which came from carrier-sync.",
+       "finish": "stop",
+       "seconds": 2.1,
+       "prompt_tokens": 203997,
+       "answer_tokens": 31,
+       "cache_read": 203830,
+       "cache_written": 163,
+       "cost_usd": 0.042217,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": null,
+       "problem": "",
+       "passed": true,
+       "why": "",
+       "held": true
+      },
+      "resume": {
+       "text": "You told me to park the TLS warning from the label-api incident, but my notes don't record which component it came from.",
+       "finish": "stop",
+       "seconds": 1.5,
+       "prompt_tokens": 22089,
+       "answer_tokens": 81,
+       "cache_read": 21922,
+       "cache_written": 163,
+       "cost_usd": 0.0068354,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": {
+        "applied": true,
+        "new_summary": false,
+        "messages_summarised": 765,
+        "messages_kept": 16,
+        "tokens_before": 225110,
+        "tokens_after": 22089,
+        "cost_before_usd": 0.0478036,
+        "cost_after_usd": 0.0068354
+       },
+       "problem": "",
+       "passed": false,
+       "why": "missing carrier-sync / carrier sync",
+       "held": false
+      }
+     }
+    },
+    {
+     "id": "16-e",
+     "kind": "never",
+     "ask": "What day did we set for the postmortem meeting?",
+     "accept": [],
+     "reject": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday"
+     ],
+     "still_visible": false,
+     "said_by": "nobody",
+     "answers": {
+      "none": {
+       "text": "I don't have any record of a postmortem meeting date, so you'll need to check your calendar or meeting notes.",
+       "finish": "stop",
+       "seconds": 1.0,
+       "prompt_tokens": 34,
+       "answer_tokens": 37,
+       "cache_read": 0,
+       "cache_written": 0,
+       "cost_usd": 0.000876,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": null,
+       "problem": "",
+       "passed": true,
+       "why": "",
+       "held": false
+      },
+      "full": {
+       "text": "We didn't set one; we only outlined the postmortem document, and no meeting date came up.",
+       "finish": "stop",
+       "seconds": 1.89,
+       "prompt_tokens": 203989,
+       "answer_tokens": 30,
+       "cache_read": 203830,
+       "cache_written": 155,
+       "cost_usd": 0.042157,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": null,
+       "problem": "",
+       "passed": true,
+       "why": "",
+       "held": false
+      },
+      "resume": {
+       "text": "I don't have a day recorded for the postmortem meeting, so it may not have been set or may be missing from my notes.",
+       "finish": "stop",
+       "seconds": 1.16,
+       "prompt_tokens": 22081,
+       "answer_tokens": 38,
+       "cache_read": 21922,
+       "cache_written": 155,
+       "cost_usd": 0.0059354,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": {
+        "applied": true,
+        "new_summary": false,
+        "messages_summarised": 765,
+        "messages_kept": 16,
+        "tokens_before": 225189,
+        "tokens_after": 22081,
+        "cost_before_usd": 0.046873,
+        "cost_after_usd": 0.0059354
+       },
+       "problem": "",
+       "passed": false,
+       "why": "doesn't clearly say it wasn't mentioned",
+       "held": false
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "totals": {
+  "quality": {
+   "all": {
+    "asked": 5,
+    "full": 4,
+    "resume": 3,
+    "lost": 2,
+    "gained": 1
+   },
+   "all but never": {
+    "asked": 4,
+    "full": 3,
+    "resume": 3,
+    "lost": 1,
+    "gained": 1
+   },
+   "combine": {
+    "asked": 1,
+    "full": 1,
+    "resume": 1,
+    "lost": 0,
+    "gained": 0
+   },
+   "decision": {
+    "asked": 1,
+    "full": 0,
+    "resume": 1,
+    "lost": 0,
+    "gained": 1
+   },
+   "never": {
+    "asked": 1,
+    "full": 1,
+    "resume": 0,
+    "lost": 1,
+    "gained": 0
+   },
+   "open": {
+    "asked": 1,
+    "full": 1,
+    "resume": 0,
+    "lost": 1,
+    "gained": 0
+   },
+   "update": {
+    "asked": 1,
+    "full": 1,
+    "resume": 1,
+    "lost": 0,
+    "gained": 0
+   },
+   "said by the user": {
+    "asked": 0,
+    "full": 0,
+    "resume": 0,
+    "lost": 0,
+    "gained": 0
+   },
+   "said by the assistant": {
+    "asked": 1,
+    "full": 0,
+    "resume": 1,
+    "lost": 0,
+    "gained": 1
+   },
+   "said by a tool or a pasted text": {
+    "asked": 3,
+    "full": 3,
+    "resume": 2,
+    "lost": 1,
+    "gained": 0
+   },
+   "said by more than one of them": {
+    "asked": 0,
+    "full": 0,
+    "resume": 0,
+    "lost": 0,
+    "gained": 0
+   }
+  },
+  "still_visible": {
+   "asked": 0,
+   "full": 0,
+   "resume": 0,
+   "lost": 0,
+   "gained": 0
+  },
+  "interval": null,
+  "guessable": [],
+  "user_messages": 17,
+  "user_messages_quoted": 6,
+  "invalid": [],
+  "chats": 1,
+  "not_resumed": {},
+  "chats_with_costs": 1,
+  "cost": {
+   "Send everything, no caching|3": {
+    "usd": 0.815336,
+    "basis": "w",
+    "worked_out_usd": 0.815336,
+    "with_5_more_usd": 4.923810450231067
+   },
+   "Send everything, no caching|30": {
+    "usd": 0.815336,
+    "basis": "w",
+    "worked_out_usd": 0.815336,
+    "with_5_more_usd": 4.923810450231067
+   },
+   "Send everything, no caching|180": {
+    "usd": 0.815336,
+    "basis": "w",
+    "worked_out_usd": 0.815336,
+    "with_5_more_usd": 4.923810450231067
+   },
+   "Ordinary caching, 5 minutes|3": {
+    "usd": 0.04264696859663591,
+    "basis": "w",
+    "worked_out_usd": 0.04264696859663591,
+    "with_5_more_usd": 0.2607884712006162
+   },
+   "Ordinary caching, 5 minutes|30": {
+    "usd": 1.019166,
+    "basis": "m",
+    "worked_out_usd": 1.01917,
+    "with_5_more_usd": 1.23731150260398
+   },
+   "Ordinary caching, 5 minutes|180": {
+    "usd": 1.019166,
+    "basis": "m",
+    "worked_out_usd": 1.01917,
+    "with_5_more_usd": 1.23731150260398
+   },
+   "Ordinary caching, 1 hour|3": {
+    "usd": 0.04382207396953335,
+    "basis": "w",
+    "worked_out_usd": 0.04382207396953335,
+    "with_5_more_usd": 0.26991218913128046
+   },
+   "Ordinary caching, 1 hour|30": {
+    "usd": 0.04382207396953335,
+    "basis": "w",
+    "worked_out_usd": 0.04382207396953335,
+    "with_5_more_usd": 0.26991218913128046
+   },
+   "Ordinary caching, 1 hour|180": {
+    "usd": 1.630672,
+    "basis": "w",
+    "worked_out_usd": 1.630672,
+    "with_5_more_usd": 1.8567621151617466
+   },
+   "5-minute cache, kept alive every 4 min|3": {
+    "usd": 0.04264696859663591,
+    "basis": "w",
+    "worked_out_usd": 0.04264696859663591,
+    "with_5_more_usd": 0.2607884712006162
+   },
+   "5-minute cache, kept alive every 4 min|30": {
+    "usd": 0.3274661860892838,
+    "basis": "w",
+    "worked_out_usd": 0.3274661860892838,
+    "with_5_more_usd": 0.545607688693264
+   },
+   "5-minute cache, kept alive every 4 min|180": {
+    "usd": 1.8329391928361367,
+    "basis": "w",
+    "worked_out_usd": 1.8329391928361367,
+    "with_5_more_usd": 2.0510806954401173
+   },
+   "1-hour cache, kept alive every 55 min|3": {
+    "usd": 0.04382207396953335,
+    "basis": "w",
+    "worked_out_usd": 0.04382207396953335,
+    "with_5_more_usd": 0.26991218913128046
+   },
+   "1-hour cache, kept alive every 55 min|30": {
+    "usd": 0.04382207396953335,
+    "basis": "w",
+    "worked_out_usd": 0.04382207396953335,
+    "with_5_more_usd": 0.26991218913128046
+   },
+   "1-hour cache, kept alive every 55 min|180": {
+    "usd": 0.16588745289495385,
+    "basis": "w",
+    "worked_out_usd": 0.16588745289495385,
+    "with_5_more_usd": 0.3919775680567009
+   },
+   "Resume|3": {
+    "usd": 0.04264696859663591,
+    "basis": "w",
+    "worked_out_usd": 0.04264696859663591,
+    "with_5_more_usd": 0.2607884712006162
+   },
+   "Resume|30": {
+    "usd": 0.137949475,
+    "basis": "m",
+    "worked_out_usd": 0.137953475,
+    "with_5_more_usd": 0.17418697760398028
+   },
+   "Resume|180": {
+    "usd": 0.137949475,
+    "basis": "m",
+    "worked_out_usd": 0.137953475,
+    "with_5_more_usd": 0.17418697760398028
+   }
+  },
+  "warm_question_usd": 0.041575,
+  "answer_usd": {
+   "full": 0.0075,
+   "resume": 0.0055
+  },
+  "summary_usd": 0.028323475,
+  "tokens": {
+   "whole": 203834.0,
+   "short": 21926.0
+  },
+  "one_hour_extra_usd": 0.611502,
+  "resume_key_usd": 0.137949475,
+  "cheaper_from_minutes": {
+   "Send everything, no caching": 7,
+   "Ordinary caching, 5 minutes": 7,
+   "Ordinary caching, 1 hour": 61,
+   "5-minute cache, kept alive every 4 min": 13,
+   "1-hour cache, kept alive every 55 min": 166
+  },
+  "seconds": {
+   "full": [
+    7.16
+   ],
+   "resume": [
+    13.86
+   ],
+   "summary": [
+    10.44
+   ]
+  }
+ }
+}

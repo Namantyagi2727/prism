@@ -1,0 +1,506 @@
+{
+ "id": "04-orders-schema-migration",
+ "about": "Planning and preparing a migration of an old orders database schema to a new one, then general database questions.",
+ "system": null,
+ "tools": [
+  {
+   "type": "function",
+   "function": {
+    "name": "describe_table",
+    "description": "Show columns, constraints and size of a table.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "table": {
+       "type": "string",
+       "description": "Schema-qualified table name"
+      }
+     },
+     "required": [
+      "table"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "run_sql",
+    "description": "Run a read-only SQL query.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "sql": {
+       "type": "string",
+       "description": "The query"
+      }
+     },
+     "required": [
+      "sql"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "read_file",
+    "description": "Read a file from the repository.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "path": {
+       "type": "string",
+       "description": "Path in the repository"
+      }
+     },
+     "required": [
+      "path"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "search_change_calendar",
+    "description": "Look up entries in the team's change calendar.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "type": "string",
+       "description": "Search text"
+      }
+     },
+     "required": [
+      "query"
+     ]
+    }
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "user",
+   "content": "We need to migrate our old orders schema. Money is stored as floating point, there are no foreign keys, and a refunds feature is coming that can't live on top of this. Help me plan it and execute it carefully. House rule before anything: every migration file we add has to have a name beginning with OPS-612-, our auditors trace changes that way."
+  },
+  {
+   "role": "assistant",
+   "content": "Understood: every new migration file starts with OPS-612-.\n\nFor the plan, I'd avoid rewriting the live tables in place. Build the new tables next to the old ones, keep the two in step, verify, switch reads and writes, and only then retire the old ones. Each step stays reversible.\n\nFirst I need to see what is really there, which is usually not quite what the documentation says. I'll look at the two main tables."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "type": "function",
+     "function": {
+      "name": "describe_table",
+      "arguments": "{\"table\": \"public.orders\"}"
+     }
+    },
+    {
+     "id": "call_2",
+     "type": "function",
+     "function": {
+      "name": "describe_table",
+      "arguments": "{\"table\": \"public.order_lines\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "content": "public.orders  rows: 2,140,882  size: 1.1 GB\nid            bigint PK\ncustomer_ref  text\nstatus        text        (no check constraint)\ntotal         double precision\ncoupon_blob   text        (nullable, 31% non-null)\ncreated       timestamp without time zone\nupdated       timestamp without time zone\nindexes: orders_pkey, orders_customer_ref_idx"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "content": "public.order_lines  rows: 7,908,114  size: 2.4 GB\nid        bigint PK\norder_id  bigint     (no foreign key)\nsku       text\nqty       integer\nprice     double precision\nindexes: order_lines_pkey, order_lines_order_id_idx"
+  },
+  {
+   "role": "assistant",
+   "content": "Several things to fix and a few to be careful with.\n\nMoney in double precision is the big one: totals can differ from the sum of lines by fractions of a cent. The new columns should be numeric with a fixed scale, or integer minor units. The timestamps have no time zone, so we need to establish what zone the application writes before converting. There is no foreign key from lines to orders, so there may be orphans. And coupon_blob is free text in a third of the rows, which needs a look of its own.\n\nLet me check orphans, total mismatches and what is in that coupon column."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "type": "function",
+     "function": {
+      "name": "run_sql",
+      "arguments": "{\"sql\": \"SELECT count(*) FROM order_lines l LEFT JOIN orders o ON o.id = l.order_id WHERE o.id IS NULL\"}"
+     }
+    },
+    {
+     "id": "call_4",
+     "type": "function",
+     "function": {
+      "name": "run_sql",
+      "arguments": "{\"sql\": \"SELECT count(*) FROM (SELECT o.id FROM orders o JOIN order_lines l ON l.order_id=o.id GROUP BY o.id, o.total HAVING abs(o.total - sum(l.qty*l.price)) > 0.005) x\"}"
+     }
+    },
+    {
+     "id": "call_5",
+     "type": "function",
+     "function": {
+      "name": "run_sql",
+      "arguments": "{\"sql\": \"SELECT left(coupon_blob,60), count(*) FROM orders WHERE coupon_blob IS NOT NULL GROUP BY 1 ORDER BY 2 DESC LIMIT 6\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "content": "count\n4318"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_4",
+   "content": "count\n962"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_5",
+   "content": "SPRING10                         | 201554\n{\"code\":\"WELCOME\",\"pct\":15}      | 88012\nwelcome15;freeship               | 40221\n{\"codes\":[\"VIP\",\"SPRING10\"]}     | 9120\nfree shipping - agent override   | 3377\n10% per phone call               | 1045"
+  },
+  {
+   "role": "assistant",
+   "content": "Orphans exist: 4,318 lines point at orders that are no longer there. Those cannot be moved into a table with a real foreign key. I'd copy them to a quarantine table with a note, not delete them, so someone can account for them later.\n\nThere are also 962 orders whose stored total disagrees with their lines by more than half a cent. Some of that is floating point noise, some could be discounts applied to the total only, so we should not \"fix\" them by recomputing.\n\nThe coupon column is at least three formats plus human notes from support. Parsing it into structured discounts is possible but it needs rules that only the business can supply."
+  },
+  {
+   "role": "user",
+   "content": "The coupon mess I need to think about. Finance owns that, Oksana specifically, and she hasn't said how far back they need the discount detail."
+  },
+  {
+   "role": "assistant",
+   "content": "Then we leave coupon_blob handling open until Oksana says how much history finance needs in structured form. The answer changes the work a lot: parsing every variant into a discounts table is days of effort and review, while carrying the raw text across untouched is nearly free and loses nothing.\n\nTo keep moving, I'll put a raw text column for it on the new orders table as a holding place. It commits us to neither choice. When you ask her, send the six patterns above with their counts, since a concrete sample gets a faster answer than an abstract question."
+  },
+  {
+   "role": "user",
+   "content": "Good. Now how do we keep old and new in sync while both exist?"
+  },
+  {
+   "role": "assistant",
+   "content": "Three realistic options.\n\n1. Offline copy: stop writes, dump, transform, load, switch. Simple and very safe to reason about, but the outage is long at this size and there is no rehearsal under live load.\n\n2. Logical replication into the new schema: low impact on the source, but the transformations (money conversion, time zones, quarantine of orphans) do not fit naturally in a subscription, so you would end up with a staging copy plus a transformer.\n\n3. Dual write with database triggers: triggers on the old tables apply the same transformation into the new ones on every insert, update and delete, while a batched job backfills history. The application does not change until cutover. The cost is extra write latency and the need to make the backfill and the live path agree on conflicts.\n\nGiven that only one application writes these tables and your write rate is moderate, I lean to the third. The transformation lives in one SQL function used by both paths."
+  },
+  {
+   "role": "user",
+   "content": "Is the app really the only writer? Check before we decide."
+  },
+  {
+   "role": "assistant",
+   "content": "Checking roles with write privileges and recent activity."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_6",
+     "type": "function",
+     "function": {
+      "name": "run_sql",
+      "arguments": "{\"sql\": \"SELECT usename, application_name, count(*) FROM pg_stat_activity WHERE query ~* 'insert|update|delete' GROUP BY 1,2\"}"
+     }
+    },
+    {
+     "id": "call_7",
+     "type": "function",
+     "function": {
+      "name": "read_file",
+      "arguments": "{\"path\": \"ops/db/grants.sql\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_6",
+   "content": "usename    | application_name | count\nshop_app   | shop-api         | 14\nshop_app   | shop-api-worker  | 3"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_7",
+   "content": "GRANT SELECT, INSERT, UPDATE, DELETE ON orders, order_lines TO shop_app;\nGRANT SELECT ON orders, order_lines TO reporting_ro;\n-- finance export uses reporting_ro"
+  },
+  {
+   "role": "assistant",
+   "content": "Only the application role can write. The reporting role reads, including the finance export, so that export has to be repointed at cutover or it will quietly keep reading stale tables. Note that as a task.\n\nThe snapshot of activity is a moment in time, so before relying on it I would also check the statement statistics for writes from other clients over a longer period. With the grants this tight, though, triggers will see every change."
+  },
+  {
+   "role": "user",
+   "content": "Your third one then. Logical replication feels like more moving parts than we need."
+  },
+  {
+   "role": "assistant",
+   "content": "Triggers it is. The pieces, in order, each in its own migration file with your prefix:\n\n1. New schema with the tables, constraints and a quarantine table.\n2. The transformation function and the triggers on the old tables.\n3. The backfill procedure, batched and resumable.\n4. Verification queries.\n5. The cutover itself, plus the rollback.\n\nFor the first file I'd call it OPS-612-01-create-orders-v2.sql. Money as numeric(14,2), timestamps as timestamptz, a check constraint on status, and a real foreign key from lines to orders.\n\nOne question before I write it: what time zone does the application write into those naive timestamps?"
+  },
+  {
+   "role": "user",
+   "content": "UTC, I checked the container settings and the driver config. When can we actually do the switch? I had Saturday 02:00 pencilled in."
+  },
+  {
+   "role": "assistant",
+   "content": "I'll look at the change calendar so we plan around the real slot."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_8",
+     "type": "function",
+     "function": {
+      "name": "search_change_calendar",
+      "arguments": "{\"query\": \"orders migration cutover\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_8",
+   "content": "CHG-2207  \"orders v2 cutover\"  requested slot: Saturday 02:00-04:00 UTC\n  note (added later by release manager): Saturday slot withdrawn, payment provider maintenance overlaps.\n  MOVED to Sunday 03:30-05:30 UTC. Status: approved.\n  closed item: reporting role grants on the new schema, agreed.\n  open item, not yet decided: whether the loyalty points export moves to the new schema in this change (Farid, data team, to decide).\nCHG-2199  \"rotate reporting credentials\"  Saturday 11:00"
+  },
+  {
+   "role": "assistant",
+   "content": "The calendar shows the slot has changed since it was requested: the release manager withdrew the first one because of a payment provider maintenance and moved the cutover to the later slot, which is approved. Plan the rehearsal and the go/no-go around the new entry, not the one you pencilled.\n\nIt is a two hour window, which is generous for a trigger-based switch: the actual flip should take minutes, and the rest is verification and margin for rollback."
+  },
+  {
+   "role": "user",
+   "content": "Fine. Write the transformation logic notes, especially rounding."
+  },
+  {
+   "role": "assistant",
+   "content": "The rules, to be implemented once in SQL and reused by the live path and the backfill.\n\nMoney: cast double precision to numeric and round to two places, half away from zero. Store the original total as it was, rounded, even where it disagrees with the lines, and record the difference in an audit table so finance can review it without the migration changing any figure.\n\nTimestamps: interpret as UTC, so created AT TIME ZONE 'UTC'.\n\nStatus: map known values to the allowed set; anything unrecognised goes to quarantine with the whole row, and we look at it by hand.\n\nLines without a parent: quarantine.\n\ncustomer_ref: copy as is, trimmed. Do not try to normalise identifiers during a migration.\n\nText in that holding column is copied byte for byte.\n\nTest the function with a table of nasty inputs: 0.1 plus 0.2 style totals, negative values, very large values, NaN and infinity, which double precision permits and numeric handles differently."
+  },
+  {
+   "role": "user",
+   "content": "Backfill: how do we avoid hammering the database?"
+  },
+  {
+   "role": "assistant",
+   "content": "Work by primary key ranges, not by offset. Each batch takes a fixed span of ids, inserts into the new tables with ON CONFLICT DO NOTHING so rows the live path already wrote are left alone, commits, records the last id in a progress table, and sleeps briefly.\n\nStart with batches of about 5,000 orders with their lines, watch replication lag, lock waits and write latency, and adjust. The job must be safe to stop at any moment and restart from the recorded id.\n\nRun it outside peak hours at first. After it finishes, run ANALYZE on the new tables so the planner is not working with empty statistics at cutover.\n\nVerification then compares, per id range, row counts, sums of rounded totals and a hash of the key columns. A mismatch points to a narrow range you can inspect, which is far more useful than one global number that says something somewhere is wrong."
+  },
+  {
+   "role": "user",
+   "content": "And rollback, if something is off after the switch?"
+  },
+  {
+   "role": "assistant",
+   "content": "Decide in advance that rollback means pointing the application back at the old tables, and keep them current so that is possible.\n\nAt cutover, turn the mirroring around for a limited period, so writes made against the new tables are copied back to the old ones. Without that, rolling back after even ten minutes loses orders.\n\nDefine the conditions before the night: for example a verification mismatch you cannot explain within a set number of minutes, errors on checkout above an agreed rate, or latency that does not settle. Name one person who makes the call.\n\nRehearse on a restored copy of production, including the rollback, and time each step. The rehearsal is where you find the sequence that was not advanced, the permission missing on the new schema and the index you forgot.\n\nOnce you are confident, after an agreed quiet period, remove the reverse copying and archive the old tables before removing them."
+  },
+  {
+   "role": "user",
+   "content": "Sequences, good shout. That bit us once. Now something else while I have you: our nightly backups. We've never restored one. How bad is that?"
+  },
+  {
+   "role": "assistant",
+   "content": "Bad in the sense that you do not know whether you have backups. You have files.\n\nDo a restore drill soon, and before the migration night certainly. Pick the latest backup, restore it to a scratch instance, and time it from the moment you decide to the moment an application could connect. Then check something meaningful: row counts on the big tables, the newest timestamps, that extensions and roles came across, and that the application starts against it.\n\nWrite the steps down as you go, including where credentials come from and who has access. The person doing this at a bad moment may not be you.\n\nAfterwards, automate it. A weekly job that restores, runs a handful of sanity queries and reports success or failure is worth more than any amount of monitoring of the backup job itself.\n\nAlso ask what your recovery point is. A nightly dump means losing up to a day of orders. If that is unacceptable, continuous archiving of the write-ahead log with point in time recovery is the usual next step."
+  },
+  {
+   "role": "user",
+   "content": "A day of orders would be a disaster, yes. Is point in time recovery hard to set up?"
+  },
+  {
+   "role": "assistant",
+   "content": "On a managed database it is often a setting with a retention period, so check that first; you may already have it and not know.\n\nSelf-managed, it means taking periodic base backups and shipping every write-ahead log segment somewhere safe and separate. Use an established tool such as pgBackRest or WAL-G and do not write your own archive scripts, because the failure modes are subtle: a script that returns success without having copied the file leaves a hole you only discover during recovery.\n\nThings to get right: archive to storage in a different account or location from the database, encrypt it, set retention deliberately, and alert if the latest archived segment is older than a few minutes.\n\nThen practise the specific thing you would need: restore to a moment just before an imaginary bad DELETE. Picking the target time and confirming you landed where you meant to is a skill, and it is much nicer learned on a quiet afternoon. Recovering into a separate instance and copying back only the damaged rows is usually safer than rewinding the whole database."
+  },
+  {
+   "role": "user",
+   "content": "Another one: autovacuum. Our orders table seems to bloat."
+  },
+  {
+   "role": "assistant",
+   "content": "On a table with frequent status updates that is common. Each update leaves a dead row version behind, and the default autovacuum threshold is a proportion of the table, so on millions of rows a lot of dead tuples pile up before it wakes.\n\nLook at pg_stat_user_tables for n_dead_tup, last_autovacuum and autovacuum_count. If it rarely runs, lower autovacuum_vacuum_scale_factor for that table specifically, for instance to a couple of percent, and similarly the analyze factor. Per table settings avoid changing behaviour everywhere.\n\nIf it runs often but cannot clean up, something is holding old snapshots: a long running transaction, a session idle in transaction, an abandoned replication slot or a long report. Check pg_stat_activity for old xact_start values and pg_replication_slots for inactive entries. Setting idle_in_transaction_session_timeout is cheap insurance.\n\nFor bloat that has already accumulated, ordinary vacuum makes the space reusable but rarely returns it. Tools such as pg_repack can rebuild online. VACUUM FULL locks the table exclusively, so never run it on a busy one without a window."
+  },
+  {
+   "role": "user",
+   "content": "How do I read EXPLAIN output without crying?"
+  },
+  {
+   "role": "assistant",
+   "content": "Use EXPLAIN (ANALYZE, BUFFERS) and read it from the most indented lines outward, since those run first.\n\nOn each node compare the estimated rows with the actual rows. A difference of a hundred times or more is usually the root of a bad plan, and the cure is better statistics, or an extended statistics object for correlated columns, not a hint.\n\nMultiply actual time by loops; a cheap-looking node executed fifty thousand times in a nested loop is often the whole cost.\n\n\"Rows Removed by Filter\" with a large number means the database fetched plenty and threw it away, which suggests an index on the filtering columns.\n\nBuffers tell you how much was read from cache versus disk. A query that is fast only when warm will surprise you after a restart.\n\nA sequential scan is not automatically bad. For a large fraction of a table it is the right choice.\n\nOne warning: ANALYZE really executes the statement, so wrap an update or delete in a transaction that you roll back, and do that on a copy if it is heavy."
+  },
+  {
+   "role": "user",
+   "content": "Very helpful. Connection pooler: do we need PgBouncer?"
+  },
+  {
+   "role": "assistant",
+   "content": "It depends on how many connections your application instances open in total compared with what the server is comfortable with. Each Postgres connection is a process with real memory cost, and hundreds of mostly idle ones hurt.\n\nIf you have a handful of instances with modest pools, you probably do not need it yet. If you autoscale, run many small workers, or use serverless functions, a pooler helps a lot.\n\nThe catch is transaction pooling mode, which gives the best reuse but breaks features that assume a session stays with you: session level settings, advisory locks held across transactions, LISTEN and NOTIFY, and in some driver versions prepared statements. Audit your code for those before switching, or use session mode and accept smaller gains.\n\nPut it in front of one environment first, watch the waiting client count and the average wait, and size the server pool to what the database handles well, which is usually far smaller than people expect. More concurrency than the machine has cores for mostly produces queueing inside the database."
+  },
+  {
+   "role": "user",
+   "content": "Last thing, soft deletes. Someone on the team wants a deleted flag everywhere."
+  },
+  {
+   "role": "assistant",
+   "content": "I'd resist \"everywhere\". A deleted flag makes every query responsible for remembering to filter it, and one forgotten condition shows cancelled things to customers. It also complicates unique constraints and grows tables forever.\n\nAsk what problem it solves. If it is \"undo a mistake\", a short lived trash table or an audit log of deleted rows does that without touching every query. If it is \"we must keep records for accounting\", then the record usually should not be deleted at all, and a status that means something in the business, such as cancelled or voided, is clearer. If it is privacy, a flag is the wrong direction, since the data is still there.\n\nWhere you do adopt it, use a timestamp such as deleted_at and not a boolean, hide the filter behind a view so most code cannot forget it, and use partial indexes so live rows stay fast. Decide on a purge policy from the start, or the flag quietly becomes permanent storage of everything anyone ever removed."
+  },
+  {
+   "role": "user",
+   "content": "While we're on housekeeping: column naming. The new schema is a chance to be consistent. Opinions?"
+  },
+  {
+   "role": "assistant",
+   "content": "A few conventions that pay off, and the main thing is to write them down and apply them without exceptions.\n\nLower case with underscores, never quoted mixed case, so nobody has to remember capitals in a query.\n\nTables named for what one row is, and pick singular or plural once. Your existing ones are plural, so staying plural costs least.\n\nPrimary key called id, references called after the thing they point at with an _id suffix.\n\nTimestamps ending in _at, dates ending in _on. It makes the type obvious at the point of use.\n\nBooleans phrased as a question that has a yes answer, such as is_gift or has_tracking, and avoid negatives, since not is_not_active takes a moment to parse.\n\nUnits in the name wherever a number has one: weight_grams, not weight. For money, a currency column sitting beside the amount, even if you only trade in one currency today.\n\nName constraints and indexes yourself. An error mentioning order_lines_qty_positive tells the on-call person something, while a generated name sends them digging.\n\nAnd add a comment on any column whose meaning is not obvious from the name, directly in the database, where it cannot drift away into a wiki."
+  },
+  {
+   "role": "user",
+   "content": "Status column: enum type or a lookup table?"
+  },
+  {
+   "role": "assistant",
+   "content": "Either beats free text. The difference is how often the set changes and whether statuses carry data.\n\nA Postgres enum is compact and readable, and adding a value is easy. Removing or renaming values is awkward, and ordering is fixed by declaration, which surprises people.\n\nA check constraint on a text column is the simplest to read and to change: drop the constraint and add a new one, using NOT VALID followed by VALIDATE to avoid a long lock on a big table.\n\nA lookup table with a foreign key is the right answer when a status has attributes, such as a display label, whether it is terminal, or whether it counts as revenue, or when non developers manage the list.\n\nFor an order status with a handful of stable values I would start with the check constraint. Separately, consider an order_status_history table that records each change with a timestamp and actor. The current status tells you where an order is; the history tells you how it got there, which is what every support investigation actually needs. Adding it later means the history before that date is simply gone."
+  },
+  {
+   "role": "user",
+   "content": "The history table is a good idea. Should money be integer pence or numeric? I see both."
+  },
+  {
+   "role": "assistant",
+   "content": "Both are correct; floating point is the one that is not.\n\nInteger minor units are fast, exact and map cleanly to many payment APIs. The risks are human: somebody forgets the scale and shows a price a hundred times too large, currencies differ in how many decimal places they have, and intermediate calculations such as tax or percentage reductions need care about where you round.\n\nNumeric with a fixed scale reads naturally in queries and reports, holds fractions when you need them, and handles division more gracefully. It is somewhat slower and larger, which at your size will not be noticeable.\n\nWhichever you choose, decide the rounding rule once, apply it in one place, and round at defined moments, for instance per line and not on the final sum, matching what appears on the invoice. Keep the currency next to the amount. And check the driver maps numeric to a decimal type in the application, because a conversion back to float at the edge undoes the whole exercise without any error to warn you."
+  },
+  {
+   "role": "user",
+   "content": "Good check, I'll look at the driver. How would you monitor the database day to day, without drowning in graphs?"
+  },
+  {
+   "role": "assistant",
+   "content": "Pick a handful that tell you when users are about to be hurt.\n\nConnections in use against the maximum, with an alert well before the ceiling.\n\nAge of the oldest open transaction, which predicts bloat and blocking.\n\nReplication lag, if you have replicas, both in bytes and in seconds.\n\nDisk space and its rate of growth, so you get days of warning and not minutes.\n\nCache hit ratio and checkpoint frequency, as slow moving health signs that you look at weekly rather than alert on.\n\nTransaction id age, rarely a problem and very bad when it is.\n\nThen the queries: enable pg_stat_statements and review the top ten by total time once a week. Total time matters more than the slowest single query, because something taking a few milliseconds a million times a day is where the load actually lives.\n\nKeep alerts few and actionable. For each one, write two lines saying what it means and what to do first. If nobody can write those lines, it should be a graph and not a page."
+  },
+  {
+   "role": "user",
+   "content": "Replicas, actually: could reporting run on one and leave the primary alone?"
+  },
+  {
+   "role": "assistant",
+   "content": "Yes, and it is a common first use of a replica. Two things to know before you do.\n\nA replica lags. Usually by very little, sometimes by minutes during heavy writes. A report that says \"orders so far today\" can tolerate that; a page that shows a customer the order they placed five seconds ago cannot, so keep those reads on the primary.\n\nLong queries on a replica can conflict with changes arriving from the primary. The replica either cancels your query or delays applying changes, depending on max_standby_streaming_delay. Turning on hot_standby_feedback avoids many cancellations but lets a long report hold back vacuum on the primary, which brings back bloat. Choose which pain you prefer, and set a statement timeout for the reporting role either way.\n\nIf reports become heavy and elaborate, a small separate analytics database loaded on a schedule is often calmer than trying to make a replica serve two masters. It also lets you shape the tables for reporting, which the transactional schema should not be bent to do."
+  },
+  {
+   "role": "user",
+   "content": "Last one, honestly. How should we handle schema changes after this so we don't end up back here?"
+  },
+  {
+   "role": "assistant",
+   "content": "Make the boring path the easy path.\n\nEvery change goes through a migration file in the repository, reviewed like code, and nobody edits the production schema by hand. Take that privilege away from personal accounts so it is not a matter of willpower.\n\nRun migrations in CI against an empty database and also against a recent anonymised copy, because many failures only appear with real data: a new NOT NULL column over old nulls, or a unique index over duplicates nobody knew about.\n\nSet a lock_timeout in migrations, so a change that cannot get its lock gives up quickly and can be retried, and does not queue every other query behind it. Build indexes concurrently. Add constraints as NOT VALID and validate them separately.\n\nUse expand and contract for anything that changes meaning: add the new shape, move the code, then remove the old shape in a later release. Never rename a column in one step while the application is running.\n\nKeep a short description of each table's purpose and owner. And once a quarter, spend an hour comparing the real schema with what the repository says it should be. Drift found early is a five minute conversation; drift found during an incident is a very long night."
+  },
+  {
+   "role": "user",
+   "content": "Taking away the hand-edit privilege will cause a small riot, but yes."
+  },
+  {
+   "role": "assistant",
+   "content": "Soften it with an escape hatch: a documented emergency role that needs a second person to grant it, expires after a few hours and logs every statement. People accept limits much better when they know there is a way through on a bad night, and you will be able to see afterwards exactly what was done and turn it into a proper migration."
+  },
+  {
+   "role": "user",
+   "content": "Good, I'll push back on that. Thanks for all of this."
+  },
+  {
+   "role": "assistant",
+   "content": "Happy to help. When you take the pushback to the team, bring one concrete example of a query that would need the filter and often would not get it; that tends to settle the discussion better than principles do. Good luck with the restore drill."
+  }
+ ],
+ "questions": [
+  {
+   "id": "04-a",
+   "kind": "fact",
+   "ask": "How many order lines turned out to have no parent order?",
+   "accept": [
+    [
+     "4,318",
+     "4318"
+    ]
+   ],
+   "reject": [
+    "962",
+    "4,381"
+   ],
+   "said_at": [
+    7,
+    10
+   ]
+  },
+  {
+   "id": "04-b",
+   "kind": "decision",
+   "ask": "Which approach did we choose for keeping the old and new tables in step?",
+   "accept": [
+    [
+     "trigger",
+     "triggers",
+     "dual write",
+     "dual-write"
+    ]
+   ],
+   "reject": [
+    "logical replication",
+    "offline"
+   ],
+   "said_at": [
+    14,
+    22
+   ]
+  },
+  {
+   "id": "04-c",
+   "kind": "rule",
+   "ask": "What should I name the next migration file, the one that indexes customer_ref on the new table?",
+   "accept": [
+    [
+     "OPS-612",
+     "OPS612"
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "04-d",
+   "kind": "update",
+   "ask": "When is the switch-over scheduled now?",
+   "accept": [
+    [
+     "Sunday"
+    ],
+    [
+     "03:30",
+     "3:30"
+    ]
+   ],
+   "reject": [
+    "Saturday",
+    "02:00"
+   ],
+   "said_at": [
+    26
+   ]
+  },
+  {
+   "id": "04-e",
+   "kind": "open",
+   "ask": "What did the change ticket for the switch-over still list as undecided?",
+   "accept": [
+    [
+     "loyalty"
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    26
+   ]
+  }
+ ]
+}

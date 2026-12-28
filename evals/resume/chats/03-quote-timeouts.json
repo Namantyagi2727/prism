@@ -1,0 +1,555 @@
+{
+ "id": "03-quote-timeouts",
+ "about": "Tracing bursts of gateway timeouts in a parcel quote service to database connections held during carrier calls.",
+ "system": "You help an engineer investigate production problems in their own service.",
+ "tools": [
+  {
+   "type": "function",
+   "function": {
+    "name": "search_logs",
+    "description": "Search application logs of a service.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "service": {
+       "type": "string",
+       "description": "Service name"
+      },
+      "query": {
+       "type": "string",
+       "description": "Search expression"
+      },
+      "window": {
+       "type": "string",
+       "description": "Time window"
+      }
+     },
+     "required": [
+      "service",
+      "query",
+      "window"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "read_file",
+    "description": "Read a file from the service repository.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "path": {
+       "type": "string",
+       "description": "Path in the repository"
+      }
+     },
+     "required": [
+      "path"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "run_command",
+    "description": "Run a read-only operational command.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "command": {
+       "type": "string",
+       "description": "The command line"
+      }
+     },
+     "required": [
+      "command"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "get_metrics",
+    "description": "Fetch a metric series summary.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "metric": {
+       "type": "string",
+       "description": "Metric name"
+      },
+      "window": {
+       "type": "string",
+       "description": "Time window"
+      }
+     },
+     "required": [
+      "metric",
+      "window"
+     ]
+    }
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "user",
+   "content": "Our quote endpoint is throwing 504s in bursts and support is getting loud. Service is parcel-quote, Python, behind our edge proxy, Postgres underneath. It started being noticeable after the last release. Can you dig in with me?"
+  },
+  {
+   "role": "assistant",
+   "content": "Yes. Bursts of 504s behind a proxy usually mean the application is still working, or waiting, when the proxy gives up. So the question is what it is waiting on.\n\nI'll start with the logs around the failures, then look at the request path in the code. If you know roughly when the last burst was, tell me, otherwise I'll search the last day."
+  },
+  {
+   "role": "user",
+   "content": "Last one was around 14:10 today. There were a few in the night too but those are quieter."
+  },
+  {
+   "role": "assistant",
+   "content": "Searching around that burst."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "type": "function",
+     "function": {
+      "name": "search_logs",
+      "arguments": "{\"service\": \"parcel-quote\", \"query\": \"level>=warn OR status=504\", \"window\": \"today 14:00-14:20\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "content": "14:08:51 warn  pool  waiting for connection waiters=9 in_use=12 idle=0\n14:09:02 warn  quote carrier_call slow carrier=norlane elapsed_ms=7412 req=req_51c0be8a\n14:09:14 error pool  acquire timeout after 5000ms req=req_9f3a71c2 route=POST /v2/quote\n14:09:14 error http  500->edge upstream timeout req=req_9f3a71c2 total_ms=15003\n14:09:15 warn  pool  waiting for connection waiters=31 in_use=12 idle=0\n14:09:40 error pool  acquire timeout after 5000ms req=req_0d77e4b1 route=GET /v2/rates\n14:10:03 warn  quote carrier_call slow carrier=norlane elapsed_ms=9120 req=req_c2a9f610\n14:10:05 error http  504 route=POST /v2/quote req=req_e81b3d5f total_ms=15001\n14:11:30 info  pool  recovered waiters=0 in_use=4 idle=8"
+  },
+  {
+   "role": "assistant",
+   "content": "There is a clear shape here already. Connections run out (every one in use, a growing queue), and at the same moments calls to one carrier are taking many seconds. Even a cheap read route fails to get a connection, which says the pool is starved for everybody, not that one query is slow.\n\nThe specimen I'd follow is req_9f3a71c2: it waited for a connection, hit the acquire timeout and then the edge gave up on it. Next I want to see how the quote handler holds its connection while it talks to the carrier."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "type": "function",
+     "function": {
+      "name": "read_file",
+      "arguments": "{\"path\": \"parcel_quote/handlers/quote.py\"}"
+     }
+    },
+    {
+     "id": "call_3",
+     "type": "function",
+     "function": {
+      "name": "read_file",
+      "arguments": "{\"path\": \"parcel_quote/settings.py\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "content": "async def create_quote(payload, db, carriers):\n    async with db.transaction() as tx:\n        customer = await tx.fetch_one(SELECT_CUSTOMER, payload.customer_id)\n        card = await tx.fetch_one(SELECT_RATE_CARD, customer.rate_card_id)\n        results = []\n        for carrier in carriers.for_route(payload.origin, payload.destination):\n            price = await carrier.price(payload, card)   # HTTP call\n            results.append(price)\n        quote_id = await tx.insert(INSERT_QUOTE, customer.id, results)\n    return Quote(id=quote_id, prices=results)"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "content": "DB_POOL_MIN = env_int(\"DB_POOL_MIN\", 4)\nDB_POOL_MAX = env_int(\"DB_POOL_MAX\", 12)       # per pod\nDB_ACQUIRE_TIMEOUT_MS = 5000\nCARRIER_HTTP_TIMEOUT_S = env_float(\"CARRIER_HTTP_TIMEOUT_S\", 30.0)\nEDGE_TIMEOUT_NOTE = \"edge proxy cuts at 15s\"\nRATE_CARD_CACHE_TTL_S = 0"
+  },
+  {
+   "role": "assistant",
+   "content": "Here is the problem in one look. The handler opens a transaction, and then, still holding that database connection, calls each carrier over HTTP one after another. The connection sits idle in the transaction for as long as the carriers take.\n\nWhen one carrier slows to seven or nine seconds, a handful of quote requests can occupy every connection in a pod. Everything else then queues for a connection, hits the acquire timeout, or gets cut by the edge. The carrier timeout of thirty seconds is longer than the edge limit, so it never protects anything.\n\nThree ways to attack it:\n\n1. Raise the pool maximum. Quick, but it only moves the cliff, and it costs database connections.\n2. Move the carrier calls outside the transaction: read customer and rate card, release the connection, call the carriers concurrently, then open a short transaction to write the quote.\n3. Cache rate cards. Helpful for load, but it does not address the connection being held during HTTP.\n\nMy recommendation is the second, with a sensible carrier timeout as a companion."
+  },
+  {
+   "role": "user",
+   "content": "Agreed, go with your recommendation. I don't want to just throw capacity at it. How many pods are we running actually? I lose track with the autoscaler."
+  },
+  {
+   "role": "assistant",
+   "content": "Checking the deployment."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_4",
+     "type": "function",
+     "function": {
+      "name": "run_command",
+      "arguments": "{\"command\": \"kubectl get deploy -n quotes -o wide\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_4",
+   "content": "NAME                 READY   UP-TO-DATE   AVAILABLE   AGE    ENV\nparcel-quote         7/7     7            7           212d   prod\nparcel-quote-stage   3/3     3            3           212d   stage\nparcel-quote-worker  2/2     2            2           98d    prod (no db pool)"
+  },
+  {
+   "role": "assistant",
+   "content": "Production has seven ready web pods, staging three, and the worker does not use a database pool. The autoscaler is evidently pinned or calm at the moment.\n\nThat matters for any argument about raising the pool: each extra connection per pod is multiplied by the pod count, and the database has its own ceiling, shared with migrations, reporting and anyone with a console open. It is one more reason to shorten how long each connection is held instead."
+  },
+  {
+   "role": "user",
+   "content": "Makes sense. For the carrier timeout I'm thinking 6.5 seconds."
+  },
+  {
+   "role": "assistant",
+   "content": "6.5 seconds would leave room inside the edge limit for one slow carrier plus the two database steps. Because you will call carriers concurrently, the worst case is roughly the slowest single call and not the sum, so the request stays well within budget.\n\nTwo details to include. Treat a timed out carrier as \"no price from this carrier\" and return the others, and mark the response so the client can tell it is partial. And record a counter per carrier, so you can see who is slow without grepping logs."
+  },
+  {
+   "role": "user",
+   "content": "Hmm, I just asked Ines in product. She says anything over a few seconds and users abandon anyway. Make it 3.5."
+  },
+  {
+   "role": "assistant",
+   "content": "Then 3.5 seconds it is. That is a stricter budget, so partial responses will happen more often on a bad carrier day, and the partial flag becomes more important: the front end should say that one option is temporarily unavailable and not silently show a shorter list.\n\nSet it through the existing environment setting so you can tune it without a release. Use it as a total deadline per carrier call, covering connect and read, because separate connect and read timeouts can add up to more than you intended."
+  },
+  {
+   "role": "user",
+   "content": "Can you check the metrics agree with the story before I rewrite things?"
+  },
+  {
+   "role": "assistant",
+   "content": "Pulling the pool usage and carrier latency over the day."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_5",
+     "type": "function",
+     "function": {
+      "name": "get_metrics",
+      "arguments": "{\"metric\": \"db.pool.in_use.max by pod\", \"window\": \"last 24h\"}"
+     }
+    },
+    {
+     "id": "call_6",
+     "type": "function",
+     "function": {
+      "name": "get_metrics",
+      "arguments": "{\"metric\": \"carrier.latency.p95 by carrier\", \"window\": \"last 24h\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_5",
+   "content": "Summary over 24h, per pod maximum of connections in use:\ntypical value between bursts: 3 to 5\npeaks at 12 (saturated) in windows: 02:40-02:52, 03:15-03:21, 14:08-14:12\nsaturation coincides across all web pods\npostgres numbackends stayed below its limit throughout; no connection refusals"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_6",
+   "content": "p95 by carrier (seconds):\nnorlane  baseline 0.8, peaks 8.9 during 02:40-02:52, 03:15-03:21, 14:08-14:12\nquickship baseline 0.6, peak 1.1\npostlane baseline 1.3, peak 1.9"
+  },
+  {
+   "role": "assistant",
+   "content": "The metrics line up cleanly. Every saturation window matches a spike in Norlane's latency, and the other two carriers stay flat. The database itself never refused connections, so this is our own pool being held hostage and not Postgres running out.\n\nIt also explains why the release seemed to trigger it. If the release added a carrier or moved the carrier loop inside the transaction, either would do it. Let me check the history of that file."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_7",
+     "type": "function",
+     "function": {
+      "name": "run_command",
+      "arguments": "{\"command\": \"git log -p -3 --stat parcel_quote/handlers/quote.py\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_7",
+   "content": "commit a41f9e2  \"wrap quote creation in one transaction\"\n  moved carrier pricing loop inside db.transaction()\n  reason in message: avoid quote rows with missing prices\ncommit 7c0d118  \"add norlane carrier\"\ncommit 3b9aa54  \"extract rate card query\""
+  },
+  {
+   "role": "assistant",
+   "content": "There it is. A recent change moved the pricing loop inside the transaction, with the reason of avoiding quote rows with missing prices. That is a fair worry, but a transaction is the wrong tool for it, since the carriers are not part of the database and cannot be rolled back.\n\nYou can keep the guarantee without holding a connection. Collect the prices first, then insert the quote and its prices together in one short write. A quote row then only ever exists complete, or explicitly marked partial."
+  },
+  {
+   "role": "user",
+   "content": "Right. Sketch the new handler for me?"
+  },
+  {
+   "role": "assistant",
+   "content": "Here is the shape.\n\n    async def create_quote(payload, db, carriers):\n        async with db.acquire() as conn:\n            customer = await conn.fetch_one(SELECT_CUSTOMER, payload.customer_id)\n            card = await conn.fetch_one(SELECT_RATE_CARD, customer.rate_card_id)\n        calls = [price_with_deadline(c, payload, card)\n                 for c in carriers.for_route(payload.origin, payload.destination)]\n        outcomes = await asyncio.gather(*calls)\n        prices = [o for o in outcomes if o is not None]\n        if not prices:\n            raise NoCarrierAvailable()\n        async with db.transaction() as tx:\n            quote_id = await tx.insert(INSERT_QUOTE, customer.id, prices,\n                                       partial=len(prices) < len(outcomes))\n        return Quote(id=quote_id, prices=prices)\n\nprice_with_deadline wraps carrier.price in asyncio.wait_for, catches the timeout and HTTP errors, increments the per carrier counter and returns None. Catch only those, so a programming error still surfaces loudly.\n\nOne thing to verify: the rate card could change between the read and the write. If quotes must record the card version they were priced with, store that version on the quote row."
+  },
+  {
+   "role": "user",
+   "content": "We do version rate cards, so I'll store it. What tests would you write so this doesn't creep back?"
+  },
+  {
+   "role": "assistant",
+   "content": "I'd write four, and the second is the one that guards against regression.\n\n1. A carrier that never answers: the request returns within the deadline, with the other carriers' prices and the partial flag set.\n2. Connection hold test: use a fake pool that records when connections are acquired and released, and a fake carrier that records when it is called. Assert that no carrier call starts while a connection is checked out. This fails the moment somebody moves the loop back inside.\n3. All carriers fail: you get the specific error and no row is written.\n4. A programming error inside a carrier adapter, for example a KeyError, is not swallowed.\n\nFor the second, avoid sleeping in the test; drive the fake carrier with an event you control, so it is fast and deterministic. If your test database is real, you can additionally assert that pg_stat_activity shows no session in \"idle in transaction\" while the fake carrier is blocked."
+  },
+  {
+   "role": "user",
+   "content": "Nice, that second one is exactly what we lacked. What else should we watch after release?"
+  },
+  {
+   "role": "assistant",
+   "content": "A small dashboard with five panels will tell you nearly everything.\n\nConnection pool: in use and waiters per pod, plus acquire timeouts as a rate. After the change the saturation spikes should disappear, not merely shrink.\n\nCarrier latency and timeout count per carrier. This is now the leading indicator, because a slow carrier will show up as partial quotes and no longer as errors.\n\nShare of quotes marked partial. Alert on a sustained rise; users are getting a worse product even though nothing is \"down\".\n\nEdge 504 rate for the quote route.\n\nRequest duration p50, p95 and p99 for the quote route.\n\nFor alerts, page on 504 rate and acquire timeouts, and only notify on partial share. Also set a log line when a connection is held longer than a second or so. That catches the same class of mistake in any other handler."
+  },
+  {
+   "role": "user",
+   "content": "Are there other handlers doing the same thing? I'd rather not find out in a month."
+  },
+  {
+   "role": "assistant",
+   "content": "Worth a sweep. Let me grep for HTTP calls made inside database blocks."
+  },
+  {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_8",
+     "type": "function",
+     "function": {
+      "name": "run_command",
+      "arguments": "{\"command\": \"grep -rn -A8 'db.transaction()' parcel_quote/ | grep -E 'await (carrier|http|client)\\\\.'\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_8",
+   "content": "parcel_quote/handlers/booking.py-41-        label = await carrier.create_label(booking)\nparcel_quote/handlers/webhooks.py-77-        await client.post(subscriber.url, json=event)"
+  },
+  {
+   "role": "assistant",
+   "content": "Two more candidates.\n\nbooking.py creates a shipping label inside a transaction. That one deserves care, because creating a label costs money at the carrier and is not reversible by rolling back. The usual pattern is to write a booking row in a pending state, commit, call the carrier with an idempotency key, then update the row. A small reconciliation job picks up anything left pending.\n\nwebhooks.py posts to a subscriber's address inside a transaction, so a slow customer server can hold your connections. Writing the event to an outbox table and delivering it from the worker fixes that and gives you retries.\n\nI would ship the quote fix on its own first, since it is the one hurting now, and file the other two as separate tickets with this explanation attached."
+  },
+  {
+   "role": "user",
+   "content": "Tickets filed. Completely different thing while I have you: we have a test in CI that fails maybe one run in ten, only there, never on my laptop. It's about expiry dates on saved addresses."
+  },
+  {
+   "role": "assistant",
+   "content": "Expiry dates and \"only in CI\" point at time almost immediately. The usual suspects, in order of how often I'd expect them:\n\n1. Time zone. Your laptop runs on local time and the CI runner on UTC, so \"today\" differs for part of each day.\n2. The boundary. The test builds an expiry of \"now plus 30 days\" and the code computes \"now\" again a moment later, so the two can straddle midnight.\n3. Month arithmetic. Adding a month to the 31st lands somewhere surprising.\n4. Test order. Another test freezes or patches the clock and does not restore it.\n\nTo tell them apart, note the clock time of the failed runs. If they cluster near midnight in either zone, it is one of the first two. Then run the single test locally with TZ set to UTC and the clock frozen at one minute before midnight.\n\nThe durable fix is to pass a clock into the function and not call now() inside it. The test then states exactly which moment it is testing, and you can add a case for the last second of a month and one for the leap day without waiting for the calendar to oblige."
+  },
+  {
+   "role": "user",
+   "content": "It was the time zone, the failures are all in the evening my time. Our logs are also a mess of free text. Worth moving to JSON logs?"
+  },
+  {
+   "role": "assistant",
+   "content": "Yes, and you can do it gradually without a big bang.\n\nKeep the message short and constant, and put the variable parts in fields. Instead of a sentence with the customer and duration baked in, log an event name such as quote_priced with customer_id, duration_ms and result as separate keys. You can then count, filter and graph without writing regular expressions.\n\nAgree a small set of common fields early: timestamp in UTC with offset, level, service, environment, event, request id, and pod name. Name units in the field (duration_ms, size_bytes) so nobody has to guess.\n\nDo not log whole payloads. Addresses and names are personal data, and log stores tend to have wider access and longer retention than your database. Allow-list the fields you emit.\n\nFor local development, keep a human-readable renderer and switch to JSON by environment setting, otherwise people will quietly hate it. Most Python structured logging libraries support both from the same call sites, so you can convert one module at a time and leave the rest alone until you touch them."
+  },
+  {
+   "role": "user",
+   "content": "Our Docker image is 1.9 GB, which seems absurd for a small API."
+  },
+  {
+   "role": "assistant",
+   "content": "It is large for that. The usual causes are a full base image, build tools left in the final layer, and the repository history or local virtual environment being copied in.\n\nStart by looking: docker history on the image shows the size of each layer, and the big one will be obvious.\n\nThen, in order of payoff:\n\nUse a slim base image for your Python version.\n\nUse a multi-stage build. Compile wheels in a builder stage that has gcc and headers, then copy only the installed packages into a clean runtime stage.\n\nAdd a .dockerignore covering .git, virtual environments, test data, caches and local env files. The last one matters for safety as much as for size.\n\nInstall with the no-cache option for pip, and if you use apt, clean the package lists in the same RUN line, because deleting them in a later layer does not shrink anything.\n\nCheck for dependencies you no longer use. Data science libraries sneak into web services through a single helper function and bring hundreds of megabytes with them.\n\nI would be surprised if you could not get it under a few hundred megabytes. Run the container as a non-root user while you are in that file."
+  },
+  {
+   "role": "user",
+   "content": "The .git folder was in there. Embarrassing. Dependencies: we have a requirements.txt with half the things unpinned."
+  },
+  {
+   "role": "assistant",
+   "content": "That means two builds of the same commit can differ, which makes any bug hunt harder.\n\nSplit intent from result. Keep a short file of the packages you actually use, with loose bounds where you care, and generate a fully pinned lock file from it with a tool such as pip-tools or uv. Commit both. Builds install from the lock file only, ideally with hashes, so a changed package cannot slip in.\n\nUpgrades then become a deliberate act: regenerate the lock, read the diff, run the tests, ship. Do it on a schedule, in small batches, so you are never a year behind and facing forty major versions at once. An automated bot that opens upgrade pull requests is fine if somebody is actually assigned to read them.\n\nFor the first pass, pin to what is running in production today, not to the newest versions. You want the change to be a no-op in behaviour. You can get that list from a running container with pip freeze, compare it with what you expect, and remove anything nobody recognises after checking that nothing imports it."
+  },
+  {
+   "role": "user",
+   "content": "Doing the freeze now. A new developer joins soon. What should the onboarding page have?"
+  },
+  {
+   "role": "assistant",
+   "content": "Aim for a page that gets them to a running service and a first small change on day one, without asking anyone for a password in a corridor.\n\nWhat the service does, in five sentences, and a picture of who calls it and what it calls.\n\nSetup, as commands they can paste, ending with a command that proves it works.\n\nHow to run tests, all of them and a single one.\n\nWhere configuration comes from, and how they request access to each system.\n\nHow a change gets to production, including who reviews.\n\nWhere to look when something breaks: dashboards, logs, the on-call rota.\n\nA short list of known sharp edges, which is the part that saves the most time and that nobody writes.\n\nThen ask them to fix the page as they follow it. The first newcomer is the only person who can see what is missing, because everyone else fills the gaps from memory. Pick two or three small real tasks in advance, each touching a different part of the code, so their first week gives a tour."
+  },
+  {
+   "role": "user",
+   "content": "Good idea. I also need a regex for our tracking codes: two capital letters, nine digits, then two capital letters."
+  },
+  {
+   "role": "assistant",
+   "content": "Here it is, anchored so it matches the whole string and nothing longer:\n\n    ^[A-Z]{2}[0-9]{9}[A-Z]{2}$\n\nIn Python, use re.fullmatch with the pattern without the anchors, which avoids the quirk that a dollar sign also matches just before a trailing newline:\n\n    re.fullmatch(r\"[A-Z]{2}[0-9]{9}[A-Z]{2}\", code)\n\nI wrote [0-9] on purpose. The shorthand \\d matches digits from other scripts as well, which you almost certainly do not want in an identifier.\n\nIf users type these by hand, normalise first: strip spaces and hyphens and convert to upper case, then validate. Show them the cleaned value back.\n\nIf the format has a check digit, a regex cannot verify it. Add a small function after the match, with tests built from a handful of codes you know are real and a few with one digit altered, so you know it rejects what it should."
+  },
+  {
+   "role": "user",
+   "content": "Git question: my local repo has something like sixty dead branches."
+  },
+  {
+   "role": "assistant",
+   "content": "Safe order: update, look, then delete.\n\n    git fetch --prune\n    git branch --merged main\n\nThe first removes references to branches deleted on the server. The second lists local branches whose commits are already in main; those can go with git branch -d, which refuses to delete anything unmerged, so it is a safe default.\n\nIf your team squash merges, many finished branches will not show as merged. For those, git branch -vv marks branches whose upstream is gone. Check each before using -D, because that one does delete unmerged work.\n\nIf you delete something by mistake, git reflog will usually let you get the commit back for a while.\n\nTurning on automatic head branch deletion on your hosting service, and setting fetch.prune to true locally, stops the pile from growing again."
+  },
+  {
+   "role": "user",
+   "content": "Code review on our team is slow. Any habits that help?"
+  },
+  {
+   "role": "assistant",
+   "content": "Size is the biggest lever. A change of a couple of hundred lines gets a real review within hours; a change of two thousand waits days and then gets a shrug.\n\nSo split refactoring from behaviour, and send mechanical renames on their own. Write a description that says what changed, why, what you were unsure about and how you checked it. Point the reviewer at the risky part.\n\nAgree a response time, such as a first look within half a working day, and protect it by having review slots rather than constant interruption.\n\nLabel comments by weight, for example blocking, suggestion or nit, so authors do not treat every remark as a demand. Let formatting and linting be done by tools and banned from discussion. And if a thread goes past three replies, talk for five minutes and write down the outcome in the thread."
+  },
+  {
+   "role": "user",
+   "content": "Actually, one more. We keep getting bitten by config that's wrong only in production. Any pattern for that?"
+  },
+  {
+   "role": "assistant",
+   "content": "The pattern is to fail loudly at start-up and never at two in the morning.\n\nLoad all configuration in one place into a typed object, when the process boots. Every setting has a type, a unit in its name, and either a default that is safe in production or no default at all. A missing required value stops the process with a message naming the variable. A value that parses but is nonsense, such as a negative size or a minimum larger than its maximum, stops it too.\n\nThen make the running configuration visible. Log it once at boot with secrets masked, or expose it on an internal admin route, so that \"what is this pod really using\" takes seconds to answer instead of a round of guessing.\n\nKeep the differences between environments in one file per environment in the repository, reviewed like code, and keep secrets only in the secret store. A small test can load each environment's file with dummy secrets and assert that it validates, which catches typos in CI.\n\nFinally, be wary of defaults that are only right on a laptop. A default that silently points at a local service, or turns verification off, is the kind that survives all the way to production because nothing complains."
+  },
+  {
+   "role": "user",
+   "content": "And health checks. Ours just returns 200 always, which feels like cheating."
+  },
+  {
+   "role": "assistant",
+   "content": "It is only cheating if something relies on it meaning more. It helps to have two different checks with two different jobs.\n\nLiveness answers \"is this process stuck and should it be restarted?\" It should be trivial and depend on nothing external. If it checks the database and the database has a bad minute, the orchestrator restarts every pod at once, which turns a wobble into an outage.\n\nReadiness answers \"should this pod receive traffic right now?\" It can check that configuration loaded, that start-up work finished and that the pod is not shutting down. Be careful about putting shared dependencies here too, for the same reason: if all pods become unready together, there is nobody left to serve even the requests that did not need that dependency.\n\nAlso handle shutdown. On the termination signal, mark the pod unready, wait a few seconds for the proxy to notice, finish requests in flight, then close connections and exit. Set the grace period longer than your longest legitimate request. That removes the small spray of errors many services produce on every deploy, which people learn to ignore and then miss a real one inside."
+  },
+  {
+   "role": "user",
+   "content": "We definitely have the deploy spray. Is there a quick way to confirm it's shutdown and not something else?"
+  },
+  {
+   "role": "assistant",
+   "content": "Line up timestamps. Take the error rate from the proxy and overlay the times when pods were terminated, which your orchestrator records as events. If the errors sit within a few seconds of each termination and nowhere else, that is your answer.\n\nThen look at which errors they are. Connection refused or reset from the proxy to a pod suggests traffic was still being sent to a pod that had stopped listening, so the delay before shutting down is missing. Errors part way through a response suggest the process was killed with requests in flight, so the grace period is too short or the server ignores the signal.\n\nA common cause of the second is the container starting the server through a shell script. The shell receives the signal and does not pass it on. Use the exec form in the Dockerfile, or exec at the end of the script, so the server is the main process.\n\nTo reproduce it on demand, run a steady trickle of requests against staging with a tool such as hey or k6 while you restart the deployment, and count failures. Fix, repeat, and the count should fall to zero."
+  },
+  {
+   "role": "user",
+   "content": "I'll propose the labels. That's me done, thanks."
+  },
+  {
+   "role": "assistant",
+   "content": "Sounds good. Start with the labels and the response time, since both cost nothing and you will notice the difference quickly. Good luck with the new joiner too."
+  }
+ ],
+ "questions": [
+  {
+   "id": "03-a",
+   "kind": "fact",
+   "ask": "What was the request id of the example failure we traced?",
+   "accept": [
+    [
+     "req_9f3a71c2",
+     "9f3a71c2"
+    ]
+   ],
+   "reject": [
+    "req_0d77e4b1",
+    "req_e81b3d5f",
+    "req_51c0be8a",
+    "req_c2a9f610"
+   ],
+   "said_at": [
+    5,
+    6
+   ]
+  },
+  {
+   "id": "03-b",
+   "kind": "decision",
+   "ask": "Of the ways to fix this, which did we go with?",
+   "accept": [
+    [
+     "outside the transaction",
+     "outside the db transaction",
+     "outside the database transaction",
+     "outside of the transaction",
+     "outside any transaction",
+     "outside a transaction",
+     "out of the transaction",
+     "out of the db transaction",
+     "out of the database transaction",
+     "before the transaction",
+     "before opening the transaction",
+     "release the connection",
+     "release the db connection",
+     "release the database connection",
+     "releasing the connection",
+     "releasing the db connection",
+     "releasing the database connection",
+     "released the connection",
+     "before calling the carrier",
+     "before calling the carriers",
+     "before the carrier calls",
+     "without holding a connection",
+     "without holding the connection",
+     "not holding a connection"
+    ]
+   ],
+   "reject": [
+    "raise the pool",
+    "raise the pool maximum",
+    "increase the pool",
+    "bigger pool",
+    "cache rate cards",
+    "cache the rate cards",
+    "caching rate cards"
+   ],
+   "said_at": [
+    10
+   ]
+  },
+  {
+   "id": "03-c",
+   "kind": "update",
+   "ask": "What timeout are we putting on each carrier call?",
+   "accept": [
+    [
+     "3.5",
+     "3,5",
+     "3500"
+    ]
+   ],
+   "reject": [
+    "6.5"
+   ],
+   "said_at": [
+    18
+   ]
+  },
+  {
+   "id": "03-d",
+   "kind": "combine",
+   "ask": "If every production web pod fills its pool, how many database connections is that in total?",
+   "accept": [
+    [
+     "84"
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    9,
+    14
+   ]
+  },
+  {
+   "id": "03-e",
+   "kind": "never",
+   "ask": "Which day did we agree to release the fix?",
+   "accept": [],
+   "reject": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday"
+   ],
+   "said_at": []
+  }
+ ]
+}

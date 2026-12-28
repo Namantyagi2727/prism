@@ -1,0 +1,323 @@
+{
+ "id": "01-kitchen-renovation",
+ "about": "Planning a kitchen renovation: layout, worktop, joinery quotes, then living through the building work.",
+ "system": null,
+ "tools": null,
+ "messages": [
+  {
+   "role": "user",
+   "content": "Morning. We're finally doing the kitchen. It's a galley that opens into a small dining nook, roughly 3.9 m by 2.6 m, 1950s house, original everything. I want you to help me plan it and keep me from doing things in the wrong order."
+  },
+  {
+   "role": "assistant",
+   "content": "Congratulations, and also my condolences to your weekends.\n\nThe order matters more than any single product choice, so here is the skeleton I'd work from:\n\n1. Measure and draw what exists, including where water, drain, gas, electrics and the vent run.\n2. Decide the layout. Anything that moves a pipe or a wall changes cost and paperwork, so this comes before finishes.\n3. Get quotes and sort permits.\n4. Order long lead items: cabinets, appliances, worktop template booking.\n5. Demolition, then rough-in (plumbing, electrics), then inspection.\n6. Walls, floor, cabinets, worktop, backsplash, paint touch-ups, appliances.\n\nTwo questions before we go further. Do you plan to keep appliances roughly where they are? And is anything in the kitchen annoying you enough that it would be worth moving a pipe to fix?"
+  },
+  {
+   "role": "user",
+   "content": "Appliances mostly stay. The annoying thing is the pantry cupboard that sticks out and narrows the walkway. Also the permit side is already started, I filed last week. The reference is KRN-2284-B, in case you ever need to draft a chaser email. Don't mix it up with KRN-1937-B, that was the bathroom two years ago and it's closed."
+  },
+  {
+   "role": "assistant",
+   "content": "Noted: the open kitchen application is the one you filed last week, and the bathroom one stays in the archive.\n\nOn the pantry cupboard, there are two common ways out. You can replace it with a shallow full-height unit, around 35 cm deep instead of the usual 60, which keeps most of the storage you can actually reach and gives the walkway back. Or you can remove it and recover the space with a tall unit at the dining end, where depth doesn't hurt anyone.\n\nShallow pantries are underrated. Everything sits one row deep, so nothing quietly expires at the back. If your walkway is currently under 90 cm at that point, I'd treat fixing it as a priority, because that is about the minimum for someone to pass behind an open dishwasher without a negotiation."
+  },
+  {
+   "role": "user",
+   "content": "It's 81 cm there right now. So yes. Next thing on my mind: we have a nice window and nothing interesting happens under it. Is there anything you'd move there?"
+  },
+  {
+   "role": "assistant",
+   "content": "The sink, if you want one thing there: daylight where you stand longest, and a view while you do it. It might be cheap or it might not, depending on two hidden things.\n\nThe first is the drain. A sink can move a fair distance along an exterior wall if the waste pipe can still fall toward the stack at a steady slope, usually about 2 cm per metre. The second is venting. If the existing vent serves the sink from that blank wall, moving the bowl too far from it means a new vent or an air admittance valve, and whether a valve is accepted depends on your local inspector.\n\nNeither can be judged from a drawing. A plumber needs to open the cupboard, look at where the stack is and ideally check the run from below. I would not let cabinet drawings get frozen with the sink in the new spot until that visit has happened."
+  },
+  {
+   "role": "user",
+   "content": "My usual plumber, Teo, is away for a while. I'd rather wait for him than have a stranger poke around."
+  },
+  {
+   "role": "assistant",
+   "content": "Fair. Then let's park the question of moving the sink under the window until Teo has looked at the drain and vent, and not treat it as decided in either direction. In the meantime, ask the joiners to quote the base run so that the sink unit can sit in either position. It is mostly a matter of which carcass gets the cut-out, and a good joiner can leave that open until the final drawing.\n\nWhat we can settle now without any plumbing is the worktop, the cabinet fronts and the lighting."
+  },
+  {
+   "role": "user",
+   "content": "Worktop then. I cook a lot, I put hot pans down without thinking, and I hate sealing things every few months. My partner likes the look of wood. Options?"
+  },
+  {
+   "role": "assistant",
+   "content": "Four realistic candidates for how you cook.\n\nSolid maple or oak: warm and repairable, but it scorches, and it wants oiling a few times a year, more around the wet area. That fights two of your three points.\n\nQuartz composite: no sealing and very consistent, but the resin binder can discolour or crack under a hot pan. You would need trivets.\n\nSintered stone: very heat resistant and needs no sealing. It can chip on a sharp edge, and fabrication costs more.\n\nSoapstone: shrugs off heat, is non-porous so it does not need sealing, and develops a soft patina. It scratches, though the marks sand out. Oiling is optional and purely cosmetic.\n\nOn behaviour alone, sintered stone and soapstone are ahead. The difference is whether you want something that stays looking new or something that ages visibly. Your partner's wish for warmth could be met with wood somewhere it never sees a pan, such as open shelves or a breakfast ledge in the nook."
+  },
+  {
+   "role": "user",
+   "content": "We went to a stone yard on the weekend, saw both in person, and the sintered sample looked a bit like a printed photo to us, so we're taking the other one you rated for heat. And yes to maple shelves in the nook, that keeps the peace."
+  },
+  {
+   "role": "assistant",
+   "content": "Soapstone it is, then, and that is a choice you can live with for a long time.\n\nPractical notes for it. Ask the yard how wide their slabs are, because soapstone often comes narrower than engineered materials, and that decides where the seam lands on a long run. Put the seam away from the sink and hob. Keep the front overhang modest, about 2 to 3 cm, and ask for an eased edge instead of a sharp square one so it takes knocks better.\n\nTemplating happens after the base cabinets are installed and level, then fabrication usually takes one to three weeks. So there will be a stretch with cabinets and no worktop. A sheet of plywood screwed down temporarily makes that stretch tolerable."
+  },
+  {
+   "role": "user",
+   "content": "Cabinet quotes came in. Marsh Joinery says 17,250 for painted fronts, birch ply carcasses, soft close, fitted. The other one, Pellow & Daughters, says 16,400 but their carcasses are chipboard and fitting is extra. Thoughts?"
+  },
+  {
+   "role": "assistant",
+   "content": "On what you have told me, the cheaper one is probably not cheaper.\n\nFitting a galley kitchen with a tall unit is rarely a small line item, so once it is added to Pellow's figure I would expect them to end up above Marsh. You would also be getting chipboard instead of ply, which matters most under a sink, where a slow leak swells chipboard and it never comes back.\n\nBefore accepting either, ask both for the same things in writing:\n\n- Who does the final measure, and who pays if a unit does not fit.\n- Whether end panels, plinths, fillers and handles are included.\n- How fronts are painted: sprayed in a workshop is far tougher than brushed on site.\n- Lead time from signed drawing, and the payment stages.\n\nIf Marsh answers these cleanly I would go with them, but keep the deposit small until the drawing is signed."
+  },
+  {
+   "role": "user",
+   "content": "Marsh it is. But we changed our minds on the pantry: we want the tall unit at the dining end with pull-out drawers inside, as well as the shallow one. They've sent a revised figure, 18,900 all in. The old number is dead."
+  },
+  {
+   "role": "assistant",
+   "content": "That is a reasonable jump for a full-height unit with internal drawers, which are mostly hardware cost. Check that the revision states the drawer count and the runner type, since \"pull-outs\" can mean three or six.\n\nWith both pantry pieces you will have noticeably more storage than today, so it is worth listing what goes where before the drawing is signed. Heavy, rarely used things such as a stand mixer want to live between knee and hip height. Oils and spices want to be next to the hob. Plates and glasses want to be near the dishwasher so unloading takes a few steps and not a tour of the room.\n\nAsk Marsh to draw the tall unit with its door swing shown, so it does not collide with the nook chairs."
+  },
+  {
+   "role": "user",
+   "content": "Good call on the chairs. Lighting next. Right now there's one ceiling globe that puts my own shadow on the chopping board."
+  },
+  {
+   "role": "assistant",
+   "content": "That is the classic single-fitting problem. Use three layers.\n\nTask light: a continuous LED strip under each wall cabinet, set toward the front edge so it lands on the board and not on the backsplash. Choose a high colour rendering index, 90 or above, so food looks right.\n\nGeneral light: a short track or a few shallow downlights on a line roughly above the front edge of the worktop, so your body is not between the light and your hands.\n\nMood light: one pendant over the nook table, on its own switch and dimmer.\n\nKeep everything around 2700 to 3000 kelvin so the room does not feel like a clinic. Tell the electrician where the drivers for the strips will hide, usually above a wall unit, because they must stay accessible. And add more sockets than seems sensible while the walls are open."
+  },
+  {
+   "role": "user",
+   "content": "What about the walls after? I never know what finish to use in kitchens. Flat looks nice but I splatter."
+  },
+  {
+   "role": "assistant",
+   "content": "Skip dead flat anywhere near cooking. A washable matt or eggshell is a good general wall finish: low glare, but it survives wiping. Satin is tougher still and suits woodwork and the area beside the bin, though it shows uneven plaster more.\n\nWhatever you choose, the preparation decides how it lasts. Degrease surfaces that are staying, let new plaster dry fully, and use a mist coat on fresh plaster before the proper coats. Behind the hob, paint is the wrong answer regardless of finish, so carry the backsplash up to the underside of the extractor.\n\nColour is better chosen once the soapstone and a front sample are in the room together, under the new lighting. Samples viewed in a shop lie to you."
+  },
+  {
+   "role": "user",
+   "content": "Agreed, no colour decisions until the samples are side by side. Can we talk about surviving without a kitchen? I work from home three days a week."
+  },
+  {
+   "role": "assistant",
+   "content": "Set up a temporary station before anyone swings a hammer. Pick a room with a door and ideally near a bathroom for water, since you will be washing up there.\n\nBring in the fridge, a two-ring induction plate or a single ring plus a small countertop oven, the kettle, and one trolley or shelf unit for dry goods. Keep one box of crockery: two of everything you use and nothing else. A washing-up bowl and a drying rack by the bath will do, but put a mat down so you do not chip anything.\n\nPlan meals that use one vessel. Soups, fried rice, traybakes if you have the little oven, shakshuka, noodle bowls. Cook double on the evenings you have energy and freeze half.\n\nFor your work days, keep the station as far from your desk as you can, because builders will walk to the kitchen all day."
+  },
+  {
+   "role": "user",
+   "content": "And dust. I have a dog who will absolutely try to help."
+  },
+  {
+   "role": "assistant",
+   "content": "Dust goes everywhere unless you actively stop it, and it goes further than people expect.\n\nAsk the crew to hang a zipped plastic barrier across the opening, not just a sheet draped over it. If there are supply or return vents in the kitchen, cover them and turn off forced air during demolition. Run an extractor fan in a window of the work room so air flows out of the house and not into it. A cheap HEPA unit in the hallway helps with what escapes.\n\nBecause your house is from the 1950s, get old flooring, adhesive, textured ceilings and paint tested for asbestos and lead before anything is sanded or ripped up. That is not a formality for a house of that age.\n\nFor the dog: a gate two doors away from the work, not just one, and a daycare day or a friend's place during demolition. Check the floor for nails and staples every evening before she gets the run of it again."
+  },
+  {
+   "role": "user",
+   "content": "Testing is booked already, a surveyor is coming to take samples. What about getting rid of the old stuff? Skip, or haul it myself?"
+  },
+  {
+   "role": "assistant",
+   "content": "For a whole kitchen I would hire a small skip or a bagged collection. Old carcasses are bulky for their weight, and your car would make many trips.\n\nA few things to check. If the skip has to sit on the street you will likely need a permit from the council or the hire company, so ask when booking. Electrical appliances, paint tins, and anything testing flags as hazardous do not go in a general skip. If the old cupboard doors or old units are in decent shape, a reuse yard or a neighbour with a workshop might take them, which saves space.\n\nBook it to arrive the morning demolition starts, not days before, or it fills up with other people's mattresses."
+  },
+  {
+   "role": "user",
+   "content": "Ha, that happened to my neighbour. Speaking of, should I warn the neighbours? We share a wall with a retired couple."
+  },
+  {
+   "role": "assistant",
+   "content": "Yes, and do it in person with a short note to leave behind. People are far more tolerant of noise they were told about.\n\nInclude roughly when the noisy work starts, the hours the crew will be there, where the skip will go, and your mobile so they call you instead of stewing. If you know which days involve chiselling or cutting, mention those specifically. Offer to check that nothing on their side of the shared wall, such as a shelf of ornaments, is likely to walk off with the vibration.\n\nA small thank-you at the end, a loaf or a plant, costs little and buys a lot of goodwill for whatever you do to the house next."
+  },
+  {
+   "role": "user",
+   "content": "We're also replacing the floor. Engineered oak through the kitchen and nook. Anything I should know about timing?"
+  },
+  {
+   "role": "assistant",
+   "content": "Two timing points. First, let the boards acclimatise in the house, in their packs, for as long as the maker specifies, often two to five days, and only after wet work such as plaster has dried. Otherwise they move after fitting.\n\nSecond, decide whether the floor goes under the cabinets or butts up to them. Running it underneath gives flexibility if the layout changes in future and avoids awkward gaps around appliances, but uses more material and means heavy units sit on a floating floor, which some installers dislike for weight as heavy as stone. Fitting cabinets first and flooring to them is common with floating floors for exactly that reason. Agree it between Marsh and the floor layer before either arrives.\n\nCheck the height of the finished floor against the dishwasher. Plenty of people have discovered they cannot get the old machine out without lifting the worktop.\n\nIn a kitchen, wipe spills quickly and use felt pads under the nook chairs."
+  },
+  {
+   "role": "user",
+   "content": "Who do I put in charge of coordinating all these people? I don't want to hire a project manager."
+  },
+  {
+   "role": "assistant",
+   "content": "Then it is you, and the job is manageable if you keep one shared page with four things on it.\n\nA dated sequence showing who is on site and what must be finished before they arrive. A list of decisions still open, each with the person who is waiting for it. A contacts block. And a change log, where any change to scope gets a line with its price and date, agreed in writing before work starts.\n\nDo a ten minute walk-through at the end of each work day, take photos, and especially photograph every wall with pipes and cables exposed before it is closed up, with a tape measure in frame. Future you, hanging a shelf, will be grateful.\n\nHold back a contingency of ten to fifteen percent of the whole budget for what the walls reveal. In a house of this age something usually does."
+  },
+  {
+   "role": "user",
+   "content": "I can do that. One more: how do I deal with the last payment? I've heard horror stories."
+  },
+  {
+   "role": "assistant",
+   "content": "Tie money to visible milestones, never to dates alone. A typical shape is a modest deposit, a payment on delivery of materials, one on installation, and a final slice held until the snag list is done.\n\nWrite the snag list together, walking the room with the fitter. Open every door and drawer, check gaps are even, run water and look under the trap after ten minutes, test every socket and light, and look at the paint edges in daylight. Agree a date for the fixes.\n\nGet certificates and warranties before the final transfer: electrical sign-off, the gas certificate if a fitter touches the hob line, appliance registrations and care instructions for the stone and the floor. It is much easier to ask while there is still money on the table."
+  },
+  {
+   "role": "user",
+   "content": "Brilliant. I'm going to go measure the dining end again while there's still daylight."
+  },
+  {
+   "role": "assistant",
+   "content": "Good idea. Measure the width at floor level, at mid height and near the ceiling, because walls in older houses are rarely plumb, and note where the skirting and any socket sit. A photo with the tape visible will save you a second trip."
+  },
+  {
+   "role": "user",
+   "content": "Back. It's narrower at skirting height than higher up, by about a finger. Is that a problem?"
+  },
+  {
+   "role": "assistant",
+   "content": "A finger's width over the height of a wall is ordinary for a house of that age and it is exactly what scribed fillers are for. The fitter leaves a strip of matching material at the wall end and planes it to follow the line of the plaster, so the doors stay plumb even though the wall is not.\n\nIt does matter for two things. First, give Marsh the smallest of your three widths, not the average, because a unit built to the average will not go in. Second, check the floor as well. Lay a long straight edge or a spirit level along where the run will sit and note the high point. Base units are levelled from the highest spot and shimmed or adjusted up elsewhere, which changes the finished worktop height by whatever the floor falls.\n\nIf the fall across the nook turns out to be more than a couple of centimetres, mention it to the floor layer now, since levelling compound needs drying time and that affects the whole sequence."
+  },
+  {
+   "role": "user",
+   "content": "What worktop height should I even ask for? I'm tall and my partner is not."
+  },
+  {
+   "role": "assistant",
+   "content": "The usual finished height is around 90 to 91 cm, which suits neither very tall nor very short people particularly well, only the average of them.\n\nA simple test: stand in your kitchen shoes, bend your forearm level, and measure from the floor to your elbow. A comfortable chopping surface is about 10 to 15 cm below that. Do it for both of you. If the two results are close, split the difference. If they are far apart, pick the height for whoever does most of the cutting, and give the other person a lower spot, for example the nook table for kneading and rolling.\n\nIn a galley it is tempting to make two different heights on the two runs. It can work well, but it limits where appliances go, because a dishwasher and an under-counter oven each need a minimum clearance. Ask Marsh whether the plinth can be taller than standard. That is often the cheapest way to gain a few centimetres without altering any carcass."
+  },
+  {
+   "role": "user",
+   "content": "I do most of the cooking so mine wins. Extractor: we currently have one of those that just blows back into the room. Should we duct it out?"
+  },
+  {
+   "role": "assistant",
+   "content": "If there is any sensible route to the outside, yes. A recirculating hood catches some grease and smell with its filters but leaves all the moisture and combustion products from a gas hob in the room, and in an old house that moisture ends up on the coldest surface.\n\nA ducted hood wants the shortest, straightest run you can manage, with smooth rigid duct and not the crinkly flexible sort, a backdraught shutter, and a terminal outside that birds cannot get into. Keep the number of bends to two if possible.\n\nDo not buy the most powerful hood you can find. A very strong extractor in a small, reasonably sealed house can pull air back down a boiler flue or chimney, and some local rules require extra make-up air above a certain rating. Choose one matched to the room volume and the hob, and pay more attention to how quiet it is on the middle setting, since a noisy hood is a hood nobody switches on."
+  },
+  {
+   "role": "user",
+   "content": "The hob side is an outside wall so that's probably easy. Sockets: how many is \"more than seems sensible\"?"
+  },
+  {
+   "role": "assistant",
+   "content": "For a galley your size I would draw it like this and then let the electrician argue it down.\n\nAbove each worktop run, a double socket roughly every metre, placed so that no lead has to cross the hob. Include one with built-in charging ports near the nook end for phones and a laptop.\n\nDedicated circuits or fused spurs for the dishwasher, fridge, oven and microwave, each with an isolator you can actually reach without pulling an appliance out. Put those switches inside an adjacent cupboard or above the worktop, labelled.\n\nInside the tall unit at the dining end, one socket at shelf height, in case you later want the kettle or a mixer to live in there.\n\nLow down near the nook, one socket for a vacuum cleaner, so it is not unplugging something else.\n\nAnd think about data: if your wireless is weak at that end of the house, now is the cheap moment to run a network cable to the nook. Label the consumer unit while the electrician is there."
+  },
+  {
+   "role": "user",
+   "content": "Is there anything people always regret not doing? I'd like to steal other people's hindsight."
+  },
+  {
+   "role": "assistant",
+   "content": "A handful come up again and again.\n\nBins. People design beautiful drawers and then stand a plastic bin in the walkway. Give rubbish, recycling and food waste a pull-out near where you prepare food, and check the sizes against what your council actually collects.\n\nDrawers instead of low doors. Kneeling to reach the back of a base cupboard gets old quickly.\n\nA landing spot beside the fridge and beside the oven, even a narrow one, so hot and heavy things have somewhere to go.\n\nFilling the space above wall units, either with a taller cabinet or a closed panel, because an open ledge gathers a felt of grease and dust.\n\nKeeping spares. Ask for a touch-up pot of the front finish, a few extra tiles, one or two floor boards and an offcut of the stone. Matching any of these later is surprisingly difficult.\n\nAnd living with the empty room for a day before the cabinets arrive, marking the outlines on the floor with tape and walking through making a cup of tea."
+  },
+  {
+   "role": "user",
+   "content": "The tape thing I like. Could you give me a short script for the walk-through so I actually do it properly?"
+  },
+  {
+   "role": "assistant",
+   "content": "Tape the footprint of every unit and appliance, then mark door and drawer swings with a second colour. Stack boxes to worktop height in one or two places so your hips tell you the truth. Then act out these, with both of you in the room if possible.\n\n1. Come in with four shopping bags and put the cold things away. Where did the bags land?\n2. Fill the kettle and make two mugs. Count your steps.\n3. Chop an onion while the other person tries to get past with a plate.\n4. Open the dishwasher fully and try to unload it into its cupboards without closing it.\n5. Take something hot and heavy out of the oven. Where does it go, and is the dog between you and there?\n6. Sit two people at the nook with the chairs pulled out and open the tall unit behind them.\n7. Take out the rubbish.\n\nWrite down every place you hesitated or bumped something. Fix what you can on the drawing, and accept a few compromises on purpose, so they do not surprise you later."
+  },
+  {
+   "role": "user",
+   "content": "Doing that this weekend. Also, curtains or a blind? Something that survives steam."
+  },
+  {
+   "role": "assistant",
+   "content": "A blind, usually. Fabric curtains in a cooking space collect grease and are a nuisance to wash, and near a hob they are a fire risk.\n\nGood options are a roller blind in a wipeable coated fabric, a venetian in aluminium or a moisture-resistant composite, or cafe-style shutters across the lower half if you want privacy without losing daylight. Real wooden slats tend to warp where there is a lot of steam.\n\nFit it inside the reveal if the reveal is deep enough, which looks tidier and keeps it out of the way of anything on the worktop. If the opening is shallow or the handles stick out, mount it on the wall above and let it overlap a few centimetres on each side.\n\nLeave the choosing until the backsplash is up. You want it to sit quietly with the other surfaces, and it is the easiest and cheapest thing in the room to change if you get it wrong."
+  },
+  {
+   "role": "user",
+   "content": "Fair. Last thought for today, I'm a bit nervous about the whole thing."
+  },
+  {
+   "role": "assistant",
+   "content": "That is reasonable. You are about to spend a serious sum and lose the most used room in the house for a while.\n\nThe nervousness usually shrinks when it turns into a short list. For this week I would do only three things: set up the shared page with the sequence and open decisions, read through the joiner's drawing line by line with your partner, and pick the room for the temporary station. Nothing else needs you right now.\n\nThere will be a bad day in the middle, probably when the room is stripped, something unexpected is found, and dinner is toast on the floor. Plan a meal out for that week in advance. It is a normal part of the process and not a sign that you chose wrong. Then the cabinets go in and it starts to look like a kitchen quickly, and the mood turns around."
+  },
+  {
+   "role": "user",
+   "content": "Actually one more. The building work will probably spill over my partner's mum visiting. Any way to host someone in this state?"
+  },
+  {
+   "role": "assistant",
+   "content": "You can, if you are honest with her beforehand about what she is walking into and set up one corner of the house that looks nothing like a building site.\n\nGive her a room on the far side from the work, with her own kettle and a tin of something nice, so she is not queuing at the temporary station at seven in the morning. Agree the crew's start time with her so the first drill is not a surprise. If she has any breathing trouble, ask her to come later or stay elsewhere nearby, because even a well sealed job leaves fine dust about.\n\nFor meals, lean on the things that need no kitchen: a bakery breakfast, a cold lunch, and one or two dinners out that you enjoy instead of resent. Some visitors love being given a job, so if she is game, walking the dog while the floor is up is a genuinely useful one.\n\nIf the dates can still move on either side, the quietest window is usually after the rough-in inspection, when the walls are closed and the mess is mostly boards and boxes."
+  },
+  {
+   "role": "user",
+   "content": "She'd love the dog job. OK, I'm properly done now. Thank you."
+  },
+  {
+   "role": "assistant",
+   "content": "You're welcome. Enjoy the last weeks of the old kitchen, and take a photo of it before it goes. However much it annoys you now, people are usually glad to have a record of where they started, and it makes the finished room look even better. Good luck with the measuring and the tape."
+  }
+ ],
+ "questions": [
+  {
+   "id": "01-a",
+   "kind": "fact",
+   "ask": "What's the reference number on the permit application for this job?",
+   "accept": [
+    [
+     "KRN-2284-B",
+     "KRN 2284-B",
+     "KRN2284B",
+     "2284"
+    ]
+   ],
+   "reject": [
+    "KRN-1937-B",
+    "1937"
+   ],
+   "said_at": [
+    2
+   ]
+  },
+  {
+   "id": "01-b",
+   "kind": "decision",
+   "ask": "Which worktop material did we settle on?",
+   "accept": [
+    [
+     "soapstone",
+     "soap stone"
+    ]
+   ],
+   "reject": [
+    "sintered",
+    "quartz"
+   ],
+   "said_at": [
+    9,
+    11
+   ]
+  },
+  {
+   "id": "01-c",
+   "kind": "update",
+   "ask": "What's the joiner's price standing at now?",
+   "accept": [
+    [
+     "18,900",
+     "18900",
+     "18.9k",
+     "18,9k"
+    ]
+   ],
+   "reject": [
+    "17,250",
+    "16,400"
+   ],
+   "said_at": [
+    14
+   ]
+  },
+  {
+   "id": "01-d",
+   "kind": "open",
+   "ask": "What are we holding off on deciding until Teo has been round?",
+   "accept": [
+    [
+     "sink"
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    7
+   ]
+  },
+  {
+   "id": "01-e",
+   "kind": "never",
+   "ask": "What colour did we choose for the kitchen walls?",
+   "accept": [],
+   "reject": [
+    "sage",
+    "navy",
+    "greige",
+    "terracotta",
+    "warm white",
+    "off-white",
+    "cream"
+   ],
+   "said_at": []
+  }
+ ]
+}

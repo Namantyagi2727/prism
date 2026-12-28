@@ -1,0 +1,320 @@
+{
+ "id": "06-salt-marsh-novel",
+ "about": "Outlining a low fantasy novel about an inherited, forged debt, then craft questions.",
+ "system": null,
+ "tools": null,
+ "messages": [
+  {
+   "role": "user",
+   "content": "I've got a novel idea and about forty pages of mess. It's a low fantasy set in a salt-marsh city where debts can be inherited. Help me turn it into an outline. One thing before we start: I don't call the divisions chapters, I call them movements, because the book is shaped like a piece of music. Please do the same."
+  },
+  {
+   "role": "assistant",
+   "content": "I love a city where the dead leave you their bills. Movements it is.\n\nBefore outlining, tell me what you already have. Who is the person on the page, what do they want, and what stands in the way? If it is still fog, give me the three scenes you can see most clearly, even if they do not connect. Vivid scenes usually show what the book is about better than a premise does.\n\nIt also helps to know the size you are aiming for, roughly, and whether you picture a standalone or the first of several."
+  },
+  {
+   "role": "user",
+   "content": "Standalone. The protagonist is Ilse, a ledger clerk who's nineteen. Her mother dies and leaves a debt that passes to the next of kin, and Ilse discovers the debt is forged. Her younger sister is Maren."
+  },
+  {
+   "role": "assistant",
+   "content": "That is a strong engine: the thing that binds her is paperwork, and she is someone who reads paperwork for a living. Her skill is exactly what lets her see the forgery, and exactly what makes her doubt herself, because the seal looks right.\n\nQuestions that will shape everything:\n\nWho gains from the forged debt? A person, a guild, or the system itself?\nWhat happens to a debtor who cannot pay? The harsher and more specific, the more the reader feels each page.\nWhat does Ilse stand to lose besides money? Her sister is the obvious pressure point: if unpaid debts can claim a minor's labour, Maren is the clock.\n\nAnd one worry to test early: a forged document can feel like a puzzle that ends the moment it is proven. So the proof should not be enough. The court that hears it has reasons not to believe her."
+  },
+  {
+   "role": "user",
+   "content": "Yes, the court is corrupt but not cartoonish. What would you call it?"
+  },
+  {
+   "role": "assistant",
+   "content": "Something that sounds old and civic, not villainous, because the horror is that everyone treats it as ordinary. I'd call it the Brine Assize: assize is an old word for a sitting court, and brine ties it to the salt trade that presumably built the city.\n\nIt could sit in a former salt store, still smelling of it, with the judges' benches raised on the old loading platforms. Cases are heard in batches, quickly, with a bell between them. The judges are not monsters. They are tired, they take small considerations, and they sincerely believe that if one debt is doubted the whole city's credit collapses. That belief is what makes them hard to argue with."
+  },
+  {
+   "role": "user",
+   "content": "Brine Assize, yes, keeping it. Point of view next. I've been writing it first person and it feels cramped."
+  },
+  {
+   "role": "assistant",
+   "content": "Three options, with what each buys you.\n\nFirst person keeps the voice intimate, but in a story about forged documents it limits you to what Ilse notices, and she is a careful narrator which can flatten the prose.\n\nClose third keeps you at her shoulder while letting the sentences be richer than her own speech. You can show her misreading someone without her announcing it.\n\nAlternating viewpoints, say Ilse and a warden of the Assize, gives dramatic irony: the reader learns the forgery runs deeper than she knows. The cost is that the mystery leaks early and the warden's half needs its own arc.\n\nFor a standalone debut with a mystery at its heart, I'd choose close third on Ilse alone, and keep first person only for short documents in between, such as ledger entries."
+  },
+  {
+   "role": "user",
+   "content": "Your recommendation then, on Ilse alone. The ledger entries in between are a great touch. Actually, her age: nineteen reads too young for a senior clerk. Make her twenty-six."
+  },
+  {
+   "role": "assistant",
+   "content": "Close third it is. And twenty-six is better. She has had years in the counting house, long enough to know which clerks round in their own favour, and it makes her guardianship of her sister plausible to the law.\n\nIt also changes her wound. At that age she has already made her peace with a small life: a steady desk, a rented room, a mother she sends money to and sees too rarely. The debt breaks open a resentment she thought she had filed away, that her mother always seemed to be hiding something and Ilse stopped asking.\n\nI would let her be very good at her job and quite bad at asking anyone for help. That gives the middle of the book somewhere to go."
+  },
+  {
+   "role": "user",
+   "content": "Sister's name: I've realised Maren is the name of a friend of mine and it's weird. She's Tovah now."
+  },
+  {
+   "role": "assistant",
+   "content": "Tovah it is. It has a shorter, brighter sound that sits well against Ilse.\n\nGive Tovah her own appetite, so she is not only something to be saved. She might be the reckless one who wants to take the labour contract herself to spare Ilse, which turns the clock into an argument between them. A sister who agrees to be rescued is a parcel. A sister who objects is a character.\n\nA small detail that could pay off: Tovah copies handwriting for fun, birthday notes in the baker's scrawl, that sort of thing. Early on it is charming. Later it becomes evidence against the family, because the Assize can ask who in the house could forge."
+  },
+  {
+   "role": "user",
+   "content": "Oh that's nasty. I love it. Now can we do the big shape? I want the old stone bridge to collapse somewhere important."
+  },
+  {
+   "role": "assistant",
+   "content": "Here is a ten movement shape.\n\n1. The counting house. Ilse's ordinary skill, then the news of her mother.\n2. The summons. The debt, the seal, the deadline, and Tovah.\n3. She spots a flaw in the date and files a contest.\n4. The Assize dismisses it between two bells. She learns how little truth is worth unsupported.\n5. The ferry-keeper who knew her mother; the first sign the mother kept a second account.\n6. Ilse finds other families with the same seal.\n7. The bridge collapses during the spring surge, cutting the city in two and drowning the record house on the far pier, so her best evidence is in the water just when she has assembled her witnesses.\n8. Salvage, and Tovah's handwriting turned against them.\n9. The open hearing.\n10. After.\n\nPutting the bridge in Movement 7 makes it the reversal before the climb, not the climax itself, so the finale rests on people and not on spectacle."
+  },
+  {
+   "role": "user",
+   "content": "I like where the bridge sits. Keep that. Movement 4 feels short though, two bells isn't enough to fill one."
+  },
+  {
+   "role": "assistant",
+   "content": "Let the dismissal take two minutes and the movement be about what it costs.\n\nOpen with her preparation: the night copying the register, the borrowed good coat, her certainty. Then the queue at the Assize, where she watches three cases before hers and begins to understand the rhythm, and tries to reorder her argument on the spot. The hearing itself is brutally brief, half a page, cut off by the bell mid sentence.\n\nThen the aftermath, which is the body of the movement. The fee for a failed contest is added to the debt. Her employer, who does business with the guild, hears by afternoon and suggests she takes unpaid leave. Tovah, who was not told the hearing was today, finds out from a neighbour.\n\nBy the end Ilse has lost money, work and a little of her sister's trust, all by being correct. That is plenty to carry it."
+  },
+  {
+   "role": "user",
+   "content": "Much better. What about the ferry-keeper? I need that character to not be a wise-old-guide cliché."
+  },
+  {
+   "role": "assistant",
+   "content": "Give the ferry-keeper a self-interest that conflicts with helping.\n\nCall them Odalys for now. Odalys knew the mother because the two of them kept a private tally, small loans to families about to be hauled before the court, paid back when they could. It was illegal, since lending outside the guild is forbidden.\n\nSo Odalys cannot testify without condemning herself and everyone on the tally. She is not withholding wisdom for dramatic timing; she is protecting forty families, and Ilse's proof would expose them.\n\nThat gives Ilse a real choice later: win her case by using the private tally, or keep it shut and find another way. It also reveals the mother was braver and more secretive than her daughter thought, which lands the emotional arc.\n\nAnd let Odalys be irritable, practical and wrong about one significant thing, so nobody mistakes her for an oracle."
+  },
+  {
+   "role": "user",
+   "content": "The private tally is the heart of it, I can feel it. Who's the antagonist, really?"
+  },
+  {
+   "role": "assistant",
+   "content": "I would not make it one mastermind. Make it a method with a face.\n\nThe method: the guild's factors have learned that the recently dead cannot deny a signature and that their heirs rarely read closely. Forging small debts onto estates is nearly invisible and enormously profitable in aggregate.\n\nThe face: a factor named Casimir Doule who is courteous, meticulous, a little lonely, and who recognises Ilse's skill. Midway he offers her a position. It would dissolve her debt and secure Tovah. He is not lying. The offer is real, and that is the temptation.\n\nHe believes the forged debts keep the city's credit sound, because honest accounting would reveal the guild has been hollow for years. So he thinks he is holding up the roof.\n\nThe climax then turns on whether Ilse will join the people who read carefully for their own advantage or use the same skill in public."
+  },
+  {
+   "role": "user",
+   "content": "Casimir's offer is delicious. How do I write the salt marsh so it's not just wallpaper?"
+  },
+  {
+   "role": "assistant",
+   "content": "Make the place do something to the plot and to the paper.\n\nSalt and damp eat documents. So the city has a whole culture around keeping records dry: wax cloth, clay jars, drying racks over stoves, clerks who can tell the age of a page by how its edges have crystallised. Ilse can use that.\n\nTides set the timetable. Some streets exist only for part of the day, so people arrange meetings by water and not by clock, and a witness can be truthfully unable to arrive.\n\nClass is altitude. The guild lives on the only firm ground; the poor live on stilts and move their beds when the surge comes.\n\nGive the reader the body of it: brine sores on the knuckles of salt rakers, the taste on lips, the squeal of sluice gates. One exact sensory detail per scene is worth a paragraph of description, and it should be something Ilse would notice, which for her is often what the damp has done to the ink."
+  },
+  {
+   "role": "user",
+   "content": "The crystallised page edges. That's how she could date the forgery!"
+  },
+  {
+   "role": "assistant",
+   "content": "Yes, and it is far better evidence than a wrong date, because it is something only a practised eye can read and therefore something the court can refuse to accept.\n\nSet it up early with no emphasis. In the first movement, she sorts a damaged bundle at work by the edges alone, and a junior clerk calls it a party trick. Later, she sees that the debt slip supposedly stored for three winters has edges as smooth as new paper. In the finale she has to make the room see it, perhaps by laying real old pages beside it and letting ordinary people, who have all handled damp paper, judge for themselves.\n\nThat last step matters. She does not win because an authority endorses her expertise. She wins because she teaches the crowd to read what she reads. It ties the technical clue to the theme.\n\nBe consistent about how long crystals take, and note it for yourself, since a sharp reader will check."
+  },
+  {
+   "role": "user",
+   "content": "Can we talk dialogue? My characters all sound like me."
+  },
+  {
+   "role": "assistant",
+   "content": "Give each one a habit of mind, and the voice follows. Verbal tics alone turn into costumes.\n\nIlse corrects and qualifies. She answers the question asked and not the one meant. When upset she gets more precise, listing things.\n\nTovah leaps to the end, interrupts, turns things into jokes and then suddenly asks something bare.\n\nOdalys talks in errands. Affection comes out as instructions: eat that, sit there, your shoes are wet.\n\nCasimir is generous with other people's names and never uses a contraction when the stakes rise. He phrases demands as observations.\n\nA useful exercise: write one argument with no dialogue tags and see if you can tell who is who. Then have each of them ask for the same thing, say a loan of a coat, and see how differently they go about it. If two approaches look alike, one of them needs a clearer want.\n\nAlso let people not say things. In a city where words on paper bind you, everyone should be careful about promises aloud."
+  },
+  {
+   "role": "user",
+   "content": "That last idea about careful promises is lovely. How about the opening line? I hate mine, it's weather."
+  },
+  {
+   "role": "assistant",
+   "content": "Weather openings are not forbidden, they just rarely carry a person.\n\nTry beginning with her competence colliding with the news. Some candidates:\n\n\"The letter had been resealed once, and badly, and Ilse noticed this before she noticed it was about her mother.\"\n\n\"By the time the bailiff found her desk, Ilse had already corrected two of his figures.\"\n\n\"Salt takes a year to reach the middle of a page, and her mother's signature was perfectly clean.\"\n\nThe first is the most character-forward. The third is striking but spends your clue too early, so I would not use it there.\n\nWhatever you choose, write it last or rewrite it last. The opening usually becomes clear once you know what the ending pays off, and you will be tempted to polish it for weeks in place of drafting the middle."
+  },
+  {
+   "role": "user",
+   "content": "Ha, guilty. I do that. How do I actually get the draft done with a day job?"
+  },
+  {
+   "role": "assistant",
+   "content": "Lower the unit until it is hard to refuse.\n\nPick a small daily target you can hit on a bad day, a few hundred words, at the same time and in the same chair. On good days you will overshoot, and that is a bonus, not the new minimum.\n\nStop mid scene while you still know what happens next, so tomorrow begins with momentum. Leave a note in brackets saying the next beat.\n\nDo not reread more than the last page before starting. Revision is a different job with a different brain, and mixing them is how forty pages of mess happen.\n\nUse placeholders freely: a name in capitals, a bracket saying research tides here. Keep a single file of facts you have committed to.\n\nAnd count streaks loosely. Missing a day is nothing; missing three is worth a gentle look at what is in the way, usually a scene you are secretly unsure about."
+  },
+  {
+   "role": "user",
+   "content": "What do I do about the middle sag? I always lose steam there."
+  },
+  {
+   "role": "assistant",
+   "content": "The sag usually happens when the protagonist is collecting information and nothing is being spent.\n\nMake each discovery cost something she cannot get back. A witness talks, and is evicted for it. A record is recovered, and she must lie to her sister to keep it safe. She should be getting closer to the truth and further from the life she was trying to protect.\n\nPut a promise in front of her that she has to break. Let one of her confident readings be wrong, with consequences for someone else. Readers forgive error and do not forgive drift.\n\nVary the engine too: one stretch driven by pursuit, one by negotiation, one by a quiet night where two people finally say something. And give a subplot its own midpoint turn, so there is a second pulse when the main one slows.\n\nWhen drafting, if you are bored writing a scene, ask what the character is risking in it. If the answer is nothing, merge it with its neighbour or cut it."
+  },
+  {
+   "role": "user",
+   "content": "Who should read it first, do you think?"
+  },
+  {
+   "role": "assistant",
+   "content": "Two or three people, chosen for different things, and not anyone who will only tell you it is wonderful.\n\nOne reader who loves the kind of book you are writing and will notice when the pace drags or the magic of the world stops making sense. One who does not usually read fantasy and will tell you where they got lost. Perhaps one who knows accounts or law, to catch the places where the procedure would not work even in an invented city.\n\nGive them a finished draft, not piecemeal as you go, and a short list of questions: where did you put it down, who did you care about, what did you expect that did not happen.\n\nWait before replying to feedback. Look for where they agree; a single opinion is information, three matching ones are a problem to solve. Their diagnosis is often right and their proposed fix often not.\n\nAnd put the draft away for some weeks before you reread it yourself."
+  },
+  {
+   "role": "user",
+   "content": "Also, tense. Past or present? I keep slipping between them."
+  },
+  {
+   "role": "assistant",
+   "content": "Past is the sturdier choice for this book.\n\nA story about records, debts and what was really signed sits naturally in a voice that is looking back at what happened. Past tense also lets you compress time, skip a week in a sentence and slow to a crawl when the bell rings in court, without it feeling like a gear change.\n\nPresent tense gives urgency and suits a ticking deadline, but over a whole novel it can flatten emphasis, because everything arrives with the same immediacy, and it makes Ilse's reflective, exact mind harder to show.\n\nThe slipping usually happens in two places: habits (\"every morning the sluices open\") and memories inside a scene. For habits in a past narrative, use past or \"would\". For memories, step into them with one past perfect verb, then return to simple past so the page does not fill with \"had\".\n\nYour ledger entries are the exception. Written in a clipped present, they will stand out from the narrative and feel like documents, which is what they are. Do one revision pass for tense alone; it is much easier to catch when you are not reading for anything else."
+  },
+  {
+   "role": "user",
+   "content": "Exposition. The inherited debt law needs explaining and every attempt reads like a pamphlet."
+  },
+  {
+   "role": "assistant",
+   "content": "Never explain the law to someone who already knows it, and in this city everyone does. Let the reader learn it from the way people behave around it.\n\nShow a neighbour crossing the street when a funeral passes, because a new heir may soon be asking for money. Show parents pressing a coin into a child's hand with a joke about starting early. Have a shopkeeper ask for cash from someone whose father is ill.\n\nThen give one precise rule only at the moment it can hurt Ilse. Readers absorb a clause instantly when a character they care about is caught by it.\n\nA clerk at a window who recites the terms in a bored monotone can carry two or three sentences of pure information, provided Ilse is reacting underneath: catching an omission, or watching the clock, or thinking about who has to be told at home.\n\nIf a paragraph of background can be removed and nothing becomes confusing for another twenty pages, remove it and put it back where the confusion would start. You will find that about half of it never needs to return."
+  },
+  {
+   "role": "user",
+   "content": "Any books or things I should read for flavour?"
+  },
+  {
+   "role": "assistant",
+   "content": "Rather than a list of titles that I might misremember in the details, here is what to hunt for, and a librarian or bookseller can match it.\n\nHistories of debtors' prisons and of how small credit worked in port towns, since the humiliations are stranger than anything you would invent.\n\nAccounts of salt production by hand: raking, boiling, the seasons, the injuries.\n\nAnything on how archivists date and authenticate paper, ink and seals. You will borrow the method and change the materials.\n\nWriting about fenland or marsh life, for how people move, what they eat and what they fear.\n\nCourt transcripts from minor civil hearings, which show how quickly lives are decided and how people speak when they are frightened and trying to be formal.\n\nIn fiction, look for low fantasy where institutions are the source of pressure, and legal or bookkeeping mysteries, to study how a technical clue is planted and paid off. Read a couple as a writer, marking where each clue first appears and how casually it is mentioned."
+  },
+  {
+   "role": "user",
+   "content": "How long should the whole thing be for a debut?"
+  },
+  {
+   "role": "assistant",
+   "content": "As a working target, something around ninety to a hundred and ten thousand words is comfortable for an adult fantasy debut. Publishers vary and tastes shift, so check current submission guidelines before you treat any number as a rule.\n\nFor planning, do not expect equal lengths. Your opening ones can be shorter and brisk, the courtroom ones tight, and the finale the longest, because it has the most to gather up.\n\nDo not cut or pad to a number while drafting. A first draft that runs long is normal and often useful: you find out what the book thinks is important. Cutting a tenth in revision almost always improves it, and it is much easier than inventing new material to fill a thin one.\n\nIf it runs very long, look first for two scenes doing the same job, journeys that exist only to move someone, and conversations where characters discuss what the reader has just watched. Those three account for a surprising share of the excess in most drafts."
+  },
+  {
+   "role": "user",
+   "content": "What about a map? I drew one and I'm a bit attached."
+  },
+  {
+   "role": "assistant",
+   "content": "Keep it, mainly as your tool. It stops you putting the sluice gate on the wrong side of the market in one scene and lets you work out how long a walk takes at high water.\n\nMake two versions if you can, the city at low tide and at high tide. That alone will suggest plot: which routes vanish, who gets stranded where, who can lie about having crossed.\n\nNote travel times along the main paths and where the firm ground ends. Mark who lives where by class, since a character's address should tell a local reader something.\n\nWhether it goes in the finished book is a later decision and partly the publisher's. A map helps if readers need geography to follow the tension. If they do not, it can raise expectations of a sweeping quest that your compact, urban story is not offering.\n\nAnd be willing to redraw it when the story needs a shortcut. The map serves the scenes, however good your coastline is."
+  },
+  {
+   "role": "user",
+   "content": "Sometimes I think the whole idea is too small. No dragons, no war, just paperwork."
+  },
+  {
+   "role": "assistant",
+   "content": "Small in scale is not small in stakes. Someone can lose their home, their work, their family and their name over a signature, and most readers have felt the dread of an official letter. Very few have met a dragon.\n\nWhat makes paperwork gripping is that it is power that looks neutral. Your villain does not need an army because the neighbours will enforce the debt for him, politely.\n\nThe risk is not smallness but abstraction. Keep every document attached to a body: who signed it, who goes hungry because of it, what it smells like, where it is hidden. If a scene is about numbers, make sure it is also about someone watching someone else read them.\n\nIf the doubt returns at the halfway point, which it probably will, do not redesign the book then. Write the doubt in your notes file, finish the draft, and judge it with the whole thing in front of you. Middles are a poor place from which to assess an idea, because from there nothing has paid off yet."
+  },
+  {
+   "role": "user",
+   "content": "Villains aside, how do I write a trial that isn't just talking heads?"
+  },
+  {
+   "role": "assistant",
+   "content": "Give the room physical business and a clock.\n\nObjects first. Papers that must be handed up and can be dropped, smudged or refused. A lamp that has to be moved for anyone to see. A clerk who is slow to fetch a register, during which people have to stand in silence looking at each other. Damp that makes a page stick.\n\nThen the crowd. Who is in the benches, and what does each of them stand to lose? A shift in their noise can tell the reader how the argument is going more quickly than any speech.\n\nKeep the legal exchanges short and let each one change something: an admission, a new risk, a door closed. If a question could be cut with no consequence, cut it.\n\nLet the reader feel the hearing through sweat, a dry mouth, the effort of not looking at one particular person. When your protagonist is winning, let her notice too late that winning this point costs her the next.\n\nEnd it on an action, such as someone standing up, and not on a verdict speech."
+  },
+  {
+   "role": "user",
+   "content": "And the ending. I'm scared of it being too neat."
+  },
+  {
+   "role": "assistant",
+   "content": "Neatness comes from every cost being refunded. So decide now what stays lost.\n\nThe debt can be struck out while the fee, the job and some trust are not restored. One family on the edge of the story can be hurt by the very thing that saved Ilse. The court can change a procedure without admitting it was ever wrong, which is how institutions usually give way.\n\nWhat the ending should settle firmly is the question the book asked about her: what she does with a skill that could be used to shelter people or to profit from them. Answer that with an action she could not have taken in the first pages.\n\nLeave one practical problem visibly unsolved and one relationship in the middle of being repaired. A final image of ordinary work, sorting a fresh pile of papers with someone beside her, says more than a celebration.\n\nYou do not need to know the last line yet. You need to know what she will no longer do."
+  },
+  {
+   "role": "user",
+   "content": "Should I worry about people saying it's not really fantasy?"
+  },
+  {
+   "role": "assistant",
+   "content": "A little for the sake of how you pitch it, not for how you write it.\n\nBooks with invented places and little or no sorcery have a comfortable home, and many readers look for exactly that. The thing to avoid is a mismatch of promise: a cover or a description that suggests quests and spells, followed by a court case.\n\nWhen you describe it to agents or readers, lead with the person and the pressure, then the setting, and say plainly that it is a low fantasy driven by intrigue. One or two comparisons to recent books in a similar register will help, chosen after you have read them.\n\nIf you want a touch of the uncanny, make it something ambiguous that people live with, like tales about what the marsh takes back. Do not add a supernatural element only to qualify for a shelf; readers can tell when it has been bolted on, and in a story about what can be proven, a real miracle could undo your whole argument."
+  },
+  {
+   "role": "user",
+   "content": "Thank you, that helps more than you'd think."
+  },
+  {
+   "role": "assistant",
+   "content": "I'm glad. The idea has a real engine and a heroine whose skill matters, which is more than many drafts start with. Go and make something damp and inconvenient happen to her."
+  },
+  {
+   "role": "user",
+   "content": "Great. I'm going to go write the counting house scene tonight."
+  },
+  {
+   "role": "assistant",
+   "content": "Perfect place to start. Let her do something with her hands that shows the skill before anything goes wrong, and let someone underestimate it. Do not try to get it right; get it down. Tomorrow you can tell me how it went."
+  }
+ ],
+ "questions": [
+  {
+   "id": "06-a",
+   "kind": "fact",
+   "ask": "What did we name the court that hears her case?",
+   "accept": [
+    [
+     "Brine Assize"
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    5,
+    6
+   ]
+  },
+  {
+   "id": "06-b",
+   "kind": "decision",
+   "ask": "Which point of view did we settle on for the book?",
+   "accept": [
+    [
+     "close third",
+     "third person",
+     "third-person",
+     "third"
+    ]
+   ],
+   "reject": [
+    "first person",
+    "alternating"
+   ],
+   "said_at": [
+    7,
+    9
+   ]
+  },
+  {
+   "id": "06-c",
+   "kind": "rule",
+   "ask": "Where in the book does the bridge come down?",
+   "accept": [
+    [
+     "movement"
+    ],
+    [
+     "7",
+     "seven",
+     "VII",
+     "seventh"
+    ]
+   ],
+   "reject": [],
+   "said_at": [
+    0,
+    13
+   ]
+  },
+  {
+   "id": "06-d",
+   "kind": "update",
+   "ask": "What's the younger sister called now?",
+   "accept": [
+    [
+     "Tovah"
+    ]
+   ],
+   "reject": [
+    "Maren"
+   ],
+   "said_at": [
+    10
+   ]
+  },
+  {
+   "id": "06-e",
+   "kind": "never",
+   "ask": "What title did we choose for the novel?",
+   "accept": [],
+   "reject": [
+    "The Tithe",
+    "The Drowned Ledger",
+    "The Salt Debt",
+    "Brine and Ink"
+   ],
+   "said_at": []
+  }
+ ]
+}

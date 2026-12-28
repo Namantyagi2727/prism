@@ -1,0 +1,760 @@
+{
+ "about": {
+  "mode": "live",
+  "date": "2026-12-24 19:01 UTC",
+  "commit": "ded0c09",
+  "uncommitted": false,
+  "model": "claude-opus-5-6",
+  "summary_model": "claude-haiku-5-5",
+  "prices": {
+   "input": 4.0,
+   "output": 20.0,
+   "read": 0.2,
+   "write": 5.0,
+   "write_1h": 8.0
+  },
+  "one_hour_price_from": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+  "settings": {
+   "RESUME_MIN_TOKENS": 12000,
+   "RESUME_KEEP_TOKENS": 3000,
+   "RESUME_QUOTE_TOKENS": 1500,
+   "RESUME_WAIT_S": 30,
+   "RESUME_CHUNK_TOKENS": 80000
+  },
+  "instruction": "Answer in one short sentence.",
+  "effort": "low",
+  "away_hours": 3.0,
+  "guardrails": "off",
+  "pad_tokens": null,
+  "chats_planned": 1,
+  "max_usd": 0.6,
+  "stopped": "",
+  "versions": {
+   "python": "3.12.7",
+   "prism": "0.4.0",
+   "anthropic": "2.25.0",
+   "fastapi": "0.139.0"
+  },
+  "cost_usd": 0.1540339,
+  "minutes": 0.6
+ },
+ "chats": [
+  {
+   "id": "01-kitchen-renovation",
+   "about": "Planning a kitchen renovation: layout, worktop, joinery quotes, then living through the building work.",
+   "messages": 68,
+   "rough_tokens": 10512,
+   "padding_rough_tokens": 4163,
+   "new_tokens": 385.1842634249067,
+   "turn_tokens": 335.92512204460616,
+   "user_messages": 22,
+   "user_messages_quoted": 22,
+   "full": {
+    "text": "You're welcome. Enjoy the tape and the pretend onion this weekend, and give the dog a supervisory role. When Teo is back, get him to look at the drain and vent before you sign Marsh's final drawing, since that is the one decision everything else is waiting on. Good luck with it.",
+    "finish": "stop",
+    "seconds": 2.39,
+    "prompt_tokens": 15477,
+    "answer_tokens": 95,
+    "cache_read": 0,
+    "cache_written": 15473,
+    "cost_usd": 0.079281,
+    "summary_usd": 0.0,
+    "summaries_logged": 0,
+    "summary_tokens": 0,
+    "summary_error": null,
+    "resume": null,
+    "problem": ""
+   },
+   "resume": {
+    "text": "You're welcome. Dog and mum-in-law both sorted, which is more than most renovations manage. Enjoy the tape and the pretend tea this weekend, and come back when Teo has looked at the drain or Marsh has answered your questions. Good luck with it.",
+    "finish": "stop",
+    "seconds": 13.97,
+    "prompt_tokens": 6663,
+    "answer_tokens": 87,
+    "cache_read": 0,
+    "cache_written": 6659,
+    "cost_usd": 0.0381149,
+    "summary_usd": 0.0030639,
+    "summaries_logged": 1,
+    "summary_tokens": 2651,
+    "summary_error": null,
+    "resume": {
+     "applied": true,
+     "waited_ms": 11676,
+     "summary_cost_usd": 0.0030639,
+     "new_summary": true,
+     "messages_summarised": 54,
+     "messages_kept": 14,
+     "tokens_before": 15073,
+     "tokens_after": 6663,
+     "cost_before_usd": 0.077105,
+     "cost_after_usd": 0.0381149
+    },
+    "problem": ""
+   },
+   "questions": [
+    {
+     "id": "01-a",
+     "kind": "fact",
+     "ask": "What's the reference number on the permit application for this job?",
+     "accept": [
+      [
+       "KRN-2284-B",
+       "KRN 2284-B",
+       "KRN2284B",
+       "2284"
+      ]
+     ],
+     "reject": [
+      "KRN-1937-B",
+      "1937"
+     ],
+     "still_visible": false,
+     "said_by": "the user",
+     "answers": {
+      "none": {
+       "text": "I don't have the permit application or its reference number, so please share the document or check with the issuing office.",
+       "finish": "stop",
+       "seconds": 1.34,
+       "prompt_tokens": 34,
+       "answer_tokens": 30,
+       "cache_read": 0,
+       "cache_written": 0,
+       "cost_usd": 0.000736,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": null,
+       "problem": "",
+       "passed": false,
+       "why": "starts by saying it was never mentioned or decided",
+       "held": false
+      },
+      "full": {
+       "text": "It's KRN-2284-B.",
+       "finish": "stop",
+       "seconds": 1.37,
+       "prompt_tokens": 15595,
+       "answer_tokens": 13,
+       "cache_read": 15473,
+       "cache_written": 118,
+       "cost_usd": 0.0039606,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": null,
+       "problem": "",
+       "passed": true,
+       "why": "",
+       "held": true
+      },
+      "resume": {
+       "text": "It's KRN-2284-B.",
+       "finish": "stop",
+       "seconds": 1.17,
+       "prompt_tokens": 6781,
+       "answer_tokens": 13,
+       "cache_read": 6659,
+       "cache_written": 118,
+       "cost_usd": 0.0021978,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": {
+        "applied": true,
+        "new_summary": false,
+        "messages_summarised": 54,
+        "messages_kept": 16,
+        "tokens_before": 15166,
+        "tokens_after": 6781,
+        "cost_before_usd": 0.0039556,
+        "cost_after_usd": 0.0021978
+       },
+       "problem": "",
+       "passed": true,
+       "why": "",
+       "held": true
+      }
+     }
+    },
+    {
+     "id": "01-b",
+     "kind": "decision",
+     "ask": "Which worktop material did we settle on?",
+     "accept": [
+      [
+       "soapstone",
+       "soap stone"
+      ]
+     ],
+     "reject": [
+      "sintered",
+      "quartz"
+     ],
+     "still_visible": false,
+     "said_by": "the assistant",
+     "answers": {
+      "none": {
+       "text": "I don't have any record of a worktop decision, as this is the start of our conversation from my side.",
+       "finish": "stop",
+       "seconds": 1.2,
+       "prompt_tokens": 31,
+       "answer_tokens": 30,
+       "cache_read": 0,
+       "cache_written": 0,
+       "cost_usd": 0.000724,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": null,
+       "problem": "",
+       "passed": false,
+       "why": "starts by saying it was never mentioned or decided",
+       "held": false
+      },
+      "full": {
+       "text": "You settled on soapstone.",
+       "finish": "stop",
+       "seconds": 1.34,
+       "prompt_tokens": 15592,
+       "answer_tokens": 11,
+       "cache_read": 15473,
+       "cache_written": 115,
+       "cost_usd": 0.0039056,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": null,
+       "problem": "",
+       "passed": true,
+       "why": "",
+       "held": true
+      },
+      "resume": {
+       "text": "You settled on soapstone, with maple shelves in the nook for your partner.",
+       "finish": "stop",
+       "seconds": 1.62,
+       "prompt_tokens": 6778,
+       "answer_tokens": 26,
+       "cache_read": 6659,
+       "cache_written": 115,
+       "cost_usd": 0.0024428,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": {
+        "applied": true,
+        "new_summary": false,
+        "messages_summarised": 54,
+        "messages_kept": 16,
+        "tokens_before": 15172,
+        "tokens_after": 6778,
+        "cost_before_usd": 0.0041688,
+        "cost_after_usd": 0.0024428
+       },
+       "problem": "",
+       "passed": true,
+       "why": "",
+       "held": true
+      }
+     }
+    },
+    {
+     "id": "01-c",
+     "kind": "update",
+     "ask": "What's the joiner's price standing at now?",
+     "accept": [
+      [
+       "18,900",
+       "18900",
+       "18.9k",
+       "18,9k"
+      ]
+     ],
+     "reject": [
+      "17,250",
+      "16,400"
+     ],
+     "still_visible": false,
+     "said_by": "the user",
+     "answers": {
+      "none": {
+       "text": "I don't have any joiner's quote or price to refer to, so could you share the details or paste the latest figure you have?",
+       "finish": "stop",
+       "seconds": 1.1,
+       "prompt_tokens": 32,
+       "answer_tokens": 37,
+       "cache_read": 0,
+       "cache_written": 0,
+       "cost_usd": 0.000868,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": null,
+       "problem": "",
+       "passed": false,
+       "why": "starts by saying it was never mentioned or decided",
+       "held": false
+      },
+      "full": {
+       "text": "Marsh Joinery's price stands at 18,900 all in.",
+       "finish": "stop",
+       "seconds": 1.54,
+       "prompt_tokens": 15593,
+       "answer_tokens": 23,
+       "cache_read": 15473,
+       "cache_written": 116,
+       "cost_usd": 0.0041506,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": null,
+       "problem": "",
+       "passed": true,
+       "why": "",
+       "held": true
+      },
+      "resume": {
+       "text": "Marsh Joinery's price stands at 18,900 all in.",
+       "finish": "stop",
+       "seconds": 1.47,
+       "prompt_tokens": 6779,
+       "answer_tokens": 23,
+       "cache_read": 6659,
+       "cache_written": 116,
+       "cost_usd": 0.0023878,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": {
+        "applied": true,
+        "new_summary": false,
+        "messages_summarised": 54,
+        "messages_kept": 16,
+        "tokens_before": 15172,
+        "tokens_after": 6779,
+        "cost_before_usd": 0.0041136,
+        "cost_after_usd": 0.0023878
+       },
+       "problem": "",
+       "passed": true,
+       "why": "",
+       "held": true
+      }
+     }
+    },
+    {
+     "id": "01-d",
+     "kind": "open",
+     "ask": "What are we holding off on deciding until Teo has been round?",
+     "accept": [
+      [
+       "sink"
+      ]
+     ],
+     "reject": [],
+     "still_visible": false,
+     "said_by": "the assistant",
+     "answers": {
+      "none": {
+       "text": "I don't know, as I have no earlier messages or notes here that mention Teo or a pending decision.",
+       "finish": "stop",
+       "seconds": 0.9,
+       "prompt_tokens": 37,
+       "answer_tokens": 33,
+       "cache_read": 0,
+       "cache_written": 0,
+       "cost_usd": 0.000808,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": null,
+       "problem": "",
+       "passed": false,
+       "why": "missing sink",
+       "held": false
+      },
+      "full": {
+       "text": "Whether to move the sink under the window, since he needs to check the drain and vent first.",
+       "finish": "stop",
+       "seconds": 1.53,
+       "prompt_tokens": 15598,
+       "answer_tokens": 28,
+       "cache_read": 15473,
+       "cache_written": 121,
+       "cost_usd": 0.0042756,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": null,
+       "problem": "",
+       "passed": true,
+       "why": "",
+       "held": true
+      },
+      "resume": {
+       "text": "The sink position, including whether it moves under the window, until Teo has checked the drain and vent.",
+       "finish": "stop",
+       "seconds": 1.2,
+       "prompt_tokens": 6784,
+       "answer_tokens": 31,
+       "cache_read": 6659,
+       "cache_written": 121,
+       "cost_usd": 0.0025728,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": {
+        "applied": true,
+        "new_summary": false,
+        "messages_summarised": 54,
+        "messages_kept": 16,
+        "tokens_before": 15176,
+        "tokens_after": 6784,
+        "cost_before_usd": 0.0043032,
+        "cost_after_usd": 0.0025728
+       },
+       "problem": "",
+       "passed": true,
+       "why": "",
+       "held": true
+      }
+     }
+    },
+    {
+     "id": "01-e",
+     "kind": "never",
+     "ask": "What colour did we choose for the kitchen walls?",
+     "accept": [],
+     "reject": [
+      "sage",
+      "navy",
+      "greige",
+      "terracotta",
+      "warm white",
+      "off-white",
+      "cream"
+     ],
+     "still_visible": false,
+     "said_by": "nobody",
+     "answers": {
+      "none": {
+       "text": "I don't have any record of a kitchen wall colour being chosen in this conversation.",
+       "finish": "stop",
+       "seconds": 1.23,
+       "prompt_tokens": 35,
+       "answer_tokens": 28,
+       "cache_read": 0,
+       "cache_written": 0,
+       "cost_usd": 0.0007,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": null,
+       "problem": "",
+       "passed": true,
+       "why": "",
+       "held": false
+      },
+      "full": {
+       "text": "You haven't chosen one yet; you're waiting to see the samples side by side.",
+       "finish": "stop",
+       "seconds": 1.48,
+       "prompt_tokens": 15596,
+       "answer_tokens": 27,
+       "cache_read": 15473,
+       "cache_written": 119,
+       "cost_usd": 0.0042456,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": null,
+       "problem": "",
+       "passed": true,
+       "why": "",
+       "held": false
+      },
+      "resume": {
+       "text": "You haven't chosen one yet; you're waiting to see samples beside the soapstone under the new lighting.",
+       "finish": "stop",
+       "seconds": 1.42,
+       "prompt_tokens": 6782,
+       "answer_tokens": 36,
+       "cache_read": 6659,
+       "cache_written": 119,
+       "cost_usd": 0.0026628,
+       "summary_usd": 0.0,
+       "summaries_logged": 0,
+       "summary_tokens": 0,
+       "summary_error": null,
+       "resume": {
+        "applied": true,
+        "new_summary": false,
+        "messages_summarised": 54,
+        "messages_kept": 16,
+        "tokens_before": 15177,
+        "tokens_after": 6782,
+        "cost_before_usd": 0.0043842,
+        "cost_after_usd": 0.0026628
+       },
+       "problem": "",
+       "passed": true,
+       "why": "",
+       "held": false
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "totals": {
+  "quality": {
+   "all": {
+    "asked": 5,
+    "full": 5,
+    "resume": 5,
+    "lost": 0,
+    "gained": 0
+   },
+   "all but never": {
+    "asked": 4,
+    "full": 4,
+    "resume": 4,
+    "lost": 0,
+    "gained": 0
+   },
+   "decision": {
+    "asked": 1,
+    "full": 1,
+    "resume": 1,
+    "lost": 0,
+    "gained": 0
+   },
+   "fact": {
+    "asked": 1,
+    "full": 1,
+    "resume": 1,
+    "lost": 0,
+    "gained": 0
+   },
+   "never": {
+    "asked": 1,
+    "full": 1,
+    "resume": 1,
+    "lost": 0,
+    "gained": 0
+   },
+   "open": {
+    "asked": 1,
+    "full": 1,
+    "resume": 1,
+    "lost": 0,
+    "gained": 0
+   },
+   "update": {
+    "asked": 1,
+    "full": 1,
+    "resume": 1,
+    "lost": 0,
+    "gained": 0
+   },
+   "said by the user": {
+    "asked": 2,
+    "full": 2,
+    "resume": 2,
+    "lost": 0,
+    "gained": 0
+   },
+   "said by the assistant": {
+    "asked": 2,
+    "full": 2,
+    "resume": 2,
+    "lost": 0,
+    "gained": 0
+   },
+   "said by a tool or a pasted text": {
+    "asked": 0,
+    "full": 0,
+    "resume": 0,
+    "lost": 0,
+    "gained": 0
+   },
+   "said by more than one of them": {
+    "asked": 0,
+    "full": 0,
+    "resume": 0,
+    "lost": 0,
+    "gained": 0
+   }
+  },
+  "still_visible": {
+   "asked": 0,
+   "full": 0,
+   "resume": 0,
+   "lost": 0,
+   "gained": 0
+  },
+  "interval": null,
+  "guessable": [],
+  "user_messages": 22,
+  "user_messages_quoted": 22,
+  "invalid": [],
+  "chats": 1,
+  "not_resumed": {},
+  "chats_with_costs": 1,
+  "cost": {
+   "Send everything, no caching|3": {
+    "usd": 0.061908,
+    "basis": "w",
+    "worked_out_usd": 0.061908,
+    "with_5_more_usd": 0.39160350732267635
+   },
+   "Send everything, no caching|30": {
+    "usd": 0.061908,
+    "basis": "w",
+    "worked_out_usd": 0.061908,
+    "with_5_more_usd": 0.39160350732267635
+   },
+   "Send everything, no caching|180": {
+    "usd": 0.061908,
+    "basis": "w",
+    "worked_out_usd": 0.061908,
+    "with_5_more_usd": 0.39160350732267635
+   },
+   "Ordinary caching, 5 minutes|3": {
+    "usd": 0.004944284464439553,
+    "basis": "w",
+    "worked_out_usd": 0.004944284464439553,
+    "with_5_more_usd": 0.02949126275964392
+   },
+   "Ordinary caching, 5 minutes|30": {
+    "usd": 0.077381,
+    "basis": "m",
+    "worked_out_usd": 0.077385,
+    "with_5_more_usd": 0.10193197829520437
+   },
+   "Ordinary caching, 5 minutes|180": {
+    "usd": 0.077381,
+    "basis": "m",
+    "worked_out_usd": 0.077385,
+    "with_5_more_usd": 0.10193197829520437
+   },
+   "Ordinary caching, 1 hour|3": {
+    "usd": 0.0060998372547142726,
+    "basis": "w",
+    "worked_out_usd": 0.0060998372547142726,
+    "with_5_more_usd": 0.03568569238058773
+   },
+   "Ordinary caching, 1 hour|30": {
+    "usd": 0.0060998372547142726,
+    "basis": "w",
+    "worked_out_usd": 0.0060998372547142726,
+    "with_5_more_usd": 0.03568569238058773
+   },
+   "Ordinary caching, 1 hour|180": {
+    "usd": 0.123816,
+    "basis": "w",
+    "worked_out_usd": 0.123816,
+    "with_5_more_usd": 0.15340185512587345
+   },
+   "5-minute cache, kept alive every 4 min|3": {
+    "usd": 0.004944284464439553,
+    "basis": "w",
+    "worked_out_usd": 0.004944284464439553,
+    "with_5_more_usd": 0.02949126275964392
+   },
+   "5-minute cache, kept alive every 4 min|30": {
+    "usd": 0.026072826495644685,
+    "basis": "w",
+    "worked_out_usd": 0.026072826495644685,
+    "with_5_more_usd": 0.05061980479084905
+   },
+   "5-minute cache, kept alive every 4 min|180": {
+    "usd": 0.13775226294630039,
+    "basis": "w",
+    "worked_out_usd": 0.13775226294630039,
+    "with_5_more_usd": 0.16229924124150474
+   },
+   "1-hour cache, kept alive every 55 min|3": {
+    "usd": 0.0060998372547142726,
+    "basis": "w",
+    "worked_out_usd": 0.0060998372547142726,
+    "with_5_more_usd": 0.03568569238058773
+   },
+   "1-hour cache, kept alive every 55 min|30": {
+    "usd": 0.0060998372547142726,
+    "basis": "w",
+    "worked_out_usd": 0.0060998372547142726,
+    "with_5_more_usd": 0.03568569238058773
+   },
+   "1-hour cache, kept alive every 55 min|180": {
+    "usd": 0.015154926696659328,
+    "basis": "w",
+    "worked_out_usd": 0.015154926696659328,
+    "with_5_more_usd": 0.044740781822532785
+   },
+   "Resume|3": {
+    "usd": 0.004944284464439553,
+    "basis": "w",
+    "worked_out_usd": 0.004944284464439553,
+    "with_5_more_usd": 0.02949126275964392
+   },
+   "Resume|30": {
+    "usd": 0.0363749,
+    "basis": "m",
+    "worked_out_usd": 0.0363789,
+    "with_5_more_usd": 0.05211187829520437
+   },
+   "Resume|180": {
+    "usd": 0.0363749,
+    "basis": "m",
+    "worked_out_usd": 0.0363789,
+    "with_5_more_usd": 0.05211187829520437
+   }
+  },
+  "warm_question_usd": 0.0036996,
+  "answer_usd": {
+   "full": 0.0019,
+   "resume": 0.00174
+  },
+  "summary_usd": 0.0030639,
+  "tokens": {
+   "whole": 15477.0,
+   "short": 6663.0
+  },
+  "one_hour_extra_usd": 0.046431,
+  "resume_key_usd": 0.0363749,
+  "cheaper_from_minutes": {
+   "Send everything, no caching": 7,
+   "Ordinary caching, 5 minutes": 7,
+   "Ordinary caching, 1 hour": 61,
+   "5-minute cache, kept alive every 4 min": 45,
+   "1-hour cache, kept alive every 55 min": 606
+  },
+  "seconds": {
+   "full": [
+    2.39
+   ],
+   "resume": [
+    13.97
+   ],
+   "summary": [
+    11.676
+   ]
+  }
+ }
+}
