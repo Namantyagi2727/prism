@@ -76,10 +76,18 @@ class _Tab:
     """What a team owes that the database doesn't know about."""
 
     held: WeakKeyDictionary[Hold, Decimal] = field(default_factory=WeakKeyDictionary)
-    unsaved: Decimal = Decimal(0)
+    # By month, and still counted while another attempt to save it is running.
+    unsaved: defaultdict[date, Decimal] = field(
+        default_factory=lambda: defaultdict(Decimal)
+    )
+    saving: list[dict[date, Decimal]] = field(default_factory=list)
     # Between reading what was spent and setting more aside, no request may finish.
     # It would be in neither of the two.
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+
+    def owed(self, month: date) -> Decimal:
+        amounts = (part.get(month, Decimal(0)) for part in (self.unsaved, *self.saving))
+        return sum(amounts, Decimal(0))
 
 
 _tabs: defaultdict[uuid.UUID, _Tab] = defaultdict(_Tab)
@@ -114,25 +122,35 @@ async def let_go(team_id: uuid.UUID, mine: Hold) -> None:
 
 
 async def spent_this_month(db: AsyncSession, team_id: uuid.UUID) -> Decimal:
+    month = _this_month()
+    # Read first. If it's saved meanwhile, it counts twice for a moment and not
+    # never.
+    owed = _tabs[team_id].owed(month)
     spent = await db.scalar(
         select(TeamSpend.spent_usd).where(
-            TeamSpend.team_id == team_id, TeamSpend.month == _this_month()
+            TeamSpend.team_id == team_id, TeamSpend.month == month
         )
     )
-    return (spent or Decimal(0)) + _tabs[team_id].unsaved
+    return (spent or Decimal(0)) + owed
 
 
 async def record(log: RequestLog, team_id: uuid.UUID, spent: Decimal) -> None:
     """Save the log line and add to what the team has spent, both or neither."""
     # Together with what couldn't be saved before.
     tab = _tabs[team_id]
-    spent, tab.unsaved = spent + tab.unsaved, Decimal(0)
+    before = dict(tab.unsaved)
+    tab.unsaved.clear()
+    tab.saving.append(before)
+    amounts = {**before, _this_month(): spent + before.get(_this_month(), Decimal(0))}
+    saved = False
     try:
         async with AsyncSessionLocal() as db:
             db.add(log)
-            if spent:
+            for month, amount in sorted(amounts.items()):
+                if not amount:
+                    continue
                 row = insert(TeamSpend).values(
-                    team_id=team_id, month=_this_month(), spent_usd=spent
+                    team_id=team_id, month=month, spent_usd=amount
                 )
                 await db.execute(
                     row.on_conflict_do_update(
@@ -143,11 +161,16 @@ async def record(log: RequestLog, team_id: uuid.UUID, spent: Decimal) -> None:
                     )
                 )
             await db.commit()
+        saved = True
     except Exception:
-        # The reply is already paid for, so the app should still get it. The money
-        # goes on counting, or a full disk would mean no limit at all.
-        tab.unsaved += spent
+        # The reply is already paid for, so the app should still get it.
         logger.exception("couldn't save a request log")
+    finally:
+        # The money goes on counting, or a full disk would mean no limit at all.
+        if not saved:
+            for month, amount in amounts.items():
+                tab.unsaved[month] += amount
+        tab.saving.remove(before)
 
 
 async def _sleep(seconds: float) -> None:

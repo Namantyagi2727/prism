@@ -5,6 +5,7 @@ import json
 import tracemalloc
 import uuid
 from collections.abc import AsyncIterator
+from datetime import date
 from decimal import Decimal
 from typing import Any
 
@@ -12,7 +13,7 @@ import anyio
 import httpx
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import func, select, text
+from sqlalchemy import delete, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
@@ -365,7 +366,7 @@ async def test_requests_at_the_same_time_cannot_outspend_the_budget(
     _use(monkeypatch, anthropic=claude)
     each = cost_of(Route("anthropic", OPUS), Usage(10_000, 10))
     assert each
-    key = await new_key(budget=float(each * 3))
+    key = await new_key(budget=float(each * 7))
     before = await db.scalar(select(func.sum(TeamSpend.spent_usd))) or Decimal(0)
 
     async def ask(n: int) -> httpx.Response:
@@ -375,15 +376,55 @@ async def test_requests_at_the_same_time_cannot_outspend_the_budget(
 
     replies = await asyncio.gather(*(ask(n) for n in range(20)))
     codes = [r.status_code for r in replies]
-    assert codes.count(200) == len(claude.seen) in (2, 3)
+    assert codes.count(200) == len(claude.seen) in range(3, 9)
     refused = next(r for r in replies if r.status_code == 429)
     assert "still running" in refused.json()["detail"]
     assert refused.headers["retry-after"]
     assert "x-should-retry" not in refused.headers  # it helps to wait
     await db.commit()
     spent = await db.scalar(select(func.sum(TeamSpend.spent_usd))) - before
-    assert spent < each * 4  # the last one may go over, by itself
+    assert spent < each * 8  # the last one may go over, by itself
     assert not any(tab.held for tab in accounting._tabs.values())
+
+
+class Fails(FakeProvider):
+    """Never answers in time, and may still charge for it."""
+
+    async def chat(
+        self, messages: list[dict[str, Any]], model: str, /, **params: Any
+    ) -> ChatResult:
+        await super().chat(messages, model, **params)
+        raise ProviderError("took too long to answer", abandoned=True)
+
+
+async def test_every_paid_route_counts_because_each_may_charge(
+    client: AsyncClient,
+    new_key: NewKey,
+    monkeypatch: pytest.MonkeyPatch,
+    db: AsyncSession,
+) -> None:
+    claude = Fails(delay_s=0.5)
+    _use(monkeypatch, anthropic=claude)
+    db.add_all(
+        ModelRoute(
+            virtual_model="three", provider="anthropic", real_model=OPUS, priority=n
+        )
+        for n in range(3)
+    )
+    await db.commit()
+    each = cost_of(Route("anthropic", OPUS), Usage(10_000, 50))
+    assert each
+    key = await new_key(budget=float(each * 7))
+
+    async def ask(n: int) -> int:
+        messages = [{"role": "user", "content": f"{n:05} " + "word " * 8000}]
+        options = {"messages": messages, "max_tokens": 10}
+        return (await _ask(client, key, model="three", **options)).status_code
+
+    codes = await asyncio.gather(*(ask(n) for n in range(10)))
+    await db.execute(delete(ModelRoute).where(ModelRoute.virtual_model == "three"))
+    await db.commit()
+    assert codes.count(429) == 9
 
 
 async def test_a_lone_request_only_needs_something_left(
@@ -431,6 +472,58 @@ async def test_what_could_not_be_saved_still_counts(
         assert spent == OPUS_COST * 2
         await db.commit()
         await _ask(client, key, model=OPUS)
+
+
+async def test_refused_requests_do_not_hide_what_could_not_be_saved(
+    new_key: NewKey, db: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    key_hash = hash_key(await new_key())
+    key = await db.scalar(select(ApiKey).where(ApiKey.key_hash == key_hash))
+    assert key
+    seen: list[Decimal] = []
+
+    class Full:
+        """Looks at what's owed while a log line is being saved, then fails."""
+
+        async def __aenter__(self) -> None:
+            seen.append(await accounting.spent_this_month(db, key.team_id))
+            raise OSError("no space left")
+
+        async def __aexit__(self, *_: object) -> None: ...
+
+    monkeypatch.setattr(accounting, "AsyncSessionLocal", Full)
+    for spent in (Decimal("0.5"), Decimal(0), Decimal(0)):
+        await accounting.record(RequestLog(), key.team_id, spent)
+    assert seen == [0, Decimal("0.5"), Decimal("0.5")]
+
+
+async def test_unsaved_spending_stays_in_its_month(
+    client: AsyncClient,
+    new_key: NewKey,
+    db: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _use(monkeypatch, anthropic=FakeProvider())
+    key = await new_key(budget=float(OPUS_COST))
+    team = await db.scalar(
+        select(ApiKey.team_id).where(ApiKey.key_hash == hash_key(key))
+    )
+    assert team
+    december, january = date(2026, 12, 1), date(2027, 1, 1)
+    accounting._tabs[team].unsaved[december] = OPUS_COST
+    monkeypatch.setattr(accounting, "_this_month", lambda: december)
+    assert (await _ask(client, key, model=OPUS)).status_code == 429
+    accounting._tabs[team].unsaved[december] = OPUS_COST
+    monkeypatch.setattr(accounting, "_this_month", lambda: january)
+    assert (await _ask(client, key, model=OPUS)).status_code == 200
+    rows = await db.execute(
+        select(TeamSpend.month, TeamSpend.spent_usd).where(TeamSpend.team_id == team)
+    )
+    # Twice in December, because the refused request there saved the first.
+    assert {(r.month, r.spent_usd) for r in rows} == {
+        (december, OPUS_COST * 2),
+        (january, OPUS_COST),
+    }
 
 
 async def test_a_budget_cannot_be_dodged_with_a_dearer_tier(

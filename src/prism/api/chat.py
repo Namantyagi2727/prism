@@ -41,7 +41,7 @@ from prism.core.router import (
     route,
 )
 from prism.core.streaming import ReplyBuilder, reply_to_chunks
-from prism.core.tokens import count
+from prism.core.tokens import at_most, count
 from prism.db.models import ApiKey, ModelRoute, RequestLog
 from prism.db.session import get_db
 from prism.observability.metrics import (
@@ -458,12 +458,15 @@ async def _set_aside(
     Otherwise many requests at once would each see the same money left.
     """
     limit = params.get("max_completion_tokens") or params.get("max_tokens")
-    written = limit if isinstance(limit, int) and limit > 0 else DEFAULT_MAX_TOKENS
+    written = DEFAULT_MAX_TOKENS
+    if isinstance(limit, int | float) and limit > 0:
+        written = int(limit)
     answers = params.get("n")
     if isinstance(answers, int) and answers > 0:
         written *= answers
-    usage = Usage(count(messages, params), written)
-    estimate = max(cost_of(r, usage) or Decimal(0) for r in routes)
+    usage = Usage(at_most(messages, params), written)
+    # All of them, because one that times out may charge before the next is asked.
+    estimate = sum((cost_of(r, usage) or Decimal(0) for r in routes), Decimal(0))
     if not estimate:
         return
     call.hold, spent = await hold(call.api_key.team_id, budget, estimate)
