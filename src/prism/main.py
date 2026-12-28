@@ -16,7 +16,7 @@ from prism.api.health import router as health_router
 from prism.api.limits import BodyLimit
 from prism.api.status import router as status_router
 from prism.config import settings
-from prism.core import chats, heartbeat
+from prism.core import accounting, chats, heartbeat
 from prism.core.redis_client import redis_client
 from prism.core.router import PROVIDERS
 from prism.db.session import engine
@@ -29,6 +29,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     background = [
         asyncio.create_task(chats.keep_tidy()),
         asyncio.create_task(heartbeat.keep_beating()),
+        asyncio.create_task(accounting.keep_noting_spending()),
     ]
     yield
     for task in background:

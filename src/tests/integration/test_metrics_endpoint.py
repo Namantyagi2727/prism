@@ -1,9 +1,15 @@
+import asyncio
 import uuid
+from datetime import date
 
 import pytest
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from prism.core import accounting
+from prism.db.models import Team, TeamSpend
 from prism.main import app
 
 ADMIN_HEADERS = {"Authorization": "Bearer only-for-the-tests"}
@@ -127,3 +133,56 @@ async def test_cache_miss_then_hit_records_metrics(api_key: str) -> None:
     )
     assert hits_after > hits_before
     assert misses_after > misses_before
+
+
+@pytest.mark.integration
+async def test_what_the_alerts_need_is_measured(
+    db: AsyncSession, api_key: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from prometheus_client import REGISTRY
+
+    def spent() -> float:
+        return REGISTRY.get_sample_value("prism_spent_this_month_usd") or 0
+
+    await accounting.note_spending()
+    before = spent()
+    team = await db.scalar(select(Team.id).limit(1))
+    assert team
+    for month, amount in (("2020-01-01", 100), (accounting._this_month(), "0.75")):
+        row = insert(TeamSpend).values(
+            team_id=team, month=date.fromisoformat(str(month)), spent_usd=amount
+        )
+        await db.execute(
+            row.on_conflict_do_update(
+                index_elements=[TeamSpend.team_id, TeamSpend.month],
+                set_={"spent_usd": TeamSpend.spent_usd + row.excluded.spent_usd},
+            )
+        )
+    await db.commit()
+    await accounting.note_spending()
+    assert spent() == pytest.approx(before + 0.75)
+
+    used = REGISTRY.get_sample_value("prism_disk_used_ratio")
+    assert used is not None and 0 < used < 1
+
+
+@pytest.mark.integration
+async def test_an_outage_does_not_stop_the_spending_from_being_noted(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    results = iter([OSError("secret host"), None, asyncio.CancelledError()])
+    calls = 0
+
+    async def note() -> None:
+        nonlocal calls
+        calls += 1
+        if result := next(results):
+            raise result
+
+    async def no_wait(_: float) -> None: ...
+
+    monkeypatch.setattr(accounting, "note_spending", note)
+    monkeypatch.setattr(accounting, "_sleep", no_wait)
+    with pytest.raises(asyncio.CancelledError):
+        await accounting.keep_noting_spending()
+    assert calls == 3

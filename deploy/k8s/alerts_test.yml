@@ -1,0 +1,70 @@
+# promtool test rules alerts_test.yml
+rule_files: [base/alerts.yml]
+evaluation_interval: 1m
+
+tests:
+  - name: a restart is no alarm, five minutes without an answer are
+    interval: 1m
+    input_series:
+      - {series: 'up{job="prism"}', values: "1x5 0x2 1x5 0x20"}
+    alert_rule_test:
+      - {eval_time: 9m, alertname: PrismDown, exp_alerts: []}
+      - {eval_time: 17m, alertname: PrismDown, exp_alerts: []}
+      - eval_time: 20m
+        alertname: PrismDown
+        exp_alerts:
+          - exp_labels: {job: prism}
+            exp_annotations: {summary: Prism hasn't answered for 5 minutes}
+
+  - name: Prometheus not even finding Prism counts as down
+    interval: 1m
+    input_series: []
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: PrismDown
+        exp_alerts:
+          - exp_labels: {job: prism}
+            exp_annotations: {summary: Prism hasn't answered for 5 minutes}
+
+  - name: one request in ten fails
+    interval: 1m
+    input_series:
+      - {series: 'prism_requests_total{status_code="200"}', values: "0+9x30"}
+      - {series: 'prism_requests_total{status_code="503"}', values: "0+1x30"}
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: RequestsFail
+        exp_alerts:
+          - exp_annotations: {summary: 10% of the requests fail}
+
+  - name: refused requests aren't failures
+    interval: 1m
+    input_series:
+      - {series: 'prism_requests_total{status_code="200"}', values: "0+5x30"}
+      - {series: 'prism_requests_total{status_code="429"}', values: "0+5x30"}
+    alert_rule_test:
+      - {eval_time: 20m, alertname: RequestsFail, exp_alerts: []}
+
+  - name: a single failure on a quiet night
+    interval: 1m
+    input_series:
+      - {series: 'prism_requests_total{status_code="503"}', values: "0x10 1x20"}
+    alert_rule_test:
+      - {eval_time: 18m, alertname: RequestsFail, exp_alerts: []}
+
+  - name: money and disk
+    interval: 1m
+    input_series:
+      - {series: prism_spent_this_month_usd, values: "7.99x10 8.5x20"}
+      - {series: prism_disk_used_ratio, values: "0.8x10 0.9x20"}
+    alert_rule_test:
+      - {eval_time: 10m, alertname: SpendingNearLimit, exp_alerts: []}
+      - eval_time: 12m
+        alertname: SpendingNearLimit
+        exp_alerts:
+          - exp_annotations: {summary: $8.50 spent this month}
+      - {eval_time: 15m, alertname: DiskNearlyFull, exp_alerts: []}
+      - eval_time: 25m
+        alertname: DiskNearlyFull
+        exp_alerts:
+          - exp_annotations: {summary: 90% of the disk is used}

@@ -1,11 +1,12 @@
 """What requests cost, and what each team has spent this month."""
 
+import asyncio
 import logging
 import uuid
 from datetime import UTC, date, datetime
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -14,6 +15,7 @@ from prism.core.cost import calculate_cost, is_free
 from prism.core.router import Route
 from prism.db.models import RequestLog, Team, TeamSpend
 from prism.db.session import AsyncSessionLocal
+from prism.observability.metrics import spent_this_month_usd
 from prism.providers.base import Usage
 
 logger = logging.getLogger(__name__)
@@ -88,3 +90,27 @@ async def record(log: RequestLog, team_id: uuid.UUID, spent: Decimal) -> None:
     except Exception:
         # The reply is already paid for, so the app should still get it.
         logger.exception("couldn't save a request log")
+
+
+async def _sleep(seconds: float) -> None:
+    await asyncio.sleep(seconds)
+
+
+async def note_spending() -> None:
+    async with AsyncSessionLocal() as db:
+        spent = await db.scalar(
+            select(func.sum(TeamSpend.spent_usd)).where(
+                TeamSpend.month == _this_month()
+            )
+        )
+    spent_this_month_usd.set(float(spent or 0))
+
+
+async def keep_noting_spending() -> None:
+    """For the alert. The counters start again with Prism, and this one doesn't."""
+    while True:
+        try:
+            await note_spending()
+        except Exception as exc:
+            logger.warning("can't read what was spent: %s", type(exc).__name__)
+        await _sleep(60)

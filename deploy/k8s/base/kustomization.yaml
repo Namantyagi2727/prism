@@ -24,7 +24,7 @@ configMapGenerator:
       - MAX_TEAM_BUDGET_USD=5
     options: {labels: {prism/step: data}}
   - name: prometheus-files
-    files: [prometheus.yml]
+    files: [prometheus.yml, alerts.yml]
     options: {labels: {prism/step: data}}
   - name: entrance-files
     files: [Caddyfile]

@@ -1,0 +1,32 @@
+# Shown under Alerts in Prometheus. Nothing sends them anywhere yet.
+# alerts_test.yml next to this folder checks when each one goes off.
+groups:
+  - name: prism
+    rules:
+      - alert: PrismDown
+        expr: up{job="prism"} == 0 or absent(up{job="prism"})
+        for: 5m
+        annotations:
+          summary: Prism hasn't answered for 5 minutes
+
+      # At least 10 requests, so that one unlucky one at night wakes nobody.
+      - alert: RequestsFail
+        expr: |
+          sum(rate(prism_requests_total{status_code=~"5.."}[10m]))
+            / sum(rate(prism_requests_total[10m])) > 0.05
+          and sum(increase(prism_requests_total[10m])) >= 10
+        for: 5m
+        annotations:
+          summary: "{{ $value | humanizePercentage }} of the requests fail"
+
+      # 80% of the $10 a month that Claude is allowed to cost.
+      - alert: SpendingNearLimit
+        expr: prism_spent_this_month_usd > 8
+        annotations:
+          summary: ${{ $value | printf "%.2f" }} spent this month
+
+      - alert: DiskNearlyFull
+        expr: prism_disk_used_ratio > 0.85
+        for: 10m
+        annotations:
+          summary: "{{ $value | humanizePercentage }} of the disk is used"
