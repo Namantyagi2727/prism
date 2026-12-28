@@ -10,11 +10,13 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 import pytest
+from presidio_analyzer import RecognizerResult
 
 from prism.core import guardrails
 from prism.core.guardrails import (
     GuardrailOutcome,
     TooMuchText,
+    _redact,
     check_messages,
     check_messages_for,
     find_pii,
@@ -49,6 +51,16 @@ def test_pii_is_found_and_replaced(text: str, kind: str, secret: str) -> None:
     assert kind in kinds
     assert secret not in redacted
     assert f"<{kind}>" in redacted
+
+
+def test_a_number_that_could_be_two_things_always_gets_the_same_label() -> None:
+    """The order of equal finds changes with every restart. If the label did too,
+    a chat would look different and lose its place in every cache."""
+    text = "The form wants passport / SSN: 912803456"
+    finds = [RecognizerResult(kind, 31, 40, 0.4) for kind in ("US_SSN", "US_PASSPORT")]
+    expected = "The form wants passport / SSN: <US_PASSPORT>"
+    assert _redact(text, finds) == expected
+    assert _redact(text, finds[::-1]) == expected
 
 
 @pytest.mark.parametrize(

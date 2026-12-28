@@ -220,6 +220,43 @@ async def test_get_dashboard_data_defaults_to_last_24h(db: AsyncSession) -> None
 
 
 @pytest.mark.integration
+async def test_a_team_with_only_unknown_prices_is_not_shown_as_free(
+    db: AsyncSession,
+) -> None:
+    anchor = datetime(2022, 2, 1, tzinfo=UTC)
+    team = Team(name=f"unpriced-{uuid.uuid4().hex[:8]}")
+    db.add(team)
+    await db.flush()
+    api_key = ApiKey(
+        team_id=team.id, key_hash=f"hash-{uuid.uuid4().hex}", key_prefix="prism_test"
+    )
+    db.add(api_key)
+    await db.flush()
+    for purpose in ("chat", "summary"):
+        db.add(
+            RequestLog(
+                api_key_id=api_key.id,
+                virtual_model="fast",
+                provider_used="openai",
+                status_code=200,
+                purpose=purpose,
+                created_at=anchor,
+            )
+        )
+    await db.commit()
+
+    data = await get_dashboard_data(
+        db, since=anchor, until=anchor + timedelta(minutes=1)
+    )
+    # The summary is Prism's own, so it isn't counted as a request.
+    assert data["overview"]["total_requests"] == 1
+    row = data["cost_by_team"][0]
+    assert (row["request_count"], row["unpriced_requests"]) == (1, 1)
+    page = templates.get_template("dashboard.html").render(data=data)
+    assert page.count("plus 1 at an unknown price") == 2
+
+
+@pytest.mark.integration
 async def test_requests_with_no_known_price_are_counted_not_added_as_zero(
     db: AsyncSession,
 ) -> None:

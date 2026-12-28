@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
@@ -14,6 +15,7 @@ from prism.api.errors import on_http_error, on_invalid_request
 from prism.api.health import router as health_router
 from prism.api.limits import BodyLimit
 from prism.config import settings
+from prism.core import chats
 from prism.core.redis_client import redis_client
 from prism.core.router import PROVIDERS
 from prism.db.session import engine
@@ -23,7 +25,10 @@ from prism.observability.tracing import setup_tracing
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     setup_tracing(settings.otel_endpoint)
+    tidying = asyncio.create_task(chats.keep_tidy())
     yield
+    tidying.cancel()
+    await chats.close()
     for provider in PROVIDERS.values():
         await provider.close()
     await engine.dispose()

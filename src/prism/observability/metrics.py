@@ -54,3 +54,9 @@ circuit_breaker_open = Gauge(
     "1 if the circuit breaker is open for this provider, 0 if closed",
     ["provider"],
 )
+
+resume_total = Counter(
+    "prism_resume_total",
+    "Cold, long chats and what Resume did with them",
+    ["outcome"],
+)

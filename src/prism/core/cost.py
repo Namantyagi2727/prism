@@ -34,6 +34,7 @@ class ModelPrice:
 class PriceSource:
     source: str
     checked: date
+    cache_minutes: int | None = None
 
 
 def _rates(row: dict[str, Decimal]) -> Rates:
@@ -54,7 +55,9 @@ def _load() -> tuple[
     free: set[str] = set()
     sources: dict[str, PriceSource] = {}
     for provider, section in tomllib.loads(text, parse_float=Decimal).items():
-        sources[provider] = PriceSource(section["source"], section["checked"])
+        sources[provider] = PriceSource(
+            section["source"], section["checked"], section.get("cache_minutes")
+        )
         if section.get("free"):
             free.add(provider)
         for model, row in section.get("models", {}).items():
@@ -72,6 +75,13 @@ _PRICES, _FREE_PROVIDERS, _SOURCES = _load()
 
 def price_sources() -> dict[str, PriceSource]:
     return dict(_SOURCES)
+
+
+def cache_lifetime_s(provider: str) -> int | None:
+    """How long the provider's cache outlives its last use, if it has one."""
+    source = _SOURCES.get(provider)
+    minutes = source.cache_minutes if source else None
+    return None if minutes is None else minutes * 60
 
 
 def provider_for_model(model: str) -> str | None:

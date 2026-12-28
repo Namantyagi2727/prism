@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from prism.config import settings
+from prism.core.chats import ResumeMode
 from prism.core.guardrails import GuardrailMode
 from prism.core.router import PROVIDERS
 from prism.core.security import generate_api_key
@@ -63,11 +64,13 @@ class CreateKeyRequest(BaseModel):
     team_id: uuid.UUID
     rate_limit_rpm: RateLimit = 60
     guardrail_mode: GuardrailMode = "redact"
+    resume_mode: ResumeMode = "off"
 
 
 class UpdateKeyRequest(BaseModel):
     rate_limit_rpm: RateLimit | None = None
     guardrail_mode: GuardrailMode | None = None
+    resume_mode: ResumeMode | None = None
 
 
 @router.post("/teams", status_code=201, dependencies=[Depends(require_admin)])
@@ -122,6 +125,7 @@ async def create_key(
         key_prefix=key_prefix,
         rate_limit_rpm=body.rate_limit_rpm,
         guardrail_mode=body.guardrail_mode,
+        resume_mode=body.resume_mode,
     )
     db.add(api_key)
     await db.commit()
@@ -142,11 +146,14 @@ async def update_key(
         api_key.rate_limit_rpm = body.rate_limit_rpm
     if body.guardrail_mode is not None:
         api_key.guardrail_mode = body.guardrail_mode
+    if body.resume_mode is not None:
+        api_key.resume_mode = body.resume_mode
     await db.commit()
     return {
         "id": str(api_key.id),
         "rate_limit_rpm": api_key.rate_limit_rpm,
         "guardrail_mode": api_key.guardrail_mode,
+        "resume_mode": api_key.resume_mode,
     }
 
 
