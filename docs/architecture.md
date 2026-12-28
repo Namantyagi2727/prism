@@ -57,6 +57,8 @@ flowchart TD
   A version such as `1.2.3.4` looks like an IP address.
 - A stream can fail over until its first chunk arrives. After that a failure is
   sent to the app as an error, never passed off as a short reply.
+- The body of a request is only read once its key has been checked, so someone
+  without a key can't fill Prism's memory.
 - A provider that can't honour a field in the request is skipped. If none can,
   the app gets a 400 that names the field.
 - Requests already running when a budget runs out are allowed to finish, so a
@@ -184,3 +186,12 @@ graph LR
   auto-provisioned.
 - The admin dashboard (`/admin/dashboard`) queries `postgres` directly — it
   isn't a separate service, just another route on `app`.
+
+## Uptime and the status page
+
+`GET /status` is public. Every minute Prism writes that minute into `heartbeats`, and
+a minute without a row counts as downtime. The write goes through Postgres, which
+Prism can't serve without. The figures are worked out at most once every 15 seconds,
+on database connections of their own, so a crowd costs as much as one visitor. The
+page holds totals only: no team, key, model, error or address. How it runs on a
+server is in [`deploy/k8s`](../deploy/k8s/README.md).
