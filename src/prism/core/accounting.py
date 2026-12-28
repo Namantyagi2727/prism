@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from prism.config import OPENAI_URL, settings
 from prism.core.cost import calculate_cost, is_free
 from prism.core.router import Route
-from prism.db.models import RequestLog, TeamSpend
+from prism.db.models import RequestLog, Team, TeamSpend
 from prism.db.session import AsyncSessionLocal
 from prism.providers.base import Usage
 
@@ -46,6 +46,12 @@ def cost_of(
         usage.cache_read_tokens,
         usage.cache_write_tokens,
     )
+
+
+def budget_of(team: Team) -> Decimal | None:
+    """What the team may spend in a month, or None for no limit."""
+    limits = (team.monthly_budget_usd, settings.max_team_budget_usd)
+    return min((limit for limit in limits if limit is not None), default=None)
 
 
 def _this_month() -> date:

@@ -7,9 +7,10 @@ from decimal import Decimal
 from typing import Any
 
 import anyio
-from fastapi import APIRouter, Depends, Header
+from fastapi import APIRouter, Depends, Header, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response, StreamingResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.types import Receive, Scope, Send
@@ -18,6 +19,7 @@ from prism.api.errors import ApiError, error_body
 from prism.core import chats
 from prism.core.accounting import (
     STANDARD_TIERS,
+    budget_of,
     cost_of,
     record,
     spent_this_month,
@@ -215,9 +217,53 @@ def _storable(text: str) -> str:
     return text.replace("\x00", "")[:500]  # Postgres can't store NUL
 
 
-@router.post("/v1/chat/completions", response_model=None)
+async def _read_body(
+    request: Request,
+    _: ApiKey = Depends(validate_api_key),
+    db: AsyncSession = Depends(get_db),
+) -> ChatRequest:
+    """The request, read only once the key has been checked.
+
+    FastAPI reads a body before anything else, so with an ordinary parameter
+    anyone could make Prism hold and parse as much as it accepts.
+    """
+    await db.close()  # the rest may take a while to arrive
+    try:
+        given = await request.json()
+    except (ValueError, RecursionError) as exc:
+        problem = {"loc": ("body",), "msg": "This isn't valid JSON"}
+        raise RequestValidationError([problem]) from exc
+    try:
+        return ChatRequest.model_validate(given)
+    except ValidationError as exc:
+        problems = [{**e, "loc": ("body", *e["loc"])} for e in exc.errors()]
+        raise RequestValidationError(problems) from exc
+
+
+# For /docs, which can't see what _read_body does.
+_BODY_DOCS = {
+    "requestBody": {
+        "required": True,
+        "content": {
+            "application/json": {
+                "schema": {
+                    "type": "object",
+                    "required": ["model", "messages"],
+                    "properties": {
+                        "model": {"type": "string"},
+                        "messages": {"type": "array", "items": {"type": "object"}},
+                        "stream": {"type": "boolean", "default": False},
+                    },
+                }
+            }
+        },
+    }
+}
+
+
+@router.post("/v1/chat/completions", response_model=None, openapi_extra=_BODY_DOCS)
 async def chat_completions(
-    body: ChatRequest,
+    body: ChatRequest = Depends(_read_body),
     api_key: ApiKey = Depends(validate_api_key),
     db: AsyncSession = Depends(get_db),
     x_prism_resume: str | None = Header(None),
@@ -242,7 +288,7 @@ async def chat_completions(
         raise ApiError(404, message, "model_not_found", "model")
     call.label = body.model
 
-    budget = api_key.team.monthly_budget_usd
+    budget = budget_of(api_key.team)
     if budget is not None and spent >= budget:
         message = f"This team has used its monthly budget of ${budget.normalize():f}"
         await call.finish(429, "none", error=message)

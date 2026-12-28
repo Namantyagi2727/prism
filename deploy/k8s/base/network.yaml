@@ -13,12 +13,23 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
+  name: entrance
+  labels: {prism/step: data}
+spec:
+  podSelector: {matchLabels: {app: entrance}}
+  ingress:
+    - ports: [{port: 8080}, {port: 8443}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
   name: prism
   labels: {prism/step: data}
 spec:
   podSelector: {matchLabels: {app: prism}}
   ingress:
     - from:
+        - podSelector: {matchLabels: {app: entrance}}
         - podSelector: {matchLabels: {app: prometheus}}
       ports: [{port: 8000}]
 ---

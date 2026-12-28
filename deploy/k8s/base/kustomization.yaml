@@ -12,13 +12,25 @@ resources:
   - migrate.yaml
   - prism.yaml
   - prometheus.yaml
+  - entrance.yaml
 
 # A changed file gets a new name, so the pods that read it are replaced.
 configMapGenerator:
   - name: prism-settings
     literals:
       - POSTGRES_HOST=postgres
+      # No team can spend more than this in a month, whatever its budget says.
+      - MAX_TEAM_BUDGET_USD=5
     options: {labels: {prism/step: data}}
   - name: prometheus-files
     files: [prometheus.yml]
+    options: {labels: {prism/step: data}}
+  - name: entrance-files
+    files: [Caddyfile]
+    options: {labels: {prism/step: data}}
+  - name: entrance-settings
+    literals:
+      # Where the entrance listens. With a domain name here, such as
+      # prism.example.com, it gets and renews an HTTPS certificate by itself.
+      - PRISM_ADDRESS=:8080
     options: {labels: {prism/step: data}}

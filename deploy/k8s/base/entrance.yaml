@@ -1,0 +1,69 @@
+# The only thing the internet can reach. What it lets through is in the Caddyfile.
+apiVersion: v1
+kind: Service
+metadata:
+  name: entrance
+  labels: {prism/step: app}
+spec:
+  type: LoadBalancer
+  selector: {app: entrance}
+  ports:
+    - {name: http, port: 80, targetPort: 8080}
+    - {name: https, port: 443, targetPort: 8443}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: certificates  # kept, because only a few new ones are given out per week
+  labels: {prism/step: app}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 100Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: entrance
+  labels: {prism/step: app}
+spec:
+  selector: {matchLabels: {app: entrance}}
+  strategy:
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  template:
+    metadata:
+      labels: {app: entrance}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 120  # as long as Prism, for the same replies
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10002
+        runAsGroup: 10002
+        fsGroup: 10002
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: caddy
+          image: caddy:2.11.9-alpine
+          envFrom: [{configMapRef: {name: entrance-settings}}]
+          ports: [{containerPort: 8080}, {containerPort: 8443}]
+          # Only whether it listens. If Prism is down, restarting this won't help.
+          readinessProbe: {tcpSocket: {port: 8080}}
+          livenessProbe: {tcpSocket: {port: 8080}, periodSeconds: 20}
+          lifecycle:
+            preStop: {sleep: {seconds: 5}}
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {memory: 128Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            # The program is marked as needing this one and won't start without it.
+            capabilities: {drop: [ALL], add: [NET_BIND_SERVICE]}
+          volumeMounts:
+            - {name: files, mountPath: /etc/caddy}
+            - {name: certificates, mountPath: /data}
+            - {name: config, mountPath: /config}
+      volumes:
+        - {name: files, configMap: {name: entrance-files}}
+        - {name: certificates, persistentVolumeClaim: {claimName: certificates}}
+        - {name: config, emptyDir: {}}

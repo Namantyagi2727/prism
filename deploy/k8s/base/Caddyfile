@@ -1,0 +1,98 @@
+# The entrance. Three addresses get through and everything else is refused:
+#   POST /v1/chat/completions   needs a Prism key
+#   GET  /healthz               says that Prism runs, nothing more
+#   GET  /status                the public status page
+{
+	admin off
+	persist_config off
+	# The service in front maps 80 and 443 to these.
+	http_port 8080
+	https_port 8443
+	servers {
+		max_header_size 16KB
+		timeouts {
+			read_header 10s
+			read_body 30s
+			idle 2m
+		}
+	}
+}
+
+# Each address is written out again on its way to Prism, so however it was spelled
+# here, nothing else can be asked for.
+(to_prism) {
+	rewrite * {args[0]}
+	reverse_proxy prism:8000 {
+		# Prism may be restarting. Only requests it hasn't seen are tried again.
+		lb_try_duration 10s
+		lb_try_interval 250ms
+	}
+}
+
+{$PRISM_ADDRESS} {
+	header {
+		-Server
+		-Via
+		X-Content-Type-Options nosniff
+	}
+
+	@chat {
+		method POST
+		path /v1/chat/completions
+	}
+	handle @chat {
+		# About 500,000 tokens of text. Prism alone would take 50 MB. Most apps say
+		# how much is coming, and the rest are cut off once it's too much.
+		@declared_too_big header_regexp Content-Length ^([2-9]\d{6}|\d{8,})$
+		error @declared_too_big 413
+		request_body {
+			max_size 2MB
+		}
+		import to_prism /v1/chat/completions
+	}
+
+	@health {
+		method GET HEAD
+		path /healthz
+	}
+	handle @health {
+		import to_prism /healthz
+	}
+
+	@status {
+		method GET HEAD
+		path /status
+	}
+	handle @status {
+		import to_prism /status
+	}
+
+	handle {
+		error 404
+	}
+
+	handle_errors {
+		header Cache-Control no-store
+		@too_big expression {err.status_code} == 413
+		handle @too_big {
+			header Content-Type application/json
+			respond `{"error":{"message":"Requests can be at most 2 MB","type":"invalid_request_error","param":null,"code":"request_too_large"},"detail":"Requests can be at most 2 MB"}` 413
+		}
+		@away expression {err.status_code} >= 500
+		handle @away {
+			@page path /status
+			handle @page {
+				header Content-Type "text/html; charset=utf-8"
+				respond `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="refresh" content="30"><meta name="color-scheme" content="light dark"><title>Prism is down</title><body style="font:1.125rem/1.5 system-ui,sans-serif;max-width:32rem;margin:15vh auto;padding:0 1.5rem"><h1 style="font-size:1.75rem">Prism is down</h1><p>The server answers, but Prism itself doesn't. This page tries again every 30 seconds.</p>` 503
+			}
+			handle {
+				header Content-Type application/json
+				header Retry-After 5
+				respond `{"error":{"message":"Prism isn't answering right now","type":"server_error","param":null,"code":"unavailable"},"detail":"Prism isn't answering right now"}` 503
+			}
+		}
+		handle {
+			respond "Not found" 404
+		}
+	}
+}

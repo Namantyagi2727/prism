@@ -33,6 +33,6 @@ done
 echo "The database is up to date."
 
 apply app
-for name in prism prometheus; do
+for name in prism prometheus entrance; do
   kubectl -n prism rollout status "deploy/$name" --timeout=5m
 done

@@ -305,6 +305,41 @@ async def test_no_limit_is_stored_as_no_limit(client: AsyncClient) -> None:
         assert made.json()["monthly_budget_usd"] == budget
 
 
+async def test_a_server_can_insist_on_a_budget(
+    client: AsyncClient, new_key: NewKey, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "max_team_budget_usd", Decimal(5))
+    team = {"name": "t", "monthly_budget_usd": 5}
+    made = await client.post("/admin/teams", json=team, headers=ADMIN_HEADERS)
+    assert made.status_code == 201
+    address = f"/admin/teams/{made.json()['id']}"
+    for budget in (None, 5.01):
+        body = {"name": "t", "monthly_budget_usd": budget}
+        new = await client.post("/admin/teams", json=body, headers=ADMIN_HEADERS)
+        change = await client.patch(address, json=body, headers=ADMIN_HEADERS)
+        for refused in (new, change):
+            assert refused.status_code == 400
+            assert "at most $5" in refused.json()["detail"]
+    # The usual $50 is too much here, so leaving it out is refused as well.
+    new = await client.post("/admin/teams", json={"name": "t"}, headers=ADMIN_HEADERS)
+    assert new.status_code == 400
+
+
+@pytest.mark.parametrize("old_budget", [None, 1000])
+async def test_a_team_from_before_the_limit_is_held_to_it_too(
+    client: AsyncClient,
+    new_key: NewKey,
+    monkeypatch: pytest.MonkeyPatch,
+    old_budget: float | None,
+) -> None:
+    _use(monkeypatch, anthropic=FakeProvider())
+    key = await new_key(budget=old_budget)
+    limit = OPUS_COST * 2
+    monkeypatch.setattr(settings, "max_team_budget_usd", limit)
+    codes = [(await _ask(client, key, model=OPUS)).status_code for _ in range(3)]
+    assert codes == [200, 200, 429]
+
+
 async def test_a_budget_cannot_be_dodged_with_a_dearer_tier(
     client: AsyncClient, new_key: NewKey, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -925,7 +960,7 @@ async def test_admin_is_closed_until_it_has_a_real_password(
 
 @pytest.mark.parametrize("says_its_size", [True, False])
 async def test_a_huge_request_is_refused_before_it_is_read(
-    client: AsyncClient, says_its_size: bool
+    client: AsyncClient, new_key: NewKey, says_its_size: bool
 ) -> None:
     sent = 0
 
@@ -935,7 +970,7 @@ async def test_a_huge_request_is_refused_before_it_is_read(
             sent += 1
             yield b" " * 1_000_000
 
-    headers = {"content-type": "application/json"}
+    headers = {"Authorization": f"Bearer {await new_key()}"}
     if says_its_size:
         headers["content-length"] = "100000000"
     response = await client.post(
@@ -944,6 +979,61 @@ async def test_a_huge_request_is_refused_before_it_is_read(
     assert response.status_code == 413
     assert response.json()["error"]["code"] == "request_too_large"
     assert sent < 60
+
+
+@pytest.mark.parametrize("key", [None, "prism_made_up"])
+async def test_nothing_is_read_from_someone_without_a_key(
+    client: AsyncClient, key: str | None
+) -> None:
+    sent = 0
+
+    async def body() -> AsyncIterator[bytes]:
+        nonlocal sent
+        sent += 1
+        yield b"{}"
+
+    headers = {"Authorization": f"Bearer {key}"} if key else {}
+    response = await client.post(
+        "/v1/chat/completions", content=body(), headers=headers
+    )
+    assert response.status_code == 401
+    assert response.json()["error"]["type"] == "authentication_error"
+    assert sent == 0
+
+
+async def test_a_slow_request_does_not_hold_a_database_connection(
+    client: AsyncClient, new_key: NewKey, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from prism.db.session import engine
+
+    _use(monkeypatch, ollama=FakeProvider())
+    in_use: list[int] = []
+
+    async def body() -> AsyncIterator[bytes]:
+        in_use.append(engine.pool.checkedout())  # type: ignore[attr-defined]
+        yield json.dumps({"model": "fast", "messages": _question()}).encode()
+
+    headers = {"Authorization": f"Bearer {await new_key()}"}
+    response = await client.post(
+        "/v1/chat/completions", content=body(), headers=headers
+    )
+    assert response.status_code == 200
+    assert in_use == [0]
+
+
+@pytest.mark.parametrize(
+    "broken", [b"", b"{", b"\xff", b"[]", b"[" * 100_000, b'{"model": "fast"}']
+)
+async def test_a_body_that_makes_no_sense_is_the_apps_mistake(
+    client: AsyncClient, new_key: NewKey, broken: bytes
+) -> None:
+    response = await client.post(
+        "/v1/chat/completions",
+        content=broken,
+        headers={"Authorization": f"Bearer {await new_key()}"},
+    )
+    assert response.status_code == 400
+    assert response.json()["error"]["type"] == "invalid_request_error"
 
 
 async def test_admin_can_see_which_providers_are_set_up(client: AsyncClient) -> None:
