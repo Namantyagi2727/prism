@@ -102,8 +102,8 @@ One chat of 204,000 tokens, half talk and half logs, with Prism's default settin
   Resume. Read by a person, all five were sound with the full history and three were
   worse with Resume. Claude no longer knew which component a warning came from. It
   said a setting was still waiting for a restart that had already happened. And it
-  wasn't sure whether a meeting had been planned. The longer the chat, the more a
-  summary of the same size has to leave out.
+  wasn't sure whether a day had been set for a meeting. The longer the chat, the more
+  a summary of the same size has to leave out.
 - **The wait is noticeable.** For the 24 chats, coming back took 17.5 seconds in the
   middle case with Resume and 4.5 without. The long chat took 13.9 and 7.2. The
   summary itself took 12.4 seconds in the middle case of the 24 and 29.9 at worst.

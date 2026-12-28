@@ -87,8 +87,8 @@ By fixed rules in `grading.py`. No model judges another.
   enough. A rejected value fails it, and so does a guess such as "probably".
 
 The rules can get an answer wrong if it's worded in an unexpected way. The report
-lists every answer that holds the right value but was marked wrong, so a person can
-read them. The result file holds all the others.
+lists the answers it can tell hold the right value but were marked wrong, so a person
+can read them. It misses some. The result file holds every answer.
 
 ## The saved runs
 
