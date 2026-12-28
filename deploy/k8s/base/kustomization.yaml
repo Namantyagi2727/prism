@@ -1,0 +1,24 @@
+# Everything Prism needs on one server. ../deploy.sh applies it in three steps, by
+# the label prism/step: data, then migrate, then app.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: prism
+
+resources:
+  - namespace.yaml
+  - network.yaml
+  - postgres.yaml
+  - redis.yaml
+  - migrate.yaml
+  - prism.yaml
+  - prometheus.yaml
+
+# A changed file gets a new name, so the pods that read it are replaced.
+configMapGenerator:
+  - name: prism-settings
+    literals:
+      - POSTGRES_HOST=postgres
+    options: {labels: {prism/step: data}}
+  - name: prometheus-files
+    files: [prometheus.yml]
+    options: {labels: {prism/step: data}}

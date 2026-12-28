@@ -1,0 +1,45 @@
+# Who may talk to whom. Nothing gets in unless a rule below allows it. This needs a
+# cluster that enforces network policies: k3s does, minikube only with --cni=kindnet
+# or another network that supports them.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: nothing-by-default
+  labels: {prism/step: data}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: prism
+  labels: {prism/step: data}
+spec:
+  podSelector: {matchLabels: {app: prism}}
+  ingress:
+    - from:
+        - podSelector: {matchLabels: {app: prometheus}}
+      ports: [{port: 8000}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: postgres
+  labels: {prism/step: data}
+spec:
+  podSelector: {matchLabels: {app: postgres}}
+  ingress:
+    - from: [{podSelector: {matchLabels: {prism/uses-postgres: "yes"}}}]
+      ports: [{port: 5432}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: redis
+  labels: {prism/step: data}
+spec:
+  podSelector: {matchLabels: {app: redis}}
+  ingress:
+    - from: [{podSelector: {matchLabels: {app: prism}}}]
+      ports: [{port: 6379}]

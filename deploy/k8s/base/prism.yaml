@@ -1,0 +1,79 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: prism
+  labels: {prism/step: app}
+spec:
+  selector: {app: prism}
+  ports: [{port: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prism
+  labels: {prism/step: app}
+spec:
+  # One on purpose. The circuit breaker and the summaries planned ahead live inside
+  # one process, so two copies would disagree about which provider is down.
+  replicas: 1
+  # During a release the new copy has to be ready before the old one stops.
+  strategy:
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  revisionHistoryLimit: 5
+  selector: {matchLabels: {app: prism}}
+  template:
+    metadata:
+      labels: {app: prism, prism/uses-postgres: "yes"}
+    spec:
+      automountServiceAccountToken: false
+      # Prism finishes the replies it's in the middle of, and long ones take a while.
+      terminationGracePeriodSeconds: 120
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: prism
+          image: prism
+          envFrom: [{configMapRef: {name: prism-settings}}]
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: prism-secrets, key: POSTGRES_PASSWORD}}
+            - name: REDIS_PASSWORD
+              valueFrom: {secretKeyRef: {name: prism-secrets, key: REDIS_PASSWORD}}
+            - name: REDIS_URL
+              value: redis://:$(REDIS_PASSWORD)@redis:6379
+            - name: ADMIN_SECRET
+              valueFrom: {secretKeyRef: {name: prism-secrets, key: ADMIN_SECRET}}
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef: {name: prism-secrets, key: ANTHROPIC_API_KEY, optional: true}
+          ports: [{containerPort: 8000}]
+          startupProbe:
+            httpGet: {path: /healthz, port: 8000}
+            periodSeconds: 2
+            failureThreshold: 60
+          # Fails while Postgres is away. That takes Prism out of service, and only
+          # the liveness check restarts it.
+          readinessProbe:
+            httpGet: {path: /readyz, port: 8000}
+            periodSeconds: 5
+            timeoutSeconds: 6
+            failureThreshold: 2
+          livenessProbe:
+            httpGet: {path: /healthz, port: 8000}
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          lifecycle:
+            # New requests stop arriving a moment after the order to stop.
+            preStop: {sleep: {seconds: 5}}
+          resources:
+            requests: {cpu: 200m, memory: 256Mi}
+            limits: {memory: 768Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts: [{name: tmp, mountPath: /tmp}]
+      volumes:
+        - {name: tmp, emptyDir: {}}
