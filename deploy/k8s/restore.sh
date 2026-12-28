@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Replaces the database of the cluster kubectl points at with a backup. Prism is
+# away meanwhile. The database that's there now is saved next to the backup first,
+# and stays in place if anything goes wrong.
+#
+#   ./restore.sh local <file>
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+setup=${1:-} file=${2:-}
+if [ ! -f "$here/$setup/kustomization.yaml" ] || [ ! -f "$file" ]; then
+  sed -n '2,6s/^# \{0,1\}//p' "$0" >&2
+  exit 1
+fi
+postgres() { kubectl -n prism exec -i postgres-0 -- "$@"; }
+sql() { postgres psql -U prism -d postgres -v ON_ERROR_STOP=1 -qAtc "$1"; }
+
+postgres pg_restore -f /dev/null < "$file" || { echo "Can't read $file" >&2; exit 1; }
+echo "Cluster: $(kubectl config current-context)"
+read -rp "This replaces its database with $file. Type 'restore' to go on: " answer
+[ "$answer" = restore ] || { echo "Nothing was changed."; exit 1; }
+
+# From here on Prism has to come back, whatever happens.
+running=$(kubectl -n prism get deploy prism -o name --ignore-not-found)
+again() {
+  sql "DROP DATABASE IF EXISTS restoring" || true
+  [ -z "$running" ] || kubectl -n prism scale deploy/prism --replicas=1
+  echo "It didn't work. See above. The database is the one from before, unless" >&2
+  echo "the last lines are about a migration." >&2
+}
+trap again EXIT
+if [ -n "$running" ]; then
+  kubectl -n prism scale deploy/prism --replicas=0
+  kubectl -n prism wait --for=delete pod -l app=prism --timeout=3m
+fi
+echo "Saved the current one: $("$here/backup.sh" "$(dirname "$file")/before-restore")"
+
+sql "DROP DATABASE IF EXISTS restoring"
+sql "CREATE DATABASE restoring"
+postgres pg_restore -U prism -d restoring --no-owner --exit-on-error \
+  --single-transaction < "$file"
+# Only now is the old one let go. Both steps happen or neither does.
+sql "DROP DATABASE IF EXISTS replaced"
+postgres psql -U prism -d postgres -v ON_ERROR_STOP=1 -q <<'SQL'
+SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'prism' \g /dev/null
+BEGIN;
+ALTER DATABASE prism RENAME TO replaced;
+ALTER DATABASE restoring RENAME TO prism;
+COMMIT;
+SQL
+sql "DROP DATABASE replaced"
+
+# An older backup may need newer migrations. This also starts Prism again.
+"$here/deploy.sh" "$setup"
+trap - EXIT
+echo "Restored $file"

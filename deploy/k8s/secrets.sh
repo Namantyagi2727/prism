@@ -13,9 +13,10 @@ random() { openssl rand -hex 24; }
 case "${1:-}" in
 create)
   kubectl apply -f base/namespace.yaml
-  if exists; then
-    # The database only knows the old password, so a new one would lock Prism out.
-    echo "There already are passwords. Nothing was changed." >&2
+  # A database keeps the password it was made with, so a new one would lock Prism out.
+  if exists || kubectl -n prism get pvc data-postgres-0 >/dev/null 2>&1; then
+    echo "There already are passwords, or a database that was made with some." >&2
+    echo "Nothing was changed." >&2
     exit 1
   fi
   printf '{"apiVersion":"v1","kind":"Secret","metadata":{"name":"prism-secrets","namespace":"prism"},"stringData":{"POSTGRES_PASSWORD":"%s","REDIS_PASSWORD":"%s","ADMIN_SECRET":"%s"}}' \

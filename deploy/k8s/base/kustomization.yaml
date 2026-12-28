@@ -9,6 +9,7 @@ resources:
   - network.yaml
   - postgres.yaml
   - redis.yaml
+  - backup.yaml
   - migrate.yaml
   - prism.yaml
   - prometheus.yaml
