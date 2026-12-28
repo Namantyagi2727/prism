@@ -125,20 +125,27 @@ def find_cut(
     return next(whole_turns, cut)
 
 
+def last_asked(messages: Sequence[Message]) -> int:
+    """Where the user's latest message starts, or the first of several in a row.
+    It's what the reply is about, so no summary may cover it. -1 if there's none."""
+    at = max((i for i, m in enumerate(messages) if m["role"] == "user"), default=-1)
+    while at > 0 and messages[at - 1]["role"] == "user":
+        at -= 1
+    return at
+
+
 def _safe_cuts(messages: Sequence[Message]) -> list[int]:
     """Places before a user or assistant message where every tool call has its
-    result, up to the last user message."""
+    result, up to what the user asked last."""
     cuts: list[int] = []
-    last_user = 0  # how many cuts there were at the last user message
     waiting: set[str] = set()
     for i, message in enumerate(messages):
         if message["role"] in ("user", "assistant") and not waiting:
             cuts.append(i)
-        if message["role"] == "user":
-            last_user = len(cuts)
         waiting.update(str(c.get("id")) for c in message.get("tool_calls") or [])
         waiting.discard(str(message.get("tool_call_id")))
-    return cuts[:last_user]
+    asked = last_asked(messages)
+    return [i for i in cuts if i <= asked]
 
 
 def can_summarise(messages: Sequence[Message]) -> bool:

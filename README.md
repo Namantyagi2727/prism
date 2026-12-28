@@ -21,8 +21,8 @@ built from the public API docs, so it's free and needs no key.
 
 With `--live` it calls the real Claude API. **All 16 checks passed on 2026-12-24**,
 with Claude Haiku 5.5 and Opus 5.6, for about three cents. The provider for other
-OpenAI-format APIs is covered by unit tests only. None of these checks use Resume,
-which has only run against the stand-in so far.
+OpenAI-format APIs is covered by unit tests only. None of these checks use Resume. Its
+own tests run against the stand-in, not the real Claude.
 
 ## Resume: coming back to a long chat
 
@@ -70,8 +70,9 @@ Send the header `X-Prism-Resume: off` to skip it for one request.
   the list prices about two hours for a chat of 200,000 tokens and more for a shorter
   one. Prism doesn't offer either yet.
 - **Short chats, local models and most chats with a cheap model.** There's too
-  little to save. Chats under 20,000 tokens are left alone. If a local model comes first for a request, Prism sends it
-  everything, even when Claude ends up answering.
+  little to save. No summary is written for a chat under 20,000 tokens. If a local
+  model comes first for a request, Prism sends it everything, even when Claude ends
+  up answering.
 - **Chats with images or files in the old part.** A summary would lose them, so
   they are sent whole.
 - **When every detail matters.** A summary loses things. The user's own short

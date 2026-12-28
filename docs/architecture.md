@@ -106,7 +106,7 @@ flowchart TD
   Only an exact match counts. If an earlier message changes, the old summary no
   longer fits and isn't used. Another chat, or another branch, can start with the
   same messages. It only gets the summary once it has gone cold itself, and never
-  one that covers the user's latest message.
+  one that covers what the user asked last, even if that took several messages.
 - **Warm or cold.** The lifetimes are in `prices.toml` with their sources: 5
   minutes for Claude. OpenAI's older models can keep a chat for up to 24 hours,
   so Prism waits that long. It adds a minute to be safe. If a provider reports a
@@ -136,10 +136,9 @@ flowchart TD
   Email addresses, phone and card numbers, IBANs, IP addresses and US ID and licence
   numbers are replaced where Prism recognises them, unless the key turned that off.
   Names, postal addresses, birth dates and health details aren't looked for, so they
-  can end up in it. Both are deleted 30 days after
-  the chat was last used, by a check that runs every hour. Turning Resume off or
-  revoking the key doesn't delete them sooner. The request log keeps its counts and
-  costs after that.
+  can end up in it. Both are deleted 30 days after the chat was last used, by a check
+  that runs every hour. Turning Resume off or revoking the key doesn't delete them
+  sooner. The request log keeps its counts and costs after that.
 - **What it costs.** A summary has its own line in `request_log`, with
   `purpose = 'summary'`, and counts towards the team's budget.
 - **More than one Prism process.** Two could write the same summary at the same

@@ -319,6 +319,22 @@ async def test_a_header_skips_it_for_one_request(place: Place, new_key: NewKey) 
     assert "Answer 5." in _text(place.sent()[-1])
 
 
+async def test_the_header_skips_a_resumed_chat_only_once(
+    place: Place, new_key: NewKey
+) -> None:
+    key = await new_key(resume_mode="on_return")
+    chat = await _returned(place, key)
+    await _go_on(place, key, chat)
+    for _ in range(2):
+        place.wait(minutes=1)
+        reply = await place.ask(key, chat, headers={"X-Prism-Resume": "off"})
+        assert reply["prism_metadata"]["resume"]["applied"] is False
+        chat += [reply["choices"][0]["message"], _user("next")]
+    place.wait(minutes=1)
+    assert (await _go_on(place, key, chat))["resume"]["applied"] is True
+    assert len(place.sent(HAIKU)) == 1
+
+
 async def test_an_answer_to_the_short_chat_is_not_given_to_someone_who_sent_it_all(
     place: Place, new_key: NewKey
 ) -> None:
@@ -681,6 +697,18 @@ async def test_the_question_is_still_there_when_an_answer_is_made_again(
         did = (await place.ask(key, chat[:2]))["prism_metadata"]["resume"]
         assert did["applied"] is False
         assert "Why did the import fail?" in _text(place.sent()[-1])
+
+
+async def test_two_messages_in_a_row_are_both_still_there(
+    place: Place, new_key: NewKey
+) -> None:
+    key = await new_key(resume_mode="on_return")
+    chat = await _returned(place, key)
+    # More than would be kept word for word, then the question about it.
+    chat[-1:] = [_user("Why did it fail? " + "log " * 4000), _user("In one line.")]
+    did = (await place.ask(key, chat))["prism_metadata"]["resume"]
+    assert did["applied"] is True
+    assert "Why did it fail?" in _text(place.sent()[-1])
 
 
 async def test_a_branch_prepared_ahead_builds_on_the_summary_there_is(

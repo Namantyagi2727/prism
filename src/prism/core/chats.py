@@ -109,7 +109,7 @@ class Visit:
     previous: ChatVisit | None = None
     in_use: ChatSummary | None = None  # this chat was last sent with it
     ready: ChatSummary | None = None  # covers more, for when the chat is cold
-    kept: ChatSummary | None = None  # another model got everything just this once
+    kept: ChatSummary | None = None  # not used just this once
     started: datetime = field(default_factory=lambda: _now())
     cold: bool = False
     refused: bool = False
@@ -128,11 +128,14 @@ class Visit:
             return self.messages
         return resume.shorten(self.messages, self.in_use.cut, self.in_use.text)
 
+    @property
+    def sent_with(self) -> str | None:
+        return self.in_use.covers if self.in_use else None
+
     def was_cached(self, usage: Usage) -> bool:
         """Whether the provider still had this chat, and not just its opening."""
         # If it was sent another way last time, a cache read is another branch's.
-        summary = self.in_use.covers if self.in_use else None
-        if self.previous is None or self.previous.summary != summary:
+        if self.previous is None or self.previous.summary != self.sent_with:
             return False
         sent = self.sent
         before = sent[: len(sent) - (len(self.messages) - self.previous.messages)]
@@ -199,6 +202,7 @@ async def recognise(
         visit.why = "this provider doesn't charge for a cold chat"
     else:
         return visit
+    visit.kept = visit.in_use
     visit.skip, visit.in_use, visit.ready = True, None, None
     return visit
 
@@ -219,8 +223,8 @@ async def _stored(db: AsyncSession, visit: Visit) -> Sequence[ChatSummary]:
 def _usable(
     summaries: Sequence[ChatSummary], messages: Sequence[Message]
 ) -> list[ChatSummary]:
-    """Those that leave the user's last message in, the shortest part first."""
-    asked = max((i for i, m in enumerate(messages) if m["role"] == "user"), default=-1)
+    """Those that leave in what the user asked last, the shortest part first."""
+    asked = resume.last_asked(messages)
     return [s for s in summaries if s.state in ("ready", "in use") and s.cut <= asked]
 
 
@@ -540,7 +544,6 @@ async def remember(visit: Visit, route: Route, usage: Usage, estimated: bool) ->
         away = (visit.started - previous.used_at).total_seconds()
         warm_gap = max(warm_gap, away)
     go_on_with = visit.in_use or visit.kept
-    summary = go_on_with.covers if go_on_with else None
     follows = previous.fingerprint if previous else None
     if previous and follows == visit.marks[-1]:  # the same request again
         follows = previous.follows
@@ -549,7 +552,7 @@ async def remember(visit: Visit, route: Route, usage: Usage, estimated: bool) ->
         "team_id": visit.team_id,
         "follows": follows,
         "messages": len(visit.messages),
-        "summary": summary,
+        "summary": go_on_with.covers if go_on_with else None,
         "provider": route.provider,
         "real_model": route.model,
         "scale": scale,
@@ -571,7 +574,7 @@ async def remember(visit: Visit, route: Route, usage: Usage, estimated: bool) ->
                     ChatVisit.team_id == visit.team_id,
                     ChatVisit.provider == route.provider,
                     ChatVisit.real_model == route.model,
-                    ChatVisit.summary.is_not_distinct_from(summary),
+                    ChatVisit.summary.is_not_distinct_from(visit.sent_with),
                     ChatVisit.used_at < visit.started,
                 )
                 .values(used_at=visit.started)
