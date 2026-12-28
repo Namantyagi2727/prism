@@ -45,6 +45,7 @@ spec:
                 - -euc
                 - |
                   umask 077
+                  rm -f /backups/*.part  # from one that was cut off
                   file="/backups/prism-$(date -u +%Y-%m-%dT%H-%M-%SZ).dump"
                   pg_dump -h postgres -U prism -Fc -f "$file.part" prism
                   pg_restore --list "$file.part" > /dev/null  # can it be read?

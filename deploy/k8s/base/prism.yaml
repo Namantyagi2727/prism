@@ -7,6 +7,18 @@ spec:
   selector: {app: prism}
   ports: [{port: 8000}]
 ---
+# The same Prism, also while its database is away. Otherwise the status page could
+# never say so.
+apiVersion: v1
+kind: Service
+metadata:
+  name: prism-status
+  labels: {prism/step: app}
+spec:
+  publishNotReadyAddresses: true
+  selector: {app: prism}
+  ports: [{port: 8000}]
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:

@@ -61,8 +61,12 @@ flowchart TD
   without a key can't fill Prism's memory.
 - A provider that can't honour a field in the request is skipped. If none can,
   the app gets a 400 that names the field.
-- Requests already running when a budget runs out are allowed to finish, so a
-  team can end up slightly over.
+- For a paid request of a team with a budget, an estimate is set aside until the real
+  cost is saved: the prompt at four characters a token, and the most the reply may
+  take. A request that might not fit next to the running ones gets a 429 and can try
+  again. On its own it only needs something to be left, so a team can end up over its
+  budget by about one request, or more if the estimates were too low. Each Prism
+  process counts its own. What couldn't be saved counts on in memory.
 - If the app hangs up on a stream, a free model is stopped at once. A paid reply
   is read for up to 15 more seconds, because providers only say what it cost at
   the very end. If that isn't enough, the logged cost is an estimate and marked

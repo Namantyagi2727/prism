@@ -8,8 +8,7 @@ from typing import Any
 
 import pytest
 from testcontainers.core.container import DockerContainer
-from testcontainers.core.network import Network
-from testcontainers.core.wait_strategies import LogMessageWaitStrategy
+from testcontainers.core.wait_strategies import HttpWaitStrategy
 
 from tests.conftest import REPO_ROOT
 
@@ -26,32 +25,29 @@ BEHIND = """
 	respond "{method} {uri}"
 }
 """
-START = 'printf %s "$RULES" > /tmp/rules && caddy run --adapter caddyfile -c /tmp/rules'
-
-
-def _caddy(network: Network, rules: str, port: int) -> DockerContainer:
-    image = re.search(r"image: (caddy:\S+)", (BASE / "entrance.yaml").read_text())
-    assert image
-    return (
-        DockerContainer(image[1])
-        .with_network(network)
-        .with_env("RULES", rules)
-        .with_env("PRISM_ADDRESS", ":8080")
-        .with_command(["sh", "-c", START])
-        .with_exposed_ports(port)
-        # Not for the port: Docker opens that before Caddy listens.
-        .waiting_for(LogMessageWaitStrategy("serving initial configuration"))
-    )
+# In one container: `caddy start` returns once what's behind is ready.
+START = """
+printf %s "$BEHIND" > /tmp/behind && caddy start --adapter caddyfile -c /tmp/behind
+printf %s "$RULES" > /tmp/rules && caddy run --adapter caddyfile -c /tmp/rules
+"""
 
 
 @pytest.fixture(scope="module")
 def entrance() -> Iterator[str]:
-    rules = (BASE / "Caddyfile").read_text()
-    with (
-        Network() as network,
-        _caddy(network, BEHIND, 8000).with_network_aliases("prism"),
-        _caddy(network, rules, 8080) as front,
-    ):
+    image = re.search(r"image: (caddy:\S+)", (BASE / "entrance.yaml").read_text())
+    assert image
+    front = (
+        DockerContainer(image[1])
+        .with_env("BEHIND", BEHIND)
+        .with_env("RULES", (BASE / "Caddyfile").read_text())
+        .with_env("PRISM_ADDRESS", ":8080")
+        .with_kwargs(extra_hosts={"prism": "127.0.0.1", "prism-status": "127.0.0.1"})
+        .with_command(["sh", "-c", START])
+        .with_exposed_ports(8080)
+        # Not just for the port: Docker opens that before Caddy listens.
+        .waiting_for(HttpWaitStrategy(8080, "/healthz").for_status_code(200))
+    )
+    with front:
         yield f"http://{front.get_container_host_ip()}:{front.get_exposed_port(8080)}"
 
 

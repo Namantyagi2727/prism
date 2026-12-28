@@ -64,7 +64,10 @@ spec:
             - {name: data, mountPath: /var/lib/postgresql/data}
             - {name: run, mountPath: /var/run/postgresql}
             - {name: tmp, mountPath: /tmp}
+            # The nightly backups, only so that they can be copied out from here.
+            - {name: backups, mountPath: /backups, readOnly: true}
       volumes:
+        - {name: backups, persistentVolumeClaim: {claimName: backups, readOnly: true}}
         - {name: run, emptyDir: {}}
         - {name: tmp, emptyDir: {}}
   volumeClaimTemplates:

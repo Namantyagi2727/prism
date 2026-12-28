@@ -365,8 +365,9 @@ who answered and today's cost, and nothing about teams or keys.
   requests served. That's deliberate. With Redis down, requests still work:
   the cache is skipped and each process counts rate limits by itself, so
   the limit is looser when several processes run.
-- **Budgets can be overshot slightly.** The check happens before a request
-  starts, so requests already running when the money runs out will finish.
-  A team with a budget can't use a model whose price isn't known. For other
+- **Budgets can be overshot somewhat.** While requests run, Prism sets aside an
+  estimate of what each may cost, and turns down another one if together they might
+  use up the budget. But a request on its own only needs something to be left, even
+  if it costs more than that, and an estimate can be too low. A team with a budget can't use a model whose price isn't known. For other
   teams those requests can't be counted, and the dashboard says how
   many there were.

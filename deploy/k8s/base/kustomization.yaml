@@ -20,7 +20,7 @@ configMapGenerator:
   - name: prism-settings
     literals:
       - POSTGRES_HOST=postgres
-      # No team can spend more than this in a month, whatever its budget says.
+      # No team's budget counts for more than this in a month, whatever it says.
       - MAX_TEAM_BUDGET_USD=5
     options: {labels: {prism/step: data}}
   - name: prometheus-files

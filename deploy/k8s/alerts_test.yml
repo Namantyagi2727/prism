@@ -26,6 +26,18 @@ tests:
           - exp_labels: {job: prism}
             exp_annotations: {summary: Prism hasn't answered for 5 minutes}
 
+  - name: two releases are fine, a crash loop isn't
+    interval: 1m
+    input_series:
+      - {series: 'process_start_time_seconds{job="prism"}', values: "1x5 2x5 3x5 4x20"}
+    alert_rule_test:
+      - {eval_time: 14m, alertname: PrismKeepsRestarting, exp_alerts: []}
+      - eval_time: 20m
+        alertname: PrismKeepsRestarting
+        exp_alerts:
+          - exp_labels: {job: prism}
+            exp_annotations: {summary: Prism started 3 times in half an hour}
+
   - name: one request in ten fails
     interval: 1m
     input_series:

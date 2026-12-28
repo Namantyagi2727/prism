@@ -278,7 +278,7 @@
           <tr><th scope="row">Failed</th>{% for r in (figures.last_day, figures.since_launch) if r %}<td{% if r.failed %} class="missed"{% endif %}>{{ "{:,}".format(r.failed) }}{% if r.failed %} <small>{{ share(r.failed, r.total) }}</small>{% endif %}</td>{% endfor %}</tr>
         </tbody>
       </table>
-      <p class="quiet">Failed means that Prism, or every AI provider it could turn to, didn't manage to answer. Requests turned down on purpose, for example over a spent budget, don't count as failed.</p>
+      <p class="quiet">Failed means that Prism, or every AI provider it could turn to, didn't manage to answer. Requests turned down on purpose, for example over a spent budget, don't count as failed. Requests that came while Prism itself was down aren't counted at all, because nothing was there to count them.</p>
     </div>
   </section>
 

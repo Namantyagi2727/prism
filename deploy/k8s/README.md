@@ -23,6 +23,9 @@ minikube's usual one accepts them and ignores them. k3s enforces them by itself.
 
 The status page is at <http://localhost:8080/status>. For the rest you need a key.
 
+k3s hasn't been tried yet. It normally starts an entrance of its own, Traefik, on the
+same two ports, which would have to be switched off with `--disable=traefik`.
+
 ## Keys, the dashboard and Prometheus
 
 None of these can be reached from outside. `kubectl` opens a way in for as long as
@@ -47,9 +50,12 @@ curl localhost:8000/admin/keys -H "Authorization: Bearer $ADMIN_SECRET" \
 `./secrets.sh claude-key` and paste a key. It isn't shown, and it's only stored in
 the cluster. There's no Ollama here, so ask for a Claude model by its name.
 
-No team can spend more than `MAX_TEAM_BUDGET_USD` in a month, $5 in
-`base/kustomization.yaml`. A team without a budget is refused, and one that's
-already in the database is held to the same limit.
+No team gets a budget above `MAX_TEAM_BUDGET_USD` a month, $5 in
+`base/kustomization.yaml`. A team without a budget is refused, and one that's already
+in the database is held to the same limit. Prism works with estimates while requests
+run, so a team can end up somewhat over it. **Before you store a Claude key, give it a
+low monthly limit of its own in the Claude Console.** That's the limit nothing here can
+get around.
 
 ## What gets through the entrance
 
@@ -70,8 +76,11 @@ With a domain name as `PRISM_ADDRESS` in `base/kustomization.yaml`, the entrance
 an HTTPS certificate and renews it by itself. That has only been tried with
 `localhost` and a certificate of its own.
 
-The entrance doesn't limit how many requests one address sends. Someone without a
-key can't make Prism read a request, but can keep it busy refusing them.
+Someone without a key can't make Prism read a request. But the entrance doesn't limit
+how many requests or connections one address may have. It holds about 5,000 connections
+at once and closes unused ones after 30 seconds, so someone who opens thousands can keep
+others waiting for as long as they go on. Limiting that is a job for the server's
+firewall, and isn't set up.
 
 ## A new version, and back again
 
@@ -91,16 +100,25 @@ Back to the version before:
 kubectl -n prism rollout undo deploy/prism
 ```
 
-That changes Prism only. The database keeps the new migrations.
+That changes Prism only. The database keeps the new migrations. Put the old version
+back into `newTag` as well, or the next `./deploy.sh` or `./restore.sh` brings the new
+one again.
 
 ## Backups
 
 Every night at 03:15 UTC a copy of the database goes to a disk of its own, and the
 last 14 are kept. That disk is on the same server, so it helps after a mistake and
-not after losing the server. This one makes a copy on your computer:
+not after losing the server. This one makes a new copy on your computer:
 
 ```bash
 ./backup.sh ~/prism-backups
+```
+
+And this gets one of the nightly ones:
+
+```bash
+kubectl -n prism exec postgres-0 -- ls /backups
+kubectl -n prism exec postgres-0 -- cat /backups/<file> > <file>
 ```
 
 A backup holds hashed keys, spending and the summaries of chats, so treat it as
@@ -111,22 +129,25 @@ private. To put one back:
 ```
 
 It asks first, saves what's there now, and only replaces the database once the
-backup has been read in completely. On an empty cluster, run `./secrets.sh create`
+backup has been read in completely. If what's there now is too broken to save, add
+`--without-copy`. Spending goes back to what it was at the time of the backup, and the
+time since then counts as downtime on the status page. On an empty cluster, run `./secrets.sh create`
 and `./deploy.sh` first. The old Prism keys work again afterwards. The passwords
 and the Claude key aren't in a backup.
 
 ## Alerts
 
-`base/alerts.yml` has four: Prism is down for 5 minutes, more than 5% of the requests
+`base/alerts.yml` has five: Prism is down for 5 minutes, it keeps restarting, more than 5% of the requests
 fail, more than $8 was spent this month, the disk is over 85% full. They show up in
 Prometheus under Alerts. **Nothing sends them anywhere yet**, and a server that's off
-can't report itself, so that takes a check from somewhere else.
+can't report itself, so that takes a check from somewhere else. A nightly backup that
+fails doesn't set off anything either: `kubectl -n prism get jobs` shows it.
 
 ## Prism is down, what now?
 
 1. **What does the status page say?** Open `/status`.
    - "Prism can't answer requests right now": Prism runs, but its database doesn't
-     answer. Go to 3 with `postgres-0`.
+     answer. Go to 3 with `postgres-0`. In step 2, `prism` shows `0/1` meanwhile.
    - "Prism is down": the entrance runs, but Prism doesn't. Go to 2.
    - Nothing at all: the entrance, the server or the network. Go to 2.
 2. **What's running?** `kubectl -n prism get pods`. All of `prism`, `postgres-0`,

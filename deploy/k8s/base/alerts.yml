@@ -9,6 +9,12 @@ groups:
         annotations:
           summary: Prism hasn't answered for 5 minutes
 
+      # Up again each time before the five minutes are over.
+      - alert: PrismKeepsRestarting
+        expr: changes(process_start_time_seconds{job="prism"}[30m]) >= 3
+        annotations:
+          summary: Prism started {{ $value }} times in half an hour
+
       # At least 10 requests, so that one unlucky one at night wakes nobody.
       - alert: RequestsFail
         expr: |

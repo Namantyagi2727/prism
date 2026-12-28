@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import tracemalloc
 import uuid
 from collections.abc import AsyncIterator
 from decimal import Decimal
@@ -17,12 +18,14 @@ from sqlalchemy.orm import joinedload
 
 from prism.api import chat
 from prism.config import OPENAI_URL, settings
-from prism.core import redis_client
+from prism.core import accounting, redis_client
+from prism.core.accounting import cost_of
 from prism.core.router import PROVIDERS, Attempt, Route
 from prism.core.security import hash_key
+from prism.core.tokens import count
 from prism.db.models import ApiKey, ModelRoute, RequestLog, TeamSpend
 from prism.providers.anthropic_provider import AnthropicProvider
-from prism.providers.base import ProviderError
+from prism.providers.base import ChatResult, ProviderError, Usage
 from tests.conftest import ADMIN_HEADERS, NewKey
 from tests.fakes import DOWN, FakeProvider
 from tests.standins import claude
@@ -338,6 +341,96 @@ async def test_a_team_from_before_the_limit_is_held_to_it_too(
     monkeypatch.setattr(settings, "max_team_budget_usd", limit)
     codes = [(await _ask(client, key, model=OPUS)).status_code for _ in range(3)]
     assert codes == [200, 200, 429]
+
+
+class Reads(FakeProvider):
+    """Charges for what it was sent, four characters a token."""
+
+    async def chat(
+        self, messages: list[dict[str, Any]], model: str, /, **params: Any
+    ) -> ChatResult:
+        done = await super().chat(messages, model, **params)
+        return ChatResult(raw=done.raw, usage=Usage(count(messages), 10))
+
+
+@pytest.mark.parametrize("stream", [False, True])
+async def test_requests_at_the_same_time_cannot_outspend_the_budget(
+    client: AsyncClient,
+    new_key: NewKey,
+    monkeypatch: pytest.MonkeyPatch,
+    db: AsyncSession,
+    stream: bool,
+) -> None:
+    claude = Reads(delay_s=0.5)
+    _use(monkeypatch, anthropic=claude)
+    each = cost_of(Route("anthropic", OPUS), Usage(10_000, 10))
+    assert each
+    key = await new_key(budget=float(each * 3))
+    before = await db.scalar(select(func.sum(TeamSpend.spent_usd))) or Decimal(0)
+
+    async def ask(n: int) -> httpx.Response:
+        messages = [{"role": "user", "content": f"{n:05} " + "word " * 8000}]
+        options = {"messages": messages, "max_tokens": 10, "stream": stream}
+        return await _ask(client, key, model=OPUS, **options)
+
+    replies = await asyncio.gather(*(ask(n) for n in range(20)))
+    codes = [r.status_code for r in replies]
+    assert codes.count(200) == len(claude.seen) in (2, 3)
+    refused = next(r for r in replies if r.status_code == 429)
+    assert "still running" in refused.json()["detail"]
+    assert refused.headers["retry-after"]
+    assert "x-should-retry" not in refused.headers  # it helps to wait
+    await db.commit()
+    spent = await db.scalar(select(func.sum(TeamSpend.spent_usd))) - before
+    assert spent < each * 4  # the last one may go over, by itself
+    assert not any(tab.held for tab in accounting._tabs.values())
+
+
+async def test_a_lone_request_only_needs_something_left(
+    client: AsyncClient, new_key: NewKey, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """It may cost more than that. Otherwise a small budget would allow nothing."""
+    _use(monkeypatch, anthropic=FakeProvider())
+    key = await new_key(budget=0.0001)
+    codes = [(await _ask(client, key, model=OPUS)).status_code for _ in range(2)]
+    assert codes == [200, 429]
+
+
+async def test_what_could_not_be_saved_still_counts(
+    client: AsyncClient,
+    new_key: NewKey,
+    monkeypatch: pytest.MonkeyPatch,
+    db: AsyncSession,
+) -> None:
+    """A full disk refuses every new row while reading goes on."""
+    _use(monkeypatch, anthropic=FakeProvider())
+    key = await new_key(budget=float(OPUS_COST * 2))
+    team = await db.scalar(
+        select(ApiKey.team_id).where(ApiKey.key_hash == hash_key(key))
+    )
+    for step in (
+        "CREATE FUNCTION no_space() RETURNS trigger LANGUAGE plpgsql AS "
+        "$$ BEGIN RAISE 'could not extend file' USING errcode = '53100'; END $$",
+        "CREATE TRIGGER full_disk BEFORE INSERT ON request_log "
+        "FOR EACH ROW EXECUTE FUNCTION no_space()",
+    ):
+        await db.execute(text(step))
+    await db.commit()
+    try:
+        codes = [(await _ask(client, key, model=OPUS)).status_code for _ in range(4)]
+        assert codes == [200, 200, 429, 429]
+    finally:
+        await db.execute(text("DROP FUNCTION no_space CASCADE"))
+        await db.commit()
+    assert (await _ask(client, key, model=OPUS)).status_code == 429
+    # Saved with the next log line that works, and only once.
+    for _ in range(2):
+        spent = await db.scalar(
+            select(TeamSpend.spent_usd).where(TeamSpend.team_id == team)
+        )
+        assert spent == OPUS_COST * 2
+        await db.commit()
+        await _ask(client, key, model=OPUS)
 
 
 async def test_a_budget_cannot_be_dodged_with_a_dearer_tier(
@@ -1019,6 +1112,25 @@ async def test_a_slow_request_does_not_hold_a_database_connection(
     )
     assert response.status_code == 200
     assert in_use == [0]
+
+
+@pytest.mark.parametrize(
+    "messages",
+    [
+        [0] * 500_000,
+        [{"role": "user", "content": [0] * 500_000}],
+    ],
+)
+async def test_a_million_mistakes_are_not_all_written_down(
+    client: AsyncClient, new_key: NewKey, messages: list[Any]
+) -> None:
+    key = await new_key()
+    tracemalloc.start()
+    response = await _ask(client, key, messages=messages)
+    _, most = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    assert response.status_code == 400
+    assert most < 60_000_000
 
 
 @pytest.mark.parametrize(

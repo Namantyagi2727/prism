@@ -4,13 +4,13 @@ import time
 from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from dataclasses import asdict, dataclass, field
 from decimal import Decimal
-from typing import Any
+from typing import Annotated, Any, NoReturn
 
 import anyio
 from fastapi import APIRouter, Depends, Header, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response, StreamingResponse
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, FailFast, Field, ValidationError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.types import Receive, Scope, Send
@@ -19,8 +19,11 @@ from prism.api.errors import ApiError, error_body
 from prism.core import chats
 from prism.core.accounting import (
     STANDARD_TIERS,
+    Hold,
     budget_of,
     cost_of,
+    hold,
+    let_go,
     record,
     spent_this_month,
 )
@@ -71,11 +74,16 @@ _CATCH_UP_S = 15
 _TOKENS_PER_SECOND = 100
 
 
+# Stops at the first mistake in a list. Describing every one of a million takes more
+# memory than a server has.
+type _List[T] = Annotated[list[T], FailFast()]
+
+
 class Message(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     role: str
-    content: str | list[dict[str, Any]] | None = None
+    content: str | _List[dict[str, Any]] | None = None
 
 
 class ChatRequest(BaseModel):
@@ -85,7 +93,7 @@ class ChatRequest(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     model: str
-    messages: list[Message] = Field(min_length=1)
+    messages: _List[Message] = Field(min_length=1)
     stream: bool | None = False
     stream_options: dict[str, Any] | None = None
 
@@ -102,6 +110,7 @@ class _Call:
     # Paid attempts that timed out may still be charged, so they're estimated.
     timed_out: bool = False
     lost: Decimal = Decimal(0)
+    hold: Hold | None = None  # money set aside until the real cost is known
     visit: chats.Visit | None = None  # if the key has Resume on
     resume: dict[str, Any] | None = None  # what Resume did, once it's known
     started: float = field(default_factory=time.perf_counter)
@@ -169,6 +178,8 @@ class _Call:
         # The money is spent, so this has to be saved even if the app hangs up now.
         with anyio.CancelScope(shield=True):
             await record(log, self.api_key.team_id, spent)
+            if self.hold:
+                await let_go(self.api_key.team_id, self.hold)
             if self.visit and self.resume and model is not None and usage:
                 await chats.remember(
                     self.visit, Route(provider, model), usage, estimated
@@ -290,11 +301,7 @@ async def chat_completions(
 
     budget = budget_of(api_key.team)
     if budget is not None and spent >= budget:
-        message = f"This team has used its monthly budget of ${budget.normalize():f}"
-        await call.finish(429, "none", error=message)
-        # Trying again won't help until someone raises it or the month ends.
-        stop = {"x-should-retry": "false"}
-        raise ApiError(429, message, "insufficient_quota", headers=stop)
+        await _refuse_used_up(call, budget)
     if budget is not None and params.get("service_tier") not in STANDARD_TIERS:
         # Its price isn't known, so it would never count towards the budget.
         message = "A team with a budget can only use the default service_tier"
@@ -352,6 +359,9 @@ async def chat_completions(
             return JSONResponse({**entry["reply"], "prism_metadata": metadata})
         chunks = _replay(entry["reply"], metadata, _wants_usage(options))
         return StreamingResponse(chunks, media_type="text/event-stream")
+
+    if budget is not None:
+        await _set_aside(call, budget, routes, messages, params)
 
     if call.visit:
         await chats.resume_if_cold(call.visit)
@@ -426,6 +436,47 @@ def _refuse_unsendable(*parts: Any) -> None:
     except ValueError as exc:
         what = "broken text" if isinstance(exc, UnicodeError) else "NaN or Infinity"
         raise ApiError(400, f"The request contains {what}") from exc
+
+
+async def _refuse_used_up(call: _Call, budget: Decimal) -> NoReturn:
+    message = f"This team has used its monthly budget of ${budget.normalize():f}"
+    await call.finish(429, "none", error=message)
+    # Trying again won't help until someone raises it or the month ends.
+    stop = {"x-should-retry": "false"}
+    raise ApiError(429, message, "insufficient_quota", headers=stop)
+
+
+async def _set_aside(
+    call: _Call,
+    budget: Decimal,
+    routes: list[Route],
+    messages: list[dict[str, Any]],
+    params: dict[str, Any],
+) -> None:
+    """Count this request against the budget before it's paid for.
+
+    Otherwise many requests at once would each see the same money left.
+    """
+    limit = params.get("max_completion_tokens") or params.get("max_tokens")
+    written = limit if isinstance(limit, int) and limit > 0 else DEFAULT_MAX_TOKENS
+    answers = params.get("n")
+    if isinstance(answers, int) and answers > 0:
+        written *= answers
+    usage = Usage(count(messages, params), written)
+    estimate = max(cost_of(r, usage) or Decimal(0) for r in routes)
+    if not estimate:
+        return
+    call.hold, spent = await hold(call.api_key.team_id, budget, estimate)
+    if call.hold:
+        return
+    if spent >= budget:
+        await _refuse_used_up(call, budget)
+    message = (
+        "This team's requests that are still running may use up what's left of its "
+        "budget. Try again when they're done"
+    )
+    await call.finish(429, "none", error=message)
+    raise ApiError(429, message, "rate_limit_exceeded", headers={"Retry-After": "5"})
 
 
 def _count_timed_out(

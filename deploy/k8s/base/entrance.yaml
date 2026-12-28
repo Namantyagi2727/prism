@@ -44,7 +44,11 @@ spec:
       containers:
         - name: caddy
           image: caddy:2.11.9-alpine
+          # Every open connection takes memory, and strangers can open as many as they
+          # like. Past this many, new ones wait instead of killing it.
+          command: [sh, -c, "ulimit -n 5000 && exec caddy run --config /etc/caddy/Caddyfile"]
           envFrom: [{configMapRef: {name: entrance-settings}}]
+          env: [{name: GOMEMLIMIT, value: 200MiB}]
           ports: [{containerPort: 8080}, {containerPort: 8443}]
           # Only whether it listens. If Prism is down, restarting this won't help.
           readinessProbe: {tcpSocket: {port: 8080}}
@@ -53,7 +57,7 @@ spec:
             preStop: {sleep: {seconds: 5}}
           resources:
             requests: {cpu: 50m, memory: 32Mi}
-            limits: {memory: 128Mi}
+            limits: {memory: 320Mi}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

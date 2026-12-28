@@ -4,11 +4,13 @@
 # and stays in place if anything goes wrong.
 #
 #   ./restore.sh local <file>
+#   ./restore.sh local <file> --without-copy   if the one there now can't be read
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-setup=${1:-} file=${2:-}
-if [ ! -f "$here/$setup/kustomization.yaml" ] || [ ! -f "$file" ]; then
-  sed -n '2,6s/^# \{0,1\}//p' "$0" >&2
+setup=${1:-} file=${2:-} option=${3:-}
+if [ ! -f "$here/$setup/kustomization.yaml" ] || [ ! -f "$file" ] ||
+  { [ -n "$option" ] && [ "$option" != --without-copy ]; }; then
+  sed -n '2,7s/^# \{0,1\}//p' "$0" >&2
   exit 1
 fi
 postgres() { kubectl -n prism exec -i postgres-0 -- "$@"; }
@@ -21,18 +23,27 @@ read -rp "This replaces its database with $file. Type 'restore' to go on: " answ
 
 # From here on Prism has to come back, whatever happens.
 running=$(kubectl -n prism get deploy prism -o name --ignore-not-found)
+replaced=
 again() {
   sql "DROP DATABASE IF EXISTS restoring" || true
   [ -z "$running" ] || kubectl -n prism scale deploy/prism --replicas=1
-  echo "It didn't work. See above. The database is the one from before, unless" >&2
-  echo "the last lines are about a migration." >&2
+  if [ -n "$replaced" ]; then
+    echo "It stopped after the database was replaced with the backup." >&2
+    echo "Run ./deploy.sh $setup to finish." >&2
+  else
+    echo "It didn't work. The database is still the one from before." >&2
+  fi
 }
 trap again EXIT
 if [ -n "$running" ]; then
   kubectl -n prism scale deploy/prism --replicas=0
   kubectl -n prism wait --for=delete pod -l app=prism --timeout=3m
 fi
-echo "Saved the current one: $("$here/backup.sh" "$(dirname "$file")/before-restore")"
+if [ "$option" != --without-copy ]; then
+  # On a line of its own, so that a copy that fails stops everything.
+  saved=$("$here/backup.sh" "$(dirname "$file")/before-restore")
+  echo "Saved the current one: $saved"
+fi
 
 sql "DROP DATABASE IF EXISTS restoring"
 sql "CREATE DATABASE restoring"
@@ -47,6 +58,7 @@ ALTER DATABASE prism RENAME TO replaced;
 ALTER DATABASE restoring RENAME TO prism;
 COMMIT;
 SQL
+replaced=yes
 sql "DROP DATABASE replaced"
 
 # An older backup may need newer migrations. This also starts Prism again.

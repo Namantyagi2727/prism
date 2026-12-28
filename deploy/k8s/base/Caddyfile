@@ -13,7 +13,7 @@
 		timeouts {
 			read_header 10s
 			read_body 30s
-			idle 2m
+			idle 30s
 		}
 	}
 }
@@ -22,10 +22,13 @@
 # here, nothing else can be asked for.
 (to_prism) {
 	rewrite * {args[0]}
-	reverse_proxy prism:8000 {
+	reverse_proxy {args[1]}:8000 {
 		# Prism may be restarting. Only requests it hasn't seen are tried again.
 		lb_try_duration 10s
 		lb_try_interval 250ms
+		transport http {
+			keepalive 4s  # Prism hangs up after 5
+		}
 	}
 }
 
@@ -48,7 +51,7 @@
 		request_body {
 			max_size 2MB
 		}
-		import to_prism /v1/chat/completions
+		import to_prism /v1/chat/completions prism
 	}
 
 	@health {
@@ -56,7 +59,7 @@
 		path /healthz
 	}
 	handle @health {
-		import to_prism /healthz
+		import to_prism /healthz prism-status
 	}
 
 	@status {
@@ -64,7 +67,7 @@
 		path /status
 	}
 	handle @status {
-		import to_prism /status
+		import to_prism /status prism-status
 	}
 
 	handle {

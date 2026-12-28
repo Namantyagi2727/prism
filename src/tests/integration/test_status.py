@@ -133,6 +133,7 @@ async def test_five_minutes_old_and_no_requests(
     assert "Prism is working" in text
     assert "100%" in text
     assert "No requests in the last 24 hours" in text
+    assert "while Prism itself was down aren't counted" in text
     assert not re.search(r"\b0(\.0)? ?ms\b", text)
     assert "10 March 2019, 12:30 UTC" in text
 
