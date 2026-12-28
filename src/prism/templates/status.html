@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if not report.postgres %}Prism is down{% elif report.trouble %}Prism is working, but many requests fail{% elif not report.redis %}Prism is slow{% else %}Prism is working{% endif %} - Prism status</title>
+<meta name="description" content="Whether Prism, a gateway for AI models, is working right now, and how it has been doing.">
+<style>
+  :root {
+    color-scheme: light dark;
+    --paper: #EEF2FA;
+    --paper-deep: #DCE6F5;
+    --ink: #14213D;
+    --ink-muted: #4A5A7A;
+    --line: #B8C9E8;
+    --up: #3A63B8;
+    --gap: #C46A1F;
+    --down: #B3261E;
+    --on-mark: #FFFFFF;
+    --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #0B1E3D;
+      --paper-deep: #122C54;
+      --ink: #F4F7FC;
+      --ink-muted: #9FB3D9;
+      --line: #2A4374;
+      --up: #5B8DEF;
+      --gap: #E8693A;
+      --down: #FF8A80;
+      --on-mark: #0B1E3D;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  ::selection { background: var(--up); color: var(--on-mark); }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 1rem/1.6 var(--sans);
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 908px; margin: 0 auto; padding: 0 1.5rem; }
+  a { color: inherit; text-decoration-color: var(--ink-muted); text-underline-offset: 0.2em; }
+  a:hover { text-decoration-color: currentColor; }
+  a:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--up);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  p { margin: 0; max-width: 66ch; text-wrap: pretty; }
+  .quiet { color: var(--ink-muted); font-size: 0.9375rem; }
+  .nowrap { white-space: nowrap; }
+  .unseen {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .now {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 1.125rem;
+    padding: 4.5rem 0 3.5rem;
+  }
+  .now h1 {
+    font: 600 2rem/1.25 var(--mono);
+    letter-spacing: -0.02em;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .now .mark { width: 2.5rem; height: 2.5rem; }
+  .now .rest { grid-column: 2; }
+  .now p { margin-top: 0.75rem; }
+
+  .mark { flex: none; }
+  .mark circle { fill: var(--up); }
+  .mark.slow circle { fill: var(--gap); }
+  .mark.down circle { fill: var(--down); }
+  .mark path {
+    fill: none;
+    stroke: var(--on-mark);
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  section {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    column-gap: 2rem;
+    border-top: 1px solid var(--line);
+    padding: 2rem 0 2.5rem;
+  }
+  h2 { font: 600 1.0625rem/1.5 var(--mono); margin: 0; }
+  h2 small { display: block; font: 0.9375rem/1.5 var(--sans); color: var(--ink-muted); }
+  .body > * + * { margin-top: 1rem; }
+
+  .headline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; }
+  .big { font: 600 1.75rem/1.25 var(--mono); letter-spacing: -0.02em; }
+
+  .strip { display: block; width: 100%; height: 68px; overflow: visible; }
+  .strip .up { fill: var(--up); }
+  .strip .gap { fill: var(--gap); }
+  .strip text { fill: var(--ink-muted); font: 0.8125rem var(--sans); }
+  .key { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+  .key span { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .key svg { width: 0.75rem; height: 0.75rem; }
+  .key .up { fill: var(--up); }
+  .key .gap { fill: var(--gap); }
+
+  summary { cursor: pointer; width: fit-content; font-size: 0.9375rem; padding: 0.25rem 0; }
+  details table { margin-top: 0.5rem; }
+
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 0.5rem 0; text-align: right; font-weight: 400; }
+  th + th, th + td, td + th, td + td { padding-left: 1rem; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { color: var(--ink-muted); font-size: 0.9375rem; padding-top: 0; }
+  tbody tr { border-top: 1px solid var(--line); }
+  td { font-family: var(--mono); }
+  td.missed { font-weight: 700; }
+  td small { display: block; font: 0.9375rem/1.4 var(--sans); color: var(--ink-muted); }
+  tbody th { vertical-align: top; }
+
+  dl { margin: 0; }
+  dl > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 1rem;
+    padding: 0.5rem 0 0.625rem;
+    border-top: 1px solid var(--line);
+  }
+  dl > div:first-child { border-top: 0; padding-top: 0; }
+  dt, dd { margin: 0; }
+  dd { font-family: var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+  dd.quiet { grid-column: 1 / -1; font-family: var(--sans); text-align: left; }
+  .shares > div { border-top: 0; }
+  dd.bar { grid-column: 1 / -1; line-height: 0; padding-top: 0.375rem; }
+  .bar svg { width: 100%; height: 6px; }
+  .bar .rail { fill: var(--paper-deep); }
+  .bar .part { fill: var(--up); }
+  .bar.not-ai .part { fill: var(--ink-muted); }
+
+  .notice { display: flex; gap: 0.75rem; }
+  .notice .mark { width: 1.375rem; height: 1.375rem; margin-top: 0.125rem; }
+
+  footer { border-top: 1px solid var(--line); padding: 2rem 0 4rem; }
+  footer p + p { margin-top: 0.5rem; }
+
+  @media (max-width: 720px) {
+    .wrap { padding: 0 1.25rem; }
+    .now { padding: 2.5rem 0 2rem; column-gap: 0.75rem; }
+    .now h1 { font-size: 1.5rem; }
+    .now .mark { width: 1.875rem; height: 1.875rem; }
+    .now .rest { grid-column: 1 / -1; }
+    section { grid-template-columns: minmax(0, 1fr); padding: 1.5rem 0 2rem; }
+    h2 { margin-bottom: 1rem; }
+  }
+</style>
+</head>
+<body>
+{%- macro mark(kind) %}
+<svg class="mark {{ kind }}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12"/>
+{%- if kind == "fine" %}<path d="M7 12.5l3.4 3.4L17 9"/>{% elif kind == "slow" %}<path d="M12 6.5v6.5M12 17v.01"/>{% else %}<path d="M8 8l8 8M16 8l-8 8"/>{% endif %}</svg>
+{%- endmacro %}
+{%- macro when(moment) %}<time datetime="{{ moment.isoformat(timespec='seconds') }}" class="nowrap">{{ moment | moment_of }}</time>{% endmacro %}
+<div class="wrap">
+<main>
+  <div class="now">
+    {% if not report.postgres %}
+    {{ mark("down") }}
+    <h1>Prism can't answer requests right now</h1>
+    <div class="rest">
+      <p>It can't reach its database. It keeps trying, and carries on by itself once the database is back.</p>
+      <p class="quiet">Last updated {{ when(report.checked_at) }}. <a href="">Check again</a></p>
+      {% if figures %}<p class="quiet">The figures below are the last ones Prism could read, from {{ when(figures.at) }}. They don't include this outage yet.</p>{% endif %}
+    </div>
+    {% else %}
+    {{ mark("fine" if report.redis and not report.trouble else "slow") }}
+    {% if report.trouble %}
+    <h1>Prism is working, but many requests fail</h1>
+    {% elif report.redis %}
+    <h1>Prism is working</h1>
+    {% else %}
+    <h1>Prism is working, but slower than usual</h1>
+    {% endif %}
+    <div class="rest">
+      {% if report.trouble %}
+      {% set requests, period = report.trouble %}
+      <p>{{ share(requests.failed, requests.total) }} of the requests in the {{ period }} failed.</p>
+      {% endif %}
+      {% if report.redis %}
+      <p>Its database and its cache both answer.</p>
+      {% else %}
+      <p>It still takes requests. It can't reach its cache, so repeated questions go to an AI provider again.</p>
+      {% endif %}
+      {% if report.skipped %}
+      <p>{{ "Some AI providers keep" if report.skipped | length > 1 else "One AI provider keeps" }} failing, so Prism is leaving {{ "them" if report.skipped | length > 1 else "it" }} alone for now.</p>
+      {% endif %}
+      <p class="quiet">Last updated {{ when(report.checked_at) }}. <a href="">Check again</a></p>
+      {% if not figures %}
+      <p class="quiet">The figures couldn't be read this time.</p>
+      {% elif figures.at != report.checked_at %}
+      <p class="quiet">The figures couldn't be read this time, so these are from {{ when(figures.at) }}.</p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  {% if figures %}
+  {% set uptime = figures.uptime %}
+  <section aria-labelledby="uptime">
+    <h2 id="uptime">Uptime{% if uptime %} <small>since the launch on <span class="nowrap">{{ uptime.launched | day_of }}</span></small>{% endif %}</h2>
+    <div class="body">
+      {% if uptime %}
+      <p class="headline">
+        <span class="big">{{ uptime.percent | percent }}</span>
+        <span>{% if uptime.missed %}{{ uptime.missed | timespan }} missed{% else %}Nothing missed{% endif %} in {{ uptime.minutes | timespan }}</span>
+      </p>
+      <div>
+        <svg class="strip" role="img" aria-label="Uptime per day, {{ count(bars | length, 'day') }}. {% if named_gaps %}{{ count(named_gaps | length + other_gaps, 'day') }} with minutes missed.{% else %}No minutes missed.{% endif %} The table below has every day.">
+          {% for bar in bars %}
+          <g><title>{{ bar.label }}</title>
+            {% if bar.gap < bar_height %}<rect class="up" x="{{ bar.x }}%" y="{{ bar.gap + 2 if bar.gap else 0 }}" width="2.7%" height="{{ bar_height - bar.gap - (2 if bar.gap else 0) }}" rx="1.5"/>{% endif %}
+            {% if bar.gap %}<rect class="gap" x="{{ bar.x }}%" y="0" width="2.7%" height="{{ bar.gap }}" rx="1.5"/>{% endif %}
+          </g>
+          {% endfor %}
+          {% if bars | length < 10 %}
+          <text x="0" y="64">{% if bars | length > 1 %}{{ uptime.days[0].date | short_day }} to today{% else %}Today{% endif %}</text>
+          {% else %}
+          <text x="0" y="64">{{ uptime.days[0].date | short_day }}</text>
+          <text x="{{ bars[-1].x + 2.7 }}%" y="64" text-anchor="end">Today</text>
+          {% endif %}
+        </svg>
+      </div>
+      {% if named_gaps %}
+      <p class="key quiet" aria-hidden="true">
+        <span><svg><rect class="up" width="12" height="12" rx="1.5"/></svg>Up</span>
+        <span><svg><rect class="gap" width="12" height="12" rx="1.5"/></svg>Missed (short gaps are drawn larger)</span>
+      </p>
+      <p>Latest gap{{ "s" if named_gaps | length > 1 }}:
+        {% for day in named_gaps %}<span class="nowrap">{{ day.missed | timespan }}</span> on <span class="nowrap">{{ day.date.day }} {{ day.date.strftime("%B") }}</span>{{ ", " if not loop.last }}{% endfor %}{% if other_gaps %}, and {{ count(other_gaps, "more day") }}{% endif %}.</p>
+      {% else %}
+      <p class="quiet">One bar for each day{% if bars | length < days_shown %} so far. In time this shows the last {{ days_shown }} days{% endif %}.</p>
+      {% endif %}
+      <details>
+        <summary>Every day in a table</summary>
+        <table>
+          <thead><tr><th scope="col">Day (UTC)</th><th scope="col">Missed</th><th scope="col">Uptime</th></tr></thead>
+          <tbody>
+            {% for day in uptime.days | reverse %}
+            <tr><th scope="row">{{ day.date | day_of }}</th><td{% if day.missed %} class="missed"{% endif %}>{{ day.missed | timespan if day.missed else "none" }}</td><td>{{ day.percent | percent }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </details>
+      <p class="quiet">Prism measures this itself, from inside the server. Every minute it saves a mark in its database, and a minute without one counts as missed. It can't see trouble between the server and you.</p>
+      {% else %}
+      <p>Prism has only just started measuring. The first minute shows up here shortly.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section aria-labelledby="requests">
+    <h2 id="requests">Requests</h2>
+    <div class="body">
+      <table aria-labelledby="requests">
+        <thead><tr><td></td><th scope="col">Last 24 hours</th>{% if figures.since_launch %}<th scope="col">Since launch</th>{% endif %}</tr></thead>
+        <tbody>
+          <tr><th scope="row">All requests</th><td>{{ "{:,}".format(figures.last_day.total) }}</td>{% if figures.since_launch %}<td>{{ "{:,}".format(figures.since_launch.total) }}</td>{% endif %}</tr>
+          <tr><th scope="row">Failed</th>{% for r in (figures.last_day, figures.since_launch) if r %}<td{% if r.failed %} class="missed"{% endif %}>{{ "{:,}".format(r.failed) }}{% if r.failed %} <small>{{ share(r.failed, r.total) }}</small>{% endif %}</td>{% endfor %}</tr>
+        </tbody>
+      </table>
+      <p class="quiet">Failed means that Prism, or every AI provider it could turn to, didn't manage to answer. Requests turned down on purpose, for example over a spent budget, don't count as failed.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="speed">
+    <h2 id="speed">Response time <small>last 24 hours</small></h2>
+    <div class="body">
+      {% if figures.median_ms is not none %}
+      <dl>
+        <div><dt>Typical</dt><dd>{{ figures.median_ms | duration }}</dd><dd class="quiet">Half of the requests were done within this time.</dd></div>
+        <div><dt>Slow</dt><dd>{{ figures.slow_ms | duration }}</dd><dd class="quiet">19 out of 20 were done within this time.</dd></div>
+      </dl>
+      {% if figures.timed_tests == figures.timed %}
+      <p class="quiet">All of these were test replies, which come back at once. A real AI model takes longer.</p>
+      {% elif figures.timed_tests %}
+      <p class="quiet">{{ "{:,}".format(figures.timed_tests) }} of these {{ count(figures.timed, "request") }} got a test reply, which comes back at once and makes the numbers look better.</p>
+      {% endif %}
+      {% elif figures.last_day.total %}
+      <p>No request reached an AI provider in the last 24 hours, so there's nothing to time.</p>
+      {% else %}
+      <p>No requests in the last 24 hours, so there's nothing to time.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section aria-labelledby="providers">
+    <h2 id="providers">Who answered <small>last 24 hours</small></h2>
+    <div class="body">
+      {% if report.skipped %}
+      <div class="notice">{{ mark("slow") }}<p>Prism is skipping {{ report.skipped | join(" and ") }} right now, after several failures in a row. It tries again after half a minute.</p></div>
+      {% endif %}
+      {% if figures.answered_by %}
+      {% set answered = figures.answered_by | sum(attribute="answers") %}
+      <dl class="shares">
+        {% for source in figures.answered_by %}
+        <div><dt>{{ source.name }}</dt><dd>{{ share(source.answers, answered) }}</dd>
+          <dd class="bar{% if source.name in not_ai %} not-ai{% endif %}" aria-hidden="true"><svg><rect class="rail" width="100%" height="6" rx="1.5"/><rect class="part" width="{{ (source.answers * 100 / answered) | round(2) }}%" height="6" rx="1.5"/></svg></dd></div>
+        {% endfor %}
+      </dl>
+      <p class="quiet">Shares of {{ count(answered, "answered request") }}.{% if report.postgres and not report.skipped %} No provider is being skipped right now.{% endif %}</p>
+      {% else %}
+      <p>Nothing was answered in the last 24 hours.{% if report.postgres and not report.skipped %} No provider is being skipped right now.{% endif %}</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section aria-labelledby="cost">
+    <h2 id="cost">Cost today <small>since midnight UTC</small></h2>
+    <div class="body">
+      <p class="headline"><span class="big">{% if figures.cost_today is none %}Not known{% else %}{{ figures.cost_today | dollars }}{% endif %}</span> <span>in US dollars, worked out from the AI providers' price lists</span></p>
+      {% if figures.unpriced_today %}
+      <p class="quiet">{{ count(figures.unpriced_today, "answer") }} {{ "has" if figures.unpriced_today == 1 else "have" }} no known price and {{ "isn't" if figures.unpriced_today == 1 else "aren't" }} in this amount.</p>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+</main>
+
+<footer class="quiet">
+  <p>Prism sits between apps and AI models. It passes each request to a provider, tries another one if that fails, and keeps track of the cost.</p>
+  <p><a href="https://github.com/Namantyagi2727/prism">How Prism works, and its code</a></p>
+</footer>
+</div>
+</body>
+</html>

@@ -135,10 +135,18 @@ class RequestLog(Base):
     # What Resume did for this request, as the app saw it in prism_metadata.
     resume: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, server_default=func.now()
+        DateTime(timezone=True), nullable=False, server_default=func.now(), index=True
     )
 
     api_key: Mapped["ApiKey"] = relationship("ApiKey", back_populates="request_logs")
+
+
+class Heartbeat(Base):
+    """A minute in which Prism could save something. A missing one was downtime."""
+
+    __tablename__ = "heartbeats"
+
+    minute: Mapped[datetime] = mapped_column(DateTime(timezone=True), primary_key=True)
 
 
 class ChatVisit(Base):
