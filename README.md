@@ -46,6 +46,46 @@ When a provider’s cache expires, sending the whole conversation again can get 
 
 [Read the setup, cost measurements and limitations](docs/resume.md)
 
+<details>
+<summary>Compare the saved Resume costs for two chat lengths</summary>
+
+Measured on 2026-12-24 with the real Claude: Opus 5.6 answered and Haiku 5.5 wrote
+the summaries. The chats are made up, and the break was simulated: nothing was in
+the cache, and Prism was told the last visit was three hours ago. Ordinary 5-minute
+caching and Resume were measured that way. The other figures are worked out from the
+measured sizes and the list prices.
+
+One chat of 204,000 tokens, half talk and half logs, with Prism's default settings:
+
+| Cost of the next message, without the answer | Within 5 minutes | After 30 minutes | After 3 hours |
+|---|---|---|---|
+| Send everything, no caching | $0.82 | $0.82 | $0.82 |
+| Ordinary caching, 5 minutes | $0.04 | $1.02 | $1.02 |
+| Ordinary caching, 1 hour | $0.04 | $0.04 | $1.63 |
+| 5-minute cache, kept alive every 4 min | $0.04 | $0.33 | $1.83 |
+| 1-hour cache, kept alive every 55 min | $0.04 | $0.04 | $0.17 |
+| Resume | $0.04 | $0.14 | $0.14 |
+
+24 chats of about 16,000 tokens, with **changed settings**:
+
+| Cost of the next message, without the answer | Within 5 minutes | After 30 minutes | After 3 hours |
+|---|---|---|---|
+| Send everything, no caching | $0.065 | $0.065 | $0.065 |
+| Ordinary caching, 5 minutes | $0.005 | $0.082 | $0.082 |
+| Ordinary caching, 1 hour | $0.006 | $0.006 | $0.131 |
+| 5-minute cache, kept alive every 4 min | $0.005 | $0.027 | $0.146 |
+| 1-hour cache, kept alive every 55 min | $0.006 | $0.006 | $0.015 |
+| Resume | $0.005 | $0.033 | $0.033 |
+
+- **You wouldn't get this second table with the defaults.** Prism writes no summary for
+  a chat under 20,000 tokens, so these would have cost the same as with ordinary
+  caching. For the test the limit was lowered to 12,000 tokens, and less was kept
+  word for word.
+
+The long chat lost details after summarization. [Read the quality and latency tradeoffs](docs/resume.md) before enabling Resume.
+
+</details>
+
 ## Running it locally
 
 ```bash
